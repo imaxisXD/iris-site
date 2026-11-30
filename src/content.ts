@@ -14,8 +14,8 @@ export const links = {
 // ── Windows ───────────────────────────────────────────────────────────────────────────
 // Iris for Windows is out as a beta (0.5.0): the same panel and tones, from the taskbar, with
 // the models as GGUF. What a PC needs is the installer's own rule (Windows 10 1809 or later,
-// 64-bit; Arm PCs run it through Windows' emulation) and the models' (Best quality on 16 GB,
-// Lighter on 8 GB, as on a Mac; about 2.8 GB to download). Everything about Windows lives
+// 64-bit; Arm PCs run it through Windows' emulation) and the models' (Tiny on 4 GB at 505 MB,
+// Fast on 8 GB at 1.25 GB, Best quality on 16 GB+ at 4.58 GB). Everything about Windows lives
 // here, so it changes in one place.
 export const windows = {
   /** Said after "Windows" and its beta stamp, by every Download Iris. */
@@ -24,8 +24,8 @@ export const windows = {
   requirements: [
     ['Windows', '10 or 11 (64-bit)'],
     ['Processor', 'Intel, AMD or Arm'],
-    ['Memory', '8 GB works, 16 GB+ for best quality'],
-    ['Storage', 'About 3 GB of free space'],
+    ['Memory', '4 GB works, 8 GB for fast, 16 GB+ for best'],
+    ['Storage', '505 MB to 4.6 GB depending on model'],
   ] as [string, string][],
   /** The Windows action under its requirements; null leaves it out. Never a second brush button. */
   action: null as { label: string; href: string } | null,

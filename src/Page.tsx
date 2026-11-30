@@ -1312,7 +1312,7 @@ function Install() {
     ['Mac', 'M1, M2, M3, or newer (2020+)'],
     ['macOS', '15 (Sequoia) or newer'],
     ['Memory', '8 GB works, 16 GB+ for best quality'],
-    ['Storage', 'About 5 GB of free space'],
+    ['Storage', '444 MB to 4.8 GB depending on model'],
   ];
   const win: [string, string][] = windows.requirements.length ? windows.requirements : [['Needs', 'To be announced']];
   const rows = (list: [string, string][], seed: number) =>
