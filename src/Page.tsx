@@ -2061,7 +2061,7 @@ function PressPanel() {
       <span data-press-said role="status" {...stylex.props(s.srOnly)} />
       <div data-press-psst hidden aria-hidden {...stylex.props(s.psst)}>
         <span data-psst-keys>
-          psst: try pressing <ForOs mac="⌃ ⌥ G" windows="Ctrl Win G" /> right now
+          psst: try pressing <ForOs mac="⌃ ⌥ G" windows="Ctrl Alt G" /> right now
         </span>
       </div>
     </>

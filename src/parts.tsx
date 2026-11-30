@@ -324,11 +324,11 @@ export function Keycap({ k, word, labeled = false, seed }: { k: string; word?: s
 }
 const KEYWORDS: Record<string, string> = { '⌃': 'control', '⌥': 'option', '⌘': 'command', '⇧': 'shift', '↵': 'return', '⇥': 'tab' };
 /** The same keys on Windows, as Iris for Windows writes them (the app's keys.rs): a shortcut
- *  that works everywhere is Ctrl+Win(+Shift)+G (⌃⌥G turned over is the Xbox Game Bar's), and a
- *  command inside Iris takes Ctrl where the Mac takes ⌘. */
+ *  that works everywhere is Ctrl+Alt(+Shift)+G (matching the Mac's ⌃⌥G without Windows
+ *  intercepting the Win key), and a command inside Iris takes Ctrl where the Mac takes ⌘. */
 export function windowsKeys(keys: string[]): string[] {
   const everywhere = keys.includes('⌃') && keys.includes('⌥');
-  if (everywhere) return ['Ctrl', 'Win', ...keys.filter((k) => k !== '⌃' && k !== '⌥').map((k) => (k === '⇧' ? 'Shift' : k))];
+  if (everywhere) return ['Ctrl', 'Alt', ...keys.filter((k) => k !== '⌃' && k !== '⌥').map((k) => (k === '⇧' ? 'Shift' : k))];
   const win: Record<string, string> = { '⌘': 'Ctrl', '⌃': 'Ctrl', '⌥': 'Alt', '⇧': 'Shift', '↵': 'Enter', '⇥': 'Tab' };
   return keys.map((k) => win[k] ?? k);
 }
@@ -342,7 +342,7 @@ export function KeyRow({ keys, labeled = false }: { keys: string[]; labeled?: bo
           os === 'mac' ? (
             <Keycap key={i} k={k} word={labeled ? KEYWORDS[k] : undefined} labeled={labeled} seed={i * 7 + k.charCodeAt(0)} />
           ) : (
-            // Windows' keys carry their names (Ctrl, Win): labeled, the name sits where the
+            // Windows' keys carry their names (Ctrl, Alt): labeled, the name sits where the
             // Mac's word does, with no symbol over it.
             <Keycap key={i} k={labeled && k.length > 1 ? '' : k} word={labeled && k.length > 1 ? k.toLowerCase() : undefined} labeled={labeled} seed={i * 7 + k.charCodeAt(0)} />
           ),

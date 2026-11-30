@@ -129,7 +129,7 @@ const irisSays = (m: Says, at: { box?: DOMRect; foot?: [number, number]; point?:
   saysAt.style.left = `${x + scrollX}px`;
   saysAt.style.top = `${y + scrollY}px`;
   const win = document.documentElement.dataset.os === 'windows';
-  irisSaid(`Iris: ${m.lead}. ${m.detail}${m.keys === 'undo' ? (win ? ' Ctrl Z' : ' command Z') : m.keys === 'open' ? (win ? ' Ctrl Win G' : ' control option G') : ''}`);
+  irisSaid(`Iris: ${m.lead}. ${m.detail}${m.keys === 'undo' ? (win ? ' Ctrl Z' : ' command Z') : m.keys === 'open' ? (win ? ' Ctrl Alt G' : ' control option G') : ''}`);
   const gone = () => (saysAt.hidden = true);
   if (still) {
     saysNote.style.opacity = '1';
@@ -1292,8 +1292,8 @@ if (press && pressJson && iris) {
   const beats = (at: string) => (iris.dataset.at = at);
   const undo: { el: HTMLElement; html: string }[] = [];
 
-  // Every ⌃ ⌥ G on screen goes down with your fingers.
-  const capRows = $$<HTMLElement>('[role="img"][aria-label="control option G"], [role="img"][aria-label="Ctrl Win G"]');
+  // Every ⌃ ⌥ G (or Ctrl Alt G on Windows) on screen goes down with your fingers.
+  const capRows = $$<HTMLElement>('[role="img"][aria-label="control option G"], [role="img"][aria-label="Ctrl Alt G"]');
   const pressKeys = () => {
     if (still) return;
     for (const row of capRows) {
@@ -1488,9 +1488,8 @@ if (press && pressJson && iris) {
   const onWindows = document.documentElement.dataset.os === 'windows';
   addEventListener('keydown', (e) => {
     const field = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
-    // ⌃⌥G on a Mac; on Windows Ctrl+Win+G, as Iris for Windows (Ctrl+Alt+G too, in case
-    // Windows keeps the Win key to itself).
-    const shortcut = e.code === 'KeyG' && e.ctrlKey && (onWindows ? e.metaKey || e.altKey : e.altKey && !e.metaKey);
+    // ⌃⌥G on a Mac, Ctrl+Alt+G on Windows (the same shortcut as Iris on both).
+    const shortcut = e.code === 'KeyG' && e.ctrlKey && e.altKey && !e.metaKey;
     if (shortcut) {
       if (field) return; // someone's text box: leave it to them (and to Iris, if it's there)
       e.preventDefault();
