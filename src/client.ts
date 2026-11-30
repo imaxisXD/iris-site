@@ -1713,3 +1713,122 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
   prev?.addEventListener('click', () => goTo(current - 1));
   next?.addEventListener('click', () => goTo(current + 1));
 }
+
+// ── Floating riso scrollbar (global.css) ──────────────────────────────────────────────
+// Replaces the OS scrollbar on desktop (>760px, fine pointer) with a minimal riso-ink pill
+// floating over the right edge. Native scrolling stays untouched; the pill tracks scrollY via
+// transform, wakes on scroll or hover, fades when idle, and supports 1:1 drag and track clicks.
+{
+  const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
+  const bar = document.createElement('div');
+  bar.setAttribute('data-scrollbar', '');
+  bar.setAttribute('aria-hidden', 'true');
+  const thumb = document.createElement('div');
+  thumb.setAttribute('data-scrollbar-thumb', '');
+  bar.append(thumb);
+
+  let mounted = false, raf = 0, idleTimer = 0;
+  let dragging = false, hovering = false, dragStartY = 0, dragStartScroll = 0;
+  let trackH = 0, thumbH = 44, maxScroll = 0, maxTravel = 0;
+
+  const paint = () => {
+    raf = 0;
+    const docH = document.documentElement.scrollHeight;
+    maxScroll = Math.max(0, docH - innerHeight);
+    if (maxScroll < 2) return bar.setAttribute('data-hidden', '');
+    bar.removeAttribute('data-hidden');
+    trackH = bar.clientHeight;
+    thumbH = Math.max(44, Math.min(trackH, Math.round((innerHeight / docH) * trackH)));
+    maxTravel = Math.max(1, trackH - thumbH);
+    const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
+    const y = Math.round(ratio * maxTravel);
+    thumb.style.height = `${thumbH}px`;
+    thumb.style.translate = `0 ${y}px`;
+  };
+
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(paint);
+  };
+
+  const wake = (ms = 1100) => {
+    bar.dataset.idle = 'false';
+    clearTimeout(idleTimer);
+    if (!dragging && !hovering) idleTimer = window.setTimeout(() => (bar.dataset.idle = 'true'), ms);
+  };
+
+  const syncMode = () => {
+    if (desktop.matches) {
+      if (!mounted) {
+        document.body.append(bar);
+        mounted = true;
+      }
+      document.documentElement.setAttribute('data-custom-scroll', '');
+      paint();
+      if (still || scrollY > 0) wake(1400);
+    } else {
+      document.documentElement.removeAttribute('data-custom-scroll');
+      clearTimeout(idleTimer);
+    }
+  };
+
+  addEventListener('scroll', () => {
+    if (!desktop.matches) return;
+    schedule();
+    wake();
+  }, { passive: true });
+  addEventListener('resize', () => desktop.matches && schedule(), { passive: true });
+  new ResizeObserver(() => desktop.matches && schedule()).observe(document.documentElement);
+  desktop.addEventListener('change', syncMode);
+
+  bar.addEventListener('pointerenter', () => {
+    hovering = true;
+    wake();
+    schedule();
+  });
+  bar.addEventListener('pointerleave', () => {
+    hovering = false;
+    if (!dragging) wake(800);
+    schedule();
+  });
+
+  thumb.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragging = true;
+    dragStartY = e.clientY;
+    dragStartScroll = scrollY;
+    bar.setAttribute('data-dragging', '');
+    document.body.setAttribute('data-scrolling', '');
+    thumb.setPointerCapture(e.pointerId);
+    wake();
+    schedule();
+  });
+  thumb.addEventListener('pointermove', (e) => {
+    if (!dragging || !maxTravel) return;
+    const next = dragStartScroll + ((e.clientY - dragStartY) / maxTravel) * maxScroll;
+    window.scrollTo({ top: Math.min(maxScroll, Math.max(0, next)), behavior: 'instant' });
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    bar.removeAttribute('data-dragging');
+    document.body.removeAttribute('data-scrolling');
+    wake(900);
+    schedule();
+  };
+  thumb.addEventListener('pointerup', endDrag);
+  thumb.addEventListener('pointercancel', endDrag);
+  thumb.addEventListener('lostpointercapture', endDrag);
+
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target === thumb || !maxTravel) return;
+    const rect = bar.getBoundingClientRect();
+    const clickY = e.clientY - rect.top - thumbH / 2;
+    const ratio = Math.min(1, Math.max(0, clickY / maxTravel));
+    window.scrollTo({ top: ratio * maxScroll, behavior: still ? 'instant' : 'smooth' });
+    wake();
+  });
+
+  syncMode();
+}

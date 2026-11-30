@@ -523,3 +523,70 @@ span[data-enter] { display: inline-block; }
 /* The night over the cover's sky (Page.tsx): there only while the day comes up. */
 [data-dawn] { position: absolute; inset: 0; pointer-events: none; background: var(--ec); opacity: 0; }
 @keyframes enter-dawn { from { opacity: var(--eo); } to { opacity: 0; } }
+
+/* ── Floating riso scrollbar (client.ts) ────────────────────────────────────────────────────
+   Desktop only (fine pointer, >760px, with script): hides the OS bar so the full-bleed plates
+   never take a vertical gutter, and floats a riso-ink pill over the right edge that wakes on
+   scroll or hover and fades when idle. Native wheel, trackpad and keyboard scroll stay intact. */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html[data-custom-scroll] { scrollbar-width: none; }
+  html[data-custom-scroll]::-webkit-scrollbar { display: none; }
+}
+[data-scrollbar] {
+  position: fixed;
+  top: 10px;
+  right: 2px;
+  bottom: 10px;
+  width: 14px;
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+  touch-action: none;
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html[data-custom-scroll] [data-scrollbar] { display: block; }
+}
+[data-scrollbar][data-idle="false"],
+[data-scrollbar]:hover,
+[data-scrollbar][data-dragging] {
+  opacity: 1;
+  transition: opacity 120ms ease-out;
+}
+[data-scrollbar][data-hidden] { display: none !important; }
+[data-scrollbar-thumb] {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 7px;
+  min-height: 44px;
+  border-radius: 999px;
+  background-color: rgb(42 26 22);
+  background-image: url(/tex/ink-dark.png);
+  background-size: 96px 96px;
+  box-shadow: 0 0 0 1.5px rgb(255 252 249 / 0.88), 0 2px 6px rgb(42 26 22 / 0.22);
+  transform-origin: right center;
+  cursor: grab;
+  transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, box-shadow 140ms ease;
+}
+[data-scrollbar-thumb]::before {
+  content: '';
+  position: absolute;
+  inset: -4px -5px;
+}
+[data-scrollbar]:hover [data-scrollbar-thumb],
+[data-scrollbar][data-dragging] [data-scrollbar-thumb] {
+  scale: 1.28 1;
+  background-color: rgb(236 110 176);
+  background-image: url(/tex/ink.png);
+  box-shadow: 0 0 0 1.5px rgb(255 252 249 / 0.94), 0 0 0 2.6px rgb(42 26 22 / 0.85), 0 2px 8px rgb(42 26 22 / 0.24);
+}
+[data-scrollbar][data-dragging] [data-scrollbar-thumb] { cursor: grabbing; }
+body[data-scrolling] { user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-scrollbar] { opacity: 0.72; transition: none; }
+  [data-scrollbar][data-idle="false"],
+  [data-scrollbar]:hover,
+  [data-scrollbar][data-dragging] { opacity: 1; transition: none; }
+  [data-scrollbar-thumb] { transition: none; }
+}

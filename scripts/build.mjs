@@ -1,7 +1,7 @@
 // Builds dist/: one prerendered HTML page with its CSS inlined and a few KB of script, plus
 // public/ as it is. Cloudflare serves dist/ as static assets (wrangler.jsonc).
 //
-//   SITE_URL=https://example.com node scripts/build.mjs
+//   SITE_URL=https://iris.imabhishek.fyi node scripts/build.mjs
 import { build as esbuild } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -53,13 +53,13 @@ const script = js.outputFiles[0].text.trim() + reload;
 
 // 4. The HTML.
 const { render } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
-const html = render({ css, script, origin: (process.env.SITE_URL ?? '').replace(/\/$/, '') });
+const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
+const html = render({ css, script, origin });
 
 mkdirSync(dist, { recursive: true });
 cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(dist, 'index.html'), html);
 // With a known address, tell search engines where the one page is.
-const origin = (process.env.SITE_URL ?? '').replace(/\/$/, '');
 if (origin) {
   writeFileSync(
     path.join(dist, 'sitemap.xml'),
