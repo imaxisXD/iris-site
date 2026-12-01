@@ -1208,7 +1208,7 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
 // ── ⌃ ⌥ G on the page (PressPanel in Page.tsx, drawn by Panel.tsx) ─────────────────────
 // The keys go down and Iris's panel opens on the paragraph you're reading: Fix finds nothing
 // ("looks good"), Tab tries the tones, Return puts one on the page, ⌘Z takes it back, Esc
-// closes. ⌃ ⌥ ⇧ G is Quick Fix. With Iris installed the keys never get here: Iris takes them.
+// closes. Tap Control twice (or ⌃ ⌥ ⇧ G) is Quick Fix. With Iris installed the keys never get here: Iris takes them.
 
 /** A spring, as CSS `linear()`: quick, a little past, settles. */
 const SPRING = 'linear(0, 0.13 4%, 0.46 12%, 0.8 21%, 1.01 31%, 1.07 39%, 1.06 47%, 1.02 57%, 0.995 70%, 1)';
@@ -1486,8 +1486,42 @@ if (press && pressJson && iris) {
   }
 
   const onWindows = document.documentElement.dataset.os === 'windows';
+  // Tap left Control twice (⌃ ×2 on Mac, Ctrl ×2 on Windows) triggers Quick Fix on the page,
+  // matching Iris's default Quick Fix gesture (intervening keys or holds > 300ms cancel it).
+  let ctrlDownAt = 0;
+  let ctrlTapAt = 0;
+  let ctrlClean = false;
+  addEventListener('keyup', (e) => {
+    if (e.code !== 'ControlLeft') return;
+    if (!ctrlClean || !ctrlDownAt) {
+      ctrlDownAt = 0;
+      return;
+    }
+    const now = performance.now();
+    const held = now - ctrlDownAt;
+    ctrlDownAt = 0;
+    ctrlClean = false;
+    if (held > 300) {
+      ctrlTapAt = 0;
+      return;
+    }
+    if (ctrlTapAt && now - ctrlTapAt <= 400) {
+      ctrlTapAt = 0;
+      const field = (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+      if (!field) go(true);
+    } else {
+      ctrlTapAt = now;
+    }
+  });
   addEventListener('keydown', (e) => {
     const field = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+    if (e.code === 'ControlLeft' && !e.repeat && !e.altKey && !e.shiftKey && !e.metaKey) {
+      ctrlDownAt = performance.now();
+      ctrlClean = true;
+    } else if (e.code !== 'ControlLeft') {
+      ctrlClean = false;
+      ctrlTapAt = 0;
+    }
     // ⌃⌥G on a Mac, Ctrl+Alt+G on Windows (the same shortcut as Iris on both).
     const shortcut = e.code === 'KeyG' && e.ctrlKey && e.altKey && !e.metaKey;
     if (shortcut) {

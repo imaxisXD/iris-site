@@ -1045,7 +1045,7 @@ const FIX_FACTS: { title: string; look: FactLook; art: React.ReactNode; alt: str
     alt: 'A note reads “I’m running late. Start without me and save me a seat.”, four words fixed. Iris’s note by it: fixed 4 words, undo with Command Z.',
     text: (
       <>
-        <KeyRow keys={['⌃', '⌥', '⇧', 'G']} /> skips the popup and fixes your text right away, in 0.3 seconds. <KeyRow keys={['⌘', 'Z']} /> undoes it.
+        Tap <KeyRow keys={['⌃']} /> twice to skip the popup and fix your text right away, in 0.3 seconds. <KeyRow keys={['⌘', 'Z']} /> undoes it.
       </>
     ),
     art: (
@@ -1164,7 +1164,7 @@ const YOURS: { name: string; page: Parameters<typeof Picture>[0]['name']; text: 
     name: 'Shortcuts',
     page: 'settings-shortcuts',
     text: 'Change the keyboard shortcuts to whatever feels natural.',
-    alt: 'Iris’s Settings at Shortcuts: Control Option G opens Iris, Control Option Shift G is Quick Fix, and the keys that work in the panel.',
+    alt: 'Iris’s Settings at Shortcuts: Try Bench with Control Option G to open Iris, tap Control twice for Quick Fix, and the keys that work in the panel.',
   },
 ];
 
