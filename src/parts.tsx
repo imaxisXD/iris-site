@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import assets from './assets.json';
 import { links, windows } from './content';
-import { HandRect, PenArrow, PenRule, Printed, markerMask, ribbonMask, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
+import { HandRect, PenArrow, PenRule, Printed, markerMask, printed, ribbonMask, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
 import { font, ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -275,6 +275,11 @@ export function InkLabel({ children, wrap = false, color = 'ink' }: { children: 
   );
 }
 
+// The keycap is Iris's `Keycap` (the app's gpui/src/keycap.rs): a paper cap on a printed crema
+// base, the base showing as a rim round the cap, deepest along the bottom, and the rim carrying
+// the key's own letter huge and cropped, like type running off a poster. Same parts at every
+// size; the numbers are the app's, from the key's height (rim 7% each side, 5.2% top, 16% bottom;
+// corners 21% of the height).
 const kc = stylex.create({
   row: { display: 'inline-flex', gap: 6, alignItems: 'flex-end', verticalAlign: 'middle' },
   cap: {
@@ -283,24 +288,67 @@ const kc = stylex.create({
     placeItems: 'center',
     minWidth: '1.9em',
     height: '1.9em',
-    paddingInline: '0.4em',
+    // The words sit on the cap, above the rim.
+    padding: '0.1em 0.45em 0.3em',
     fontSize: 13,
     fontWeight: 560,
     color: ink.i12,
     isolation: 'isolate',
     lineHeight: 1,
+    '--r': '0.4em',
+    '--side': '0.135em',
+    '--top': '0.1em',
+    '--bottom': '0.3em',
   },
-  labeled: { width: { default: 82, [MOBILE]: 62 }, height: { default: 50, [MOBILE]: 38 }, minWidth: 0, placeItems: 'stretch', padding: { default: '6px 8px', [MOBILE]: '4px 6px' }, fontSize: { default: 13, [MOBILE]: 11 } },
+  labeled: {
+    width: { default: 82, [MOBILE]: 62 },
+    height: { default: 50, [MOBILE]: 38 },
+    minWidth: 0,
+    placeItems: 'stretch',
+    padding: { default: '4px 8px 10px', [MOBILE]: '3px 6px 8px' },
+    fontSize: { default: 13, [MOBILE]: 11 },
+    '--r': { default: '10px', [MOBILE]: '8px' },
+    '--side': { default: '3.5px', [MOBILE]: '2.7px' },
+    '--top': { default: '2.6px', [MOBILE]: '2px' },
+    '--bottom': { default: '8px', [MOBILE]: '6px' },
+  },
   labeledLetter: { width: { default: 50, [MOBILE]: 38 } },
-  sym: { justifySelf: 'end', fontSize: { default: 15, [MOBILE]: 12 }, lineHeight: 1 },
+  sym: { justifySelf: 'start', fontSize: { default: 15, [MOBILE]: 12 }, lineHeight: 1 },
   word: { alignSelf: 'end', fontSize: { default: 12, [MOBILE]: 10.5 }, fontWeight: 450 },
   letter: { placeSelf: 'center', fontSize: { default: 18, [MOBILE]: 15 } },
   face: { position: 'relative', zIndex: 1 },
+  layer: { position: 'absolute', pointerEvents: 'none' },
+  drop: { inset: 0, borderRadius: 'var(--r)', backgroundColor: 'rgb(42 26 22 / 0.2)', transform: 'translateY(1.5px)' },
+  base: { inset: 0, borderRadius: 'var(--r)', overflow: 'hidden' },
+  capFace: {
+    top: 'var(--top)',
+    left: 'var(--side)',
+    right: 'var(--side)',
+    bottom: 'var(--bottom)',
+    borderRadius: 'calc(var(--r) * 0.8)',
+    overflow: 'hidden',
+  },
+  edge: { inset: 0, borderRadius: 'var(--r)', borderWidth: 1, borderStyle: 'solid', borderColor: ink.i12 },
+  // The key's letter, 1.5× the key's height, set from its left edge and cropped by the base.
+  rim: {
+    left: '-0.18em',
+    top: '-0.06em',
+    fontFamily: font.mono,
+    fontSize: { default: 75, [MOBILE]: 57 },
+    fontWeight: 600,
+    lineHeight: 1,
+    color: 'transparent',
+    backgroundColor: ink.i9,
+    WebkitBackgroundClip: 'text',
+    backgroundClip: 'text',
+    opacity: 0.85,
+  },
 });
-const capMask = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'><path d='M3,1.2C14,0.6 27,0.8 37.4,1.4C38.8,1.6 39,3 39,4L38.6,36.4C38.5,38 37.6,38.8 36,38.8L4,39C2,39 1,38 1.1,36.2L1,3.8C1,2.2 1.6,1.3 3,1.2Z'/></svg>")}")`;
-/** A key, one per key, like a real keyboard: crema with the pink plate a few dots off. */
-export function Keycap({ k, word, labeled = false, seed }: { k: string; word?: string; labeled?: boolean; seed?: number }) {
-  const sd = seed ?? seedOf(k + (word ?? ''));
+const FULL = 'linear-gradient(#000, #000)';
+/** The key's letter for its rim: the first letter or digit of its word (C for control). */
+const rimLetter = (s: string) => s.match(/[A-Za-z0-9]/)?.[0]?.toUpperCase();
+/** A key, one per key, like a real keyboard: a paper cap on a printed crema base. */
+export function Keycap({ k, word, labeled = false }: { k: string; word?: string; labeled?: boolean; seed?: number }) {
   const inner = labeled ? (
     word ? (
       <>
@@ -313,11 +361,19 @@ export function Keycap({ k, word, labeled = false, seed }: { k: string; word?: s
   ) : (
     <span {...stylex.props(kc.face)}>{k}</span>
   );
+  // Small keys have no room for the letter in their rim, as in the app.
+  const letter = labeled ? rimLetter(word || k) : undefined;
   return (
     <kbd {...stylex.props(kc.cap, labeled && kc.labeled, labeled && !word && kc.labeledLetter)}>
-      <Printed mask={capMask} color="pink" style={{ transform: 'translate(-1.5px, 1.5px)', opacity: 0.8 }} />
-      <Printed mask={capMask} color="crema" />
-      <HandRect seed={sd} width={1.5} />
+      <span aria-hidden {...stylex.props(kc.layer, kc.drop)} />
+      <span aria-hidden {...stylex.props(kc.layer, kc.base)}>
+        <Printed mask={FULL} color="crema" />
+        {letter && <span {...stylex.props(printed.base, kc.layer, kc.rim)}>{letter}</span>}
+      </span>
+      <span aria-hidden {...stylex.props(kc.layer, kc.capFace)}>
+        <Printed mask={FULL} color="paper" />
+      </span>
+      <span aria-hidden {...stylex.props(kc.layer, kc.edge)} />
       {inner}
     </kbd>
   );
