@@ -52,7 +52,7 @@ const reload = process.env.IRIS_RELOAD
 const script = js.outputFiles[0].text.trim() + reload;
 
 // 4. The HTML.
-const { render, renderMarkdown } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
+const { render, renderMarkdown, renderGuide, guides } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
 const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
 const html = render({ css, script, origin });
 
@@ -61,11 +61,17 @@ cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(dist, 'index.html'), html);
 // The same page as markdown, for agents that send Accept: text/markdown (worker/index.js).
 writeFileSync(path.join(dist, 'index.md'), renderMarkdown({ origin }));
-// With a known address, tell search engines where the one page is.
+// 5. The guides (src/guides.ts): one page each at /<slug>/, the same CSS, no script.
+for (const guide of guides) {
+  mkdirSync(path.join(dist, guide.slug), { recursive: true });
+  writeFileSync(path.join(dist, guide.slug, 'index.html'), renderGuide({ css, origin, guide }));
+}
+// With a known address, tell search engines where the pages are.
 if (origin) {
+  const urls = ['/', ...guides.map((g) => `/${g.slug}/`)].map((u) => `  <url><loc>${origin}${u}</loc></url>`).join('\n');
   writeFileSync(
     path.join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
   );
   writeFileSync(path.join(dist, 'robots.txt'), `${readFileSync(path.join(root, 'public/robots.txt'), 'utf8').trimEnd()}\nSitemap: ${origin}/sitemap.xml\n`);
 }
@@ -73,4 +79,4 @@ rmSync(ssr, { recursive: true, force: true });
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 const { gzipSync } = await import('node:zlib');
-console.log(`dist/index.html  ${kb(html.length)}  (gzip ${kb(gzipSync(html).length)})  css ${kb(css.length)}  js ${kb(script.length)}`);
+console.log(`dist/index.html  ${kb(html.length)}  + ${guides.length} guides  (gzip ${kb(gzipSync(html).length)})  css ${kb(css.length)}  js ${kb(script.length)}`);
