@@ -1,8 +1,12 @@
 // Renders the whole page to HTML at build time. React never reaches the browser.
 import { renderToStaticMarkup } from 'react-dom/server';
 import assets from './assets.json';
+import { GuidePage } from './Guide';
+import { checked, guides, type Guide } from './guides';
 import { markdown } from './markdown';
 import { Page } from './Page';
+
+export { guides };
 
 const title = 'Iris: fix your grammar, change your tone';
 // Which computer this is, on <html data-os="mac|windows|other"> before anything draws (global.css
@@ -89,6 +93,84 @@ ${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type=
 ${body}
 <script type="module">${script}</script>
 ${analyticsScript(origin)}
+</body>
+</html>
+`;
+}
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+/** Text as it reads on the page, without the [words](links) markup. */
+const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\{([^}]+)\}/g, '$1');
+
+/** A guide (guides.ts), on its own page at /<slug>/. Same paper, faces and share card as the
+ *  landing page; no script. */
+export function renderGuide({ css, origin = '', guide }: { css: string; origin?: string; guide: Guide }) {
+  const body = renderToStaticMarkup(<GuidePage guide={guide} />);
+  const url = `${origin}/${guide.slug}/`;
+  const fonts = ['martian', 'londrina', 'knewave'];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: guide.h1.join(' '),
+        description: guide.description,
+        dateModified: checked.iso,
+        author: { '@type': 'Person', name: 'Abhishek' },
+        publisher: { '@type': 'Organization', name: 'Iris', url: `${origin}/` },
+        mainEntityOfPage: url,
+        about: { '@type': 'SoftwareApplication', name: 'Iris', operatingSystem: 'macOS 15 or later; Windows 10 or 11 (64-bit, beta)', applicationCategory: 'UtilitiesApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: guide.questions.map((qa) => ({ '@type': 'Question', name: qa.q, acceptedAnswer: { '@type': 'Answer', text: plain(qa.a) } })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Iris', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: guide.short, item: url },
+        ],
+      },
+    ],
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(guide.title)}</title>
+<meta name="description" content="${esc(guide.description)}">
+<meta name="theme-color" content="#78A2DC">
+<meta name="color-scheme" content="light">
+${origin ? `<link rel="canonical" href="${url}">` : ''}
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Iris">
+${origin ? `<meta property="og:url" content="${url}">` : ''}
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(guide.title)}">
+<meta property="og:description" content="${esc(guide.description)}">
+<meta property="og:image" content="${origin}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="${cardAlt}">
+<meta property="article:modified_time" content="${checked.iso}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(guide.title)}">
+<meta name="twitter:description" content="${esc(guide.description)}">
+<meta name="twitter:image" content="${origin}/og.jpg">
+<meta name="twitter:image:alt" content="${cardAlt}">
+${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
+<script>${OS_SCRIPT}</script>
+<style>${css}</style>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+</head>
+<body>
+${body}
 </body>
 </html>
 `;

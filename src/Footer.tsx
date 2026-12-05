@@ -39,6 +39,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type React from 'react';
 import { links } from './content';
+import { guides } from './guides';
 import { rng } from './pen';
 import { GetIris, KeyRow, PageTitle, PenLink, Platforms, Wordmark } from './parts';
 import { font, ink, tex } from './tokens.stylex';
@@ -425,6 +426,12 @@ export function Footer() {
             <PenLink ribbon="paper" out={false} href="#private">Privacy</PenLink>
             <PenLink ribbon="paper" href={links.code}>Source code</PenLink>
             <PenLink ribbon="paper" href={links.problem}>Report a problem</PenLink>
+          </nav>
+          {/* The guides (guides.ts): the questions people ask before they find Iris. */}
+          <nav aria-label="Guides" {...stylex.props(f.links)}>
+            {guides.map((g) => (
+              <PenLink key={g.slug} ribbon="paper" out={false} href={`/${g.slug}/`}>{g.short}</PenLink>
+            ))}
           </nav>
           <Stub />
         </div>
