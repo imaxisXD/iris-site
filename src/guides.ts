@@ -6,7 +6,21 @@
 // `checked`. A claim without a source doesn't go on a guide. Words between [ and ](…) are links,
 // and keys between { and } are keycaps (KeyRow, which shows Windows' keys on Windows).
 
-export type Block = { p: string } | { list: string[] } | { cons: string[] } | { compare: { head: [string, string, string]; rows: [string, string, string][] } };
+import type { FactLook } from './Backdrop';
+
+export type Block =
+  | { p: string }
+  | { list: string[] }
+  | { cons: string[] }
+  | { compare: { head: [string, string, string]; rows: [string, string, string][] } }
+  /** What each computer needs: the landing page's own list (Page.tsx's Needs), so they never drift. */
+  | { needs: true }
+  /** A message before and after, on two paper slips. */
+  | { example: { from: string; to: string } };
+
+/** A drawing beside the words: one of the landing page's fact drawings (Page.tsx's FIX_FACTS, by
+ *  title) on a FactStage, or the privacy stickers. Decoration: the words say it all. */
+export type Art = { kind: 'Leaves things alone' | 'Learns your words' | 'Any language in' | 'stickers'; look: FactLook };
 export type Guide = {
   slug: string;
   /** The <title> and the share card's title. */
@@ -18,7 +32,10 @@ export type Guide = {
   short: string;
   /** The answer, first: two sentences a reader (or an assistant) can quote as they are. */
   answer: string[];
-  sections: { heading: string; blocks: Block[] }[];
+  /** The cover's drawing, and the ghost word behind it. */
+  cover: { art: Art; ghost: [string, string]; tone: 'khaki' | 'sky' | 'pink' | 'tan' };
+  /** `plate: 'pink'` prints the section on the pink plate, as the landing page's Private. */
+  sections: { heading: string; blocks: Block[]; art?: Art; plate?: 'pink' }[];
   questions: { q: string; a: string }[];
   sources: { label: string; href: string }[];
 };
@@ -30,17 +47,7 @@ const readme = 'https://github.com/imaxisXD/iris#readme';
 const site = { label: 'Iris website (iris.imabhishek.fyi)', href: '/' };
 const readmeSource = { label: 'Iris README on GitHub', href: readme };
 
-const requirements: Block = {
-  compare: {
-    head: ['', 'Mac', 'Windows (beta)'],
-    rows: [
-      ['Computer', 'Apple Silicon: M1, M2, M3 or newer', 'Windows 10 or 11 (64-bit), Intel, AMD or Arm'],
-      ['System', 'macOS 15 (Sequoia) or newer', 'Windows 10 or 11'],
-      ['Memory', '8 GB works, 16 GB+ for best quality', '4 GB works, 8 GB for fast, 16 GB+ for best'],
-      ['Storage', '444 MB to 4.8 GB depending on model', '471 MB to 4.6 GB depending on model'],
-    ],
-  },
-};
+const requirements: Block = { needs: true };
 
 export const guides: Guide[] = [
   {
@@ -50,6 +57,7 @@ export const guides: Guide[] = [
       'Iris is a free grammar checker for Mac and Windows that runs its AI on your computer. What you type never leaves it, it works without Wi-Fi after a one-time download, and it needs no account.',
     h1: ['An offline', 'grammar checker'],
     short: 'Offline grammar checker',
+    cover: { art: { kind: 'stickers', look: 'offline' }, ghost: ['OFF', 'LINE'], tone: 'tan' },
     answer: [
       'Iris is a free grammar checker for Mac and Windows that runs its AI directly on your computer, so nothing you type ever leaves it.',
       'After a one-time model download during setup, it works without Wi-Fi, in any app with a text box, with no account and no tracking.',
@@ -72,6 +80,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'It works in the apps you already write in',
+        art: { kind: 'Leaves things alone', look: 'sky' },
         blocks: [
           { p: 'Press {⌃ ⌥ G} in any text box. Iris shows every fix marked before anything changes, and nothing is replaced until you press Return. {⌘ Z} takes it back.' },
           { p: 'On a Mac: Slack, Mail, Messages, Notes, Chrome, Safari and any other app with a text box. On Windows: Slack, Outlook, Word, Notepad, Chrome, Edge and any other app with a text box. No browser extension or plug-in needed.' },
@@ -79,6 +88,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'What it fixes, and what it leaves alone',
+        art: { kind: 'Learns your words', look: 'tan' },
         blocks: [
           { p: 'Fix corrects spelling, grammar and punctuation and keeps your voice, even your casual “hey”. Or press Tab to rewrite in a tone: Professional, Friendly, Shorter, Clearer, Funny, or one you write yourself.' },
           { p: 'Names, @mentions, links and emoji stay untouched, and so do the words you tell Iris never to change. Change a word back once and Iris remembers it.' },
@@ -86,6 +96,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'Writing you can’t upload',
+        plate: 'pink',
         blocks: [
           { p: 'Because nothing you type leaves your computer, Iris is a fit for text you’d rather not send to an online tool: a thesis with unpublished data, a manuscript, private notes, or work email when your company has banned pasting its information into online AI tools.' },
           { p: 'If you work on a company-managed computer, check with IT first: it may block apps from outside the App Store, or the Accessibility permission Iris uses to read the text box you’re in.' },
@@ -109,6 +120,7 @@ export const guides: Guide[] = [
       'Iris runs its AI on your computer and never sends what you type anywhere. Grammarly processes your writing in its cloud. A side-by-side of privacy, accounts, price and where each works, with sources.',
     h1: ['Iris vs', 'Grammarly'],
     short: 'Iris vs Grammarly',
+    cover: { art: { kind: 'Leaves things alone', look: 'versus' }, ghost: ['VS', ''], tone: 'pink' },
     answer: [
       'Iris runs its AI on your computer, so what you type never leaves it; Grammarly says that all of its components that process your data operate inside its secure cloud platform.',
       'Both have a free desktop version for Mac and Windows. Iris needs no account, works offline after a one-time download, and is open source.',
@@ -145,6 +157,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'Pick Iris if',
+        plate: 'pink',
         blocks: [
           {
             list: [
@@ -169,6 +182,7 @@ export const guides: Guide[] = [
       },
       {
         heading: 'Moving from Grammarly to Iris',
+        art: { kind: 'Learns your words', look: 'tan' },
         blocks: [
           { p: 'Download Iris, open it, and its setup walks you through three steps: allow it to read the text box you’re typing in, download the model once, and try it on a practice sentence. Then press {⌃ ⌥ G} in any app.' },
           { p: 'Add the names, product names and terms you never want changed in Settings › Words, and set a starting tone per app, like Professional in Mail.' },
@@ -198,6 +212,7 @@ export const guides: Guide[] = [
       'Write in Hinglish, Hindi or another language and Iris turns it into natural English in the app you’re typing in, with your original underneath. Free, and it runs on your computer.',
     h1: ['Hinglish into', 'natural English'],
     short: 'Hinglish to English',
+    cover: { art: { kind: 'Any language in', look: 'pink' }, ghost: ['HIN', 'GLISH'], tone: 'khaki' },
     answer: [
       'Iris turns a message you write in Hinglish, Hindi, Spanish or another language into natural English, right in the app you’re typing in, and shows your original underneath so you can check it reads right.',
       'It’s free, it runs on your computer, and nothing you type is uploaded.',
@@ -205,6 +220,7 @@ export const guides: Guide[] = [
     sections: [
       {
         heading: 'How it works',
+        art: { kind: 'Leaves things alone', look: 'sky' },
         blocks: [
           { p: 'Write your message the way you think it, in Slack, Mail, Outlook or any other app with a text box. Press {⌃ ⌥ G}. Fix turns it into natural English, with what you wrote shown underneath, and a note to check it reads right.' },
           { p: 'Press Return to put the English in your text box, or {⌘ Z} to take it back. Quick Fix (tap {⌃} twice) opens the panel for a translation so you can look first.' },
@@ -213,12 +229,13 @@ export const guides: Guide[] = [
       {
         heading: 'An example',
         blocks: [
-          { p: 'You write: “bhai order kal tak aa jayega, customer ko bol do”' },
-          { p: 'Iris gives you: “The order will arrive by tomorrow, tell the customer.”' },
+          { example: { from: 'bhai order kal tak aa jayega, customer ko bol do', to: 'The order will arrive by tomorrow, tell the customer.' } },
         ],
       },
       {
         heading: 'Your words stay yours',
+        plate: 'pink',
+        art: { kind: 'stickers', look: 'pink' },
         blocks: [
           { p: 'Names, @mentions, links and emoji stay as you typed them, and so do the words you tell Iris never to change. Nothing changes until you press Return.' },
           { p: 'Iris runs its AI directly on your computer. No cloud, no account and no tracking, so work messages stay on your computer.' },

@@ -157,6 +157,10 @@ export const FACT_LOOKS = {
   step1: { back: 'rgb(200 216 240)', backInk: 'rgb(182 202 234)', backKind: 'waves', scrap: 'rgb(222 196 170)', scrapInk: 'rgb(210 180 150)', scrapKind: 'loops', glyph: '1', corner: 'tl', torn: 1 },
   step2: { back: 'rgb(230 223 204)', backInk: 'rgb(218 208 182)', backKind: 'stars', scrap: 'rgb(249 205 226)', scrapInk: 'rgb(244 186 214)', scrapKind: 'ripples', glyph: '2', corner: 'tr', torn: 2 },
   step3: { back: 'rgb(249 214 230)', backInk: 'rgb(244 194 218)', backKind: 'ripples', scrap: 'rgb(200 216 240)', scrapInk: 'rgb(182 202 234)', scrapKind: 'waves', glyph: '3', corner: 'tr', torn: 0 },
+  // The guides' covers (Guide.tsx). Offline: khaki with ✻, a sky scrap. Iris vs Grammarly: a sky
+  // print with waves, a tan scrap with vs.
+  offline: { back: 'rgb(230 223 204)', backInk: 'rgb(218 208 182)', backKind: 'stars', scrap: 'rgb(200 216 240)', scrapInk: 'rgb(182 202 234)', scrapKind: 'waves', glyph: '✻', corner: 'tr', torn: 2 },
+  versus: { back: 'rgb(200 216 240)', backInk: 'rgb(182 202 234)', backKind: 'waves', scrap: 'rgb(222 196 170)', scrapInk: 'rgb(210 180 150)', scrapKind: 'loops', glyph: 'vs', corner: 'tl', torn: 1 },
 } as const;
 export type FactLook = keyof typeof FACT_LOOKS;
 

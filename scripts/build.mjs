@@ -66,14 +66,52 @@ for (const guide of guides) {
   mkdirSync(path.join(dist, guide.slug), { recursive: true });
   writeFileSync(path.join(dist, guide.slug, 'index.html'), renderGuide({ css, origin, guide }));
 }
-// With a known address, tell search engines where the pages are.
+// With a known address, tell search engines and assistants where the pages are. Every page in
+// dist/ with a canonical link goes in, found by walking dist/ rather than listed by hand, so a
+// new page is in the sitemap and llms.txt the moment it's built (a page with `noindex` stays
+// out). Its <lastmod> is its own `article:modified_time` when it has one (the guides' checked
+// date), else the date of the last commit.
 if (origin) {
-  const urls = ['/', ...guides.map((g) => `/${g.slug}/`)].map((u) => `  <url><loc>${origin}${u}</loc></url>`).join('\n');
+  const { execSync } = await import('node:child_process');
+  let committed = new Date().toISOString().slice(0, 10);
+  try {
+    committed = execSync('git log -1 --format=%cs', { cwd: root, encoding: 'utf8' }).trim() || committed;
+  } catch {}
+  const meta = (html, re) => html.match(re)?.[1]?.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+  const pages = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const at = path.join(dir, e.name);
+      if (e.isDirectory()) walk(at);
+      else if (e.name === 'index.html') {
+        const page = readFileSync(at, 'utf8');
+        const loc = meta(page, /<link rel="canonical" href="([^"]+)"/);
+        if (!loc || /<meta name="robots" content="[^"]*noindex/.test(page)) continue;
+        pages.push({
+          loc,
+          lastmod: meta(page, /<meta property="article:modified_time" content="([^"]+)"/)?.slice(0, 10) ?? committed,
+          title: meta(page, /<title>([^<]+)<\/title>/) ?? loc,
+          description: meta(page, /<meta name="description" content="([^"]+)"/) ?? '',
+        });
+      }
+    }
+  };
+  walk(dist);
+  // The home page first, then the rest by address, so the files only change when a page does.
+  pages.sort((a, b) => (a.loc === `${origin}/` ? -1 : b.loc === `${origin}/` ? 1 : a.loc.localeCompare(b.loc)));
+  const xml = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   writeFileSync(
     path.join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${xml(p.loc)}</loc><lastmod>${p.lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`,
   );
   writeFileSync(path.join(dist, 'robots.txt'), `${readFileSync(path.join(root, 'public/robots.txt'), 'utf8').trimEnd()}\nSitemap: ${origin}/sitemap.xml\n`);
+  // llms.txt (llmstxt.org): the same pages as a short Markdown list for AI assistants.
+  const [home, ...rest] = pages;
+  writeFileSync(
+    path.join(dist, 'llms.txt'),
+    `# Iris\n\n> ${home.description}\n\n## Pages\n\n${[home, ...rest].map((p) => `- [${p.title}](${p.loc}): ${p.description}`).join('\n')}\n\n## Optional\n\n- [Source code and README](https://github.com/imaxisXD/iris): Iris is open source under the MIT license.\n`,
+  );
+  console.log(`sitemap.xml + llms.txt  ${pages.length} pages`);
 }
 rmSync(ssr, { recursive: true, force: true });
 
