@@ -15,6 +15,19 @@ the code.
 - **About 10 KB of script** (`src/client.ts`): the tone tabs, the shelf of versions (off for now), the
   video and its Pause button, the cover's garden, the foot's sign-off, and ⌃ ⌥ G on the
   page. Everything still reads without it.
+- **Page analytics: PostHog**, project "Iris" (its own free org, US cloud). PostHog's stub
+  snippet in `src/render.tsx` starts after the page loads and loads the library from our own
+  `/pollen/*`, which `worker/index.js` (PostHog's Cloudflare proxy Worker) passes to PostHog;
+  every other request is a plain asset (`run_worker_first` in `wrangler.jsonc`). Cookieless: no
+  cookies or storage, no person profiles, no session replay. That means no countries either:
+  PostHog drops the IP before geo lookup. It only runs on the `SITE_URL` host, so `pnpm dev`,
+  the checks and the screenshots never count.
+- **A markdown version for AI agents.** `src/markdown.ts` writes the page as markdown
+  (`dist/index.md`), from the same data the page draws; the build fails if the page asks a
+  question it has no words for. A request that prefers `Accept: text/markdown` gets it from the
+  Worker (pages wake it: `/` and any path ending in `/`); browsers get the HTML, both with
+  `Vary: Accept`. A page in its own folder gets the same by writing an `index.md` beside its
+  `index.html`. `robots.txt` carries a Content Signal welcoming AI search, answers and training.
 - **The cover's garden is a storyboard** (`src/Garden.tsx`, first drawn by a Fable 5.2
   agent): Iris's flower, built part by part from the app's own rig
   (`scripts/fable-flower.mjs` ports `IrisRig.swift`), the sun and four butterflies, in depth

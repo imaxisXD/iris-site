@@ -1,0 +1,117 @@
+// The page as markdown, for AI agents. A request that prefers `Accept: text/markdown` gets this
+// instead of the HTML (worker/index.js); build.mjs writes it to dist/index.md, and the page links
+// it as its markdown alternate.
+//
+// Facts come from the same data the page draws (content.ts, the questions in Page.tsx), so they
+// can't drift apart. Where the page's words are JSX, they're written out here once, and the build
+// fails if a question is added or renamed without its words here.
+import { draft, links, macRequirements, tones, windows } from './content';
+import { QUESTIONS } from './Page';
+
+/** The answers that are JSX on the page (keys, links, a Mac and a Windows version), in words. */
+const ANSWERS: Record<string, string> = {
+  'What does Iris do?':
+    'Iris is a free alternative to Grammarly that runs on your own computer. Press Control-Option-G (⌃⌥G) on a Mac, or Ctrl+Alt+G on Windows, in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.',
+  'Which apps does it work in?':
+    'Any app with a text box: on a Mac, Slack, Mail, Messages, Notes, Chrome, Safari and more; on Windows, Slack, Outlook, Word, Notepad, Chrome, Edge and more. No browser extension or plugin needed. Highlight text to fix just that part.',
+  'Will it change how I sound?':
+    'Fix only corrects mistakes and keeps your voice intact, even your casual “hey.” Names, @mentions, links, and emoji stay untouched. Nothing changes until you press Return, and ⌘Z (Ctrl+Z on Windows) takes it back.',
+  'How do I get updates?':
+    'On a Mac, click the Iris flower in your top menu bar and choose Check for Updates… Iris downloads the new version and reopens itself. On Windows, click the Iris flower by your clock, go to Updates and press Check for updates, then Update & reopen. Iris downloads the new version, checks it really is Iris, and reopens itself.',
+  'Is there a Windows version?': `Yes. Iris for Windows is out as a beta, for Windows 10 or 11 (64-bit): the same panel and tones, from a flower by your clock. [Download the installer](${links.downloadWindows}).`,
+};
+
+function questions() {
+  const asked = new Set(QUESTIONS.map((x) => x.q));
+  const stale = Object.keys(ANSWERS).filter((q) => !asked.has(q));
+  if (stale.length) throw new Error(`markdown.ts answers questions the page no longer asks: ${stale.join('; ')}`);
+  return QUESTIONS.map(({ q, a }) => {
+    const words = typeof a === 'string' ? a : ANSWERS[q];
+    if (!words) throw new Error(`markdown.ts has no words for the page's question "${q}": add them to ANSWERS`);
+    return `### ${q}\n\n${words}`;
+  }).join('\n\n');
+}
+
+const table = (rows: [string, string][]) => ['| | |', '| --- | --- |', ...rows.map(([k, v]) => `| ${k} | ${v} |`)].join('\n');
+
+/** `origin` is where the site lives (SITE_URL at build time). */
+export function markdown({ title, description, origin }: { title: string; description: string; origin: string }) {
+  const win = windows.requirements.length ? windows.requirements : ([['Needs', 'To be announced']] as [string, string][]);
+  return `# ${title}
+
+> ${description}
+
+Iris is a free, open-source writing assistant for Mac and Windows (beta). Its AI runs on your own computer: no cloud, no account, no tracking, and it works offline.
+
+- Download for Mac (Apple silicon, macOS 15+): ${links.download}
+- Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+- Source code: ${links.code}
+- Website: ${origin}/
+
+## How it works
+
+1. **Press the shortcut.** Control-Option-G (⌃⌥G) on a Mac, Ctrl+Alt+G on Windows, in any app: Slack, Mail, Messages, Notes, Chrome, Safari, Outlook, Word, Notepad and more. Highlight text to fix just that part.
+2. **Read.** See every fix highlighted before anything changes.
+3. **Replace.** Press Return (Enter) to swap it in. ⌘Z (Ctrl+Z) undoes it anytime.
+
+## Fix or change tone
+
+Fix corrects mistakes only. Or change the tone: ${tones.filter((t) => t.name !== 'Fix').map((t) => t.name).join(', ')}, or your own. Tab moves to the next tone, ⌘R (Ctrl+R) tries again, and nothing pastes until you press Return.
+
+For example, “${draft}” becomes:
+
+${table(tones.map((t) => [t.name, t.text]))}
+
+- **Leaves things alone.** Names, @mentions, links, and emoji stay untouched.
+- **Learns your words.** Change a word back once and Iris remembers it for good.
+- **Any language in.** Write in Hinglish, Spanish, or any language. Iris turns it into natural English, with your original underneath.
+- **Quick Fix.** Tap Control twice to skip the popup and fix your text right away, in 0.3 seconds. ⌘Z (Ctrl+Z) undoes it.
+
+## Privacy: your words stay on your computer
+
+Iris runs its AI directly on your computer. No cloud, no account, and no tracking. After a one-time download during setup, nothing you type ever leaves your computer, and it works without Wi-Fi. It automatically ignores password fields and password managers.
+
+## Make it yours
+
+- **Tones.** Add rules in plain English (“never use exclamation marks”) or make your own tones.
+- **Words.** Names, brands, and special terms you never want Iris to change.
+- **Apps.** Pick a default tone per app, like Professional in Mail or Friendly in Messages.
+- **Shortcuts.** Change the keyboard shortcuts to whatever feels natural.
+
+## Out of your way
+
+Iris sits quietly as a little flower in the Mac menu bar, or by the clock in the Windows taskbar, with no cluttered window or Dock icon. It only runs when you call it, then goes to sleep automatically so it won’t slow your computer down. Setup takes about five minutes: allow access (on a Mac), a one-time download of the built-in AI so it works offline, and a practice sentence.
+
+## Install
+
+### On a Mac
+
+1. Download [Iris.zip](${links.download}) and double-click it to unzip the app.
+2. Drag Iris into your Applications folder so it can update itself.
+3. Open it. The first time, macOS shows a warning: click Done, open System Settings › Privacy & Security, click Open Anyway, and confirm. After that, it opens normally.
+
+Apple charges developers a yearly fee to remove that first-time warning. Since Iris is completely free, it skips the fee. Your Mac asks you to confirm just once and remembers through future updates.
+
+${table(macRequirements)}
+
+### On Windows (beta)
+
+1. Download [Iris-Setup-x64.exe](${links.downloadWindows}). If your browser says it isn’t commonly downloaded, keep it (in Edge: ••• › Keep › Keep anyway). It installs just for you, with no administrator needed.
+2. The first time, Windows may say “Windows protected your PC”. Click More info, then Run anyway. After that, it opens normally.
+3. Click Install, then Finish. Iris opens and sets itself up, and lives by your clock from then on.
+
+Windows warns about apps without a paid code-signing certificate, and this free beta doesn’t have one yet. Updates install from inside Iris, checked against Iris’s own signature.
+
+${table(win)}
+
+**Price:** free forever on Mac and Windows. The code is public, so anyone can check it’s safe: ${links.code}
+
+## Questions
+
+${questions()}
+
+## About
+
+Made by Abhishek. Free and open source, built with Gemma 4 and Apple MLX. Report a problem: ${links.problem}
+`;
+}

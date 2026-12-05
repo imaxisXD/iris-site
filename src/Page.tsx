@@ -36,7 +36,7 @@ import { CloseButterfly, COVER_CLOUDS, CoverCloud, Dust, FLUTTER, Lens, Petals }
 import { ENTER, withEnter } from './Entry';
 import type { CoverCloudName } from './Atmosphere';
 import { Garden } from './Garden';
-import { draft, issues, links, month, pageTones, pressTones, tones, windows } from './content';
+import { draft, issues, links, macRequirements, month, pageTones, pressTones, tones, windows } from './content';
 import { Marks, MessageStack, Panel, panel } from './Panel';
 import { font, ink, tex } from './tokens.stylex';
 
@@ -1306,14 +1306,8 @@ function MenuBar() {
 
 // ── 08 Install ────────────────────────────────────────────────────────────────────────
 function Install() {
-  // What each computer needs: the Mac's from the app's README and ModelChoice (Best quality from
-  // 16 GB, as Iris recommends at setup), Windows' from content.ts. The price is the same on both, so it's said once, under them.
-  const mac: [string, string][] = [
-    ['Mac', 'M1, M2, M3, or newer (2020+)'],
-    ['macOS', '15 (Sequoia) or newer'],
-    ['Memory', '8 GB works, 16 GB+ for best quality'],
-    ['Storage', '444 MB to 4.8 GB depending on model'],
-  ];
+  // What each computer needs, from content.ts. The price is the same on both, so it's said once, under them.
+  const mac = macRequirements;
   const win: [string, string][] = windows.requirements.length ? windows.requirements : [['Needs', 'To be announced']];
   const rows = (list: [string, string][], seed: number) =>
     list.map(([k, v], i) => (
@@ -1804,7 +1798,7 @@ function BranchLayer({ depth }: { depth: Depth }) {
     </div>
   );
 }
-const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
+export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
   {
     q: 'What does Iris do?',
     lead: 'i fix your writing, in any app',

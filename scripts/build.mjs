@@ -52,13 +52,15 @@ const reload = process.env.IRIS_RELOAD
 const script = js.outputFiles[0].text.trim() + reload;
 
 // 4. The HTML.
-const { render } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
+const { render, renderMarkdown } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
 const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
 const html = render({ css, script, origin });
 
 mkdirSync(dist, { recursive: true });
 cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(dist, 'index.html'), html);
+// The same page as markdown, for agents that send Accept: text/markdown (worker/index.js).
+writeFileSync(path.join(dist, 'index.md'), renderMarkdown({ origin }));
 // With a known address, tell search engines where the one page is.
 if (origin) {
   writeFileSync(

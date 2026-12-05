@@ -1,2 +1,4 @@
 User-agent: *
+# Content Signals (contentsignals.org): Iris is free, so AI search, answers and training are all welcome.
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /

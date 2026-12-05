@@ -11,6 +11,15 @@ export const links = {
   source: 'https://github.com/imaxisXD/iris#install',
 };
 
+/** What a Mac needs: from the app's README and ModelChoice (Best quality from 16 GB, as Iris
+ *  recommends at setup). The page's Install and the markdown version (markdown.ts) both read it. */
+export const macRequirements: [string, string][] = [
+  ['Mac', 'M1, M2, M3, or newer (2020+)'],
+  ['macOS', '15 (Sequoia) or newer'],
+  ['Memory', '8 GB works, 16 GB+ for best quality'],
+  ['Storage', '444 MB to 4.8 GB depending on model'],
+];
+
 // ── Windows ───────────────────────────────────────────────────────────────────────────
 // Iris for Windows is out as a beta (0.5.0): the same panel and tones, from the taskbar, with
 // the models as GGUF. What a PC needs is the installer's own rule (Windows 10 1809 or later,

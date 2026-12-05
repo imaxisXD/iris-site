@@ -1,6 +1,7 @@
 // Renders the whole page to HTML at build time. React never reaches the browser.
 import { renderToStaticMarkup } from 'react-dom/server';
 import assets from './assets.json';
+import { markdown } from './markdown';
 import { Page } from './Page';
 
 const title = 'Iris: fix your grammar, change your tone';
@@ -13,6 +14,24 @@ const description =
 // What the share card shows, for people who can't see it.
 const cardAlt =
   'Iris: fix your grammar, change your tone. Iris’s panel fixes “cant”, “tmrw” and “their” in a note, under a sun and butterflies.';
+
+// Page analytics: PostHog (project "Iris", US cloud), through our own proxy at /pollen
+// (worker/index.js). Cookieless: no cookies or storage, no person profiles, no session replay;
+// PostHog counts visitors with a daily hash on its side. It starts once the page has loaded, so it
+// never competes with the cover's entry, and only on the site's own address, so `pnpm dev`, the
+// checks and the screenshots don't count. The stub loader is PostHog's own snippet, verbatim
+// (posthog.com/docs/libraries/js); the real library (array.js) comes through the proxy.
+const POSTHOG_TOKEN = 'phc_u4QKuoTRNNFQ5CsZBFcEcFkkzcc55X5AvorQgSDZkNr3';
+const POSTHOG_STUB = `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);`;
+const analyticsScript = (origin: string) => {
+  if (!origin) return '';
+  const host = new URL(origin).host;
+  const init = `posthog.init(${JSON.stringify(POSTHOG_TOKEN)},{api_host:location.origin+'/pollen',ui_host:'https://us.posthog.com',defaults:'2026-08-30',cookieless_mode:'always',person_profiles:'never',disable_session_recording:true})`;
+  return `<script>(function(){if(location.host!==${JSON.stringify(host)})return;function go(){${POSTHOG_STUB}${init}}document.readyState==='complete'?go():addEventListener('load',go,{once:true})})()</script>`;
+};
+
+/** The page as markdown, for agents that ask for it (src/markdown.ts). */
+export const renderMarkdown = ({ origin = '' }: { origin?: string }) => markdown({ title, description, origin });
 
 /** `origin` is where the site lives (SITE_URL at build time), for the canonical link and the
  *  share card, which need full addresses. */
@@ -30,6 +49,7 @@ export function render({ css, script, origin = '' }: { css: string; script: stri
 <meta name="theme-color" content="#78A2DC">
 <meta name="color-scheme" content="light">
 ${origin ? `<link rel="canonical" href="${origin}/">` : ''}
+<link rel="alternate" type="text/markdown" href="/index.md">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -68,6 +88,7 @@ ${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type=
 <body>
 ${body}
 <script type="module">${script}</script>
+${analyticsScript(origin)}
 </body>
 </html>
 `;
