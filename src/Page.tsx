@@ -1078,6 +1078,28 @@ const FIX_FACTS: { title: string; look: FactLook; art: React.ReactNode; alt: str
   },
 ];
 
+/** One of the facts' drawings, for a guide to print on its own FactStage (Guide.tsx). The
+ *  words beside it are the guide's own, so the drawing is decoration: inert and hidden. */
+export function FactArt({ title }: { title: string }) {
+  const fact = FIX_FACTS.find((f) => f.title === title);
+  return fact ? (
+    <div inert aria-hidden {...stylex.props(s.factArt)}>
+      {fact.art}
+    </div>
+  ) : null;
+}
+
+/** The privacy stickers on their own, for a guide (Guide.tsx). */
+export function PrivacyStickers() {
+  return (
+    <div {...stylex.props(s.stickers)}>
+      {STICKERS.map((st) => (
+        <Sticker key={st.label} {...st} />
+      ))}
+    </div>
+  );
+}
+
 // ── 05 Private ────────────────────────────────────────────────────────────────────────
 function Private() {
   return (
@@ -1305,7 +1327,9 @@ function MenuBar() {
 }
 
 // ── 08 Install ────────────────────────────────────────────────────────────────────────
-function Install() {
+/** What each computer needs, and the price, said once under them: Install's list, and the
+ *  guides' (Guide.tsx), so the two never drift apart. */
+export function Needs() {
   // What each computer needs, from content.ts. The price is the same on both, so it's said once, under them.
   const mac = macRequirements;
   const win: [string, string][] = windows.requirements.length ? windows.requirements : [['Needs', 'To be announced']];
@@ -1316,6 +1340,33 @@ function Install() {
         <dd {...stylex.props(s.specDef)}>{v}</dd>
       </div>
     ));
+  return (
+    <div {...stylex.props(s.needs)}>
+      <div {...stylex.props(s.needGroup)}>
+        <h3 id="needs-mac" {...stylex.props(s.needTitle)}>
+          <OsIcon os="mac" size={44} /> On a Mac
+        </h3>
+        <dl aria-labelledby="needs-mac" {...stylex.props(s.specs)}>{rows(mac, 85)}</dl>
+      </div>
+      <div {...stylex.props(s.needGroup)}>
+        <h3 id="needs-windows" {...stylex.props(s.needTitle)}>
+          <OsIcon os="windows" size={44} /> On Windows <BetaStamp seed={93} />
+        </h3>
+        <dl aria-labelledby="needs-windows" {...stylex.props(s.specs)}>{rows(win, 91)}</dl>
+        {windows.action && (
+          <span {...stylex.props(s.needAction)}>
+            <PenButton href={windows.action.href}>
+              {windows.action.label} <PenArrow up size={16} />
+            </PenButton>
+          </span>
+        )}
+      </div>
+      <dl {...stylex.props(s.specs)}>{rows([['Price', 'Free forever on Mac & Windows']], 99)}</dl>
+    </div>
+  );
+}
+
+function Install() {
   return (
     <section id="install" aria-labelledby="install-title" {...stylex.props(s.spread)}>
       <div {...stylex.props(s.wrap, s.stack, s.spreadGap72)}>
@@ -1361,28 +1412,7 @@ function Install() {
           <RailControls count={INSTALL_STEPS.length} label="Install steps" seed={99} />
         </div>
         <div {...stylex.props(s.installFoot)}>
-          <div {...stylex.props(s.needs)}>
-            <div {...stylex.props(s.needGroup)}>
-              <h3 id="needs-mac" {...stylex.props(s.needTitle)}>
-                <OsIcon os="mac" size={44} /> On a Mac
-              </h3>
-              <dl aria-labelledby="needs-mac" {...stylex.props(s.specs)}>{rows(mac, 85)}</dl>
-            </div>
-            <div {...stylex.props(s.needGroup)}>
-              <h3 id="needs-windows" {...stylex.props(s.needTitle)}>
-                <OsIcon os="windows" size={44} /> On Windows <BetaStamp seed={93} />
-              </h3>
-              <dl aria-labelledby="needs-windows" {...stylex.props(s.specs)}>{rows(win, 91)}</dl>
-              {windows.action && (
-                <span {...stylex.props(s.needAction)}>
-                  <PenButton href={windows.action.href}>
-                    {windows.action.label} <PenArrow up size={16} />
-                  </PenButton>
-                </span>
-              )}
-            </div>
-            <dl {...stylex.props(s.specs)}>{rows([['Price', 'Free forever on Mac & Windows']], 99)}</dl>
-          </div>
+          <Needs />
           {/* A paper slip taped to the page, like Iris's notes: why step 3 asks. */}
           <div {...stylex.props(panel.sheet, s.why)}>
             <span {...stylex.props(panel.grain)} />
