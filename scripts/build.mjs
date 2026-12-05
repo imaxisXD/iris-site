@@ -52,7 +52,7 @@ const reload = process.env.IRIS_RELOAD
 const script = js.outputFiles[0].text.trim() + reload;
 
 // 4. The HTML.
-const { render, renderMarkdown, renderGuide, guides } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
+const { render, renderMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(pathToFileURL(path.join(ssr, 'render.js')).href);
 const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
 const html = render({ css, script, origin });
 
@@ -61,10 +61,12 @@ cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(dist, 'index.html'), html);
 // The same page as markdown, for agents that send Accept: text/markdown (worker/index.js).
 writeFileSync(path.join(dist, 'index.md'), renderMarkdown({ origin }));
-// 5. The guides (src/guides.ts): one page each at /<slug>/, the same CSS, no script.
+// 5. The guides (src/guides.ts): one page each at /<slug>/, the same CSS, no script but the
+// analytics, and each with its markdown twin beside it, as the home page has.
 for (const guide of guides) {
   mkdirSync(path.join(dist, guide.slug), { recursive: true });
   writeFileSync(path.join(dist, guide.slug, 'index.html'), renderGuide({ css, origin, guide }));
+  writeFileSync(path.join(dist, guide.slug, 'index.md'), renderGuideMarkdown({ origin, guide }));
 }
 // With a known address, tell search engines and assistants where the pages are. Every page in
 // dist/ with a canonical link goes in, found by walking dist/ rather than listed by hand, so a
