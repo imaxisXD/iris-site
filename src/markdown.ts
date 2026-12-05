@@ -6,7 +6,9 @@
 // can't drift apart. Where the page's words are JSX, they're written out here once, and the build
 // fails if a question is added or renamed without its words here.
 import { draft, links, macRequirements, tones, windows } from './content';
+import { checked, type Block, type Guide } from './guides';
 import { QUESTIONS } from './Page';
+import { windowsKeys } from './parts';
 
 /** The answers that are JSX on the page (keys, links, a Mac and a Windows version), in words. */
 const ANSWERS: Record<string, string> = {
@@ -113,5 +115,53 @@ ${questions()}
 ## About
 
 Made by Abhishek. Free and open source, built with Gemma 4 and Apple MLX. Report a problem: ${links.problem}
+`;
+}
+
+// ── The guides (guides.ts), each as its own markdown twin at /<slug>/index.md ─────────────
+/** A guide's words in markdown: its links stay links, and its {keys} are written out with
+ *  Windows' own after them, as the page shows one or the other. */
+const words = (text: string) =>
+  text.replace(/\{([^}]+)\}/g, (_, k: string) => {
+    const mac = k.split(' ');
+    const win = windowsKeys(mac);
+    return win.join('') === mac.join('') ? mac.join('') : `${mac.join('')} (${win.join('+')} on Windows)`;
+  });
+
+function block(b: Block): string {
+  if ('p' in b) return words(b.p);
+  if ('list' in b) return b.list.map((li) => `- ${words(li)}`).join('\n');
+  if ('cons' in b) return b.cons.map((li) => `- ${words(li)}`).join('\n');
+  if ('example' in b) return `You write: “${b.example.from}”\n\nIris gives you: “${b.example.to}”`;
+  if ('needs' in b) {
+    const win = windows.requirements.length ? windows.requirements : ([['Needs', 'To be announced']] as [string, string][]);
+    return `**On a Mac**\n\n${table(macRequirements)}\n\n**On Windows (beta)**\n\n${table(win)}\n\nPrice: free forever on Mac and Windows.`;
+  }
+  const { head, rows } = b.compare;
+  return [`| | ${head[1]} | ${head[2]} |`, '| --- | --- | --- |', ...rows.map((r) => `| ${r.map((c) => c.replaceAll('|', '\\|')).join(' | ')} |`)].join('\n');
+}
+
+export function guideMarkdown({ guide, origin }: { guide: Guide; origin: string }) {
+  return `# ${guide.h1.join(' ')}
+
+> ${guide.description}
+
+${guide.answer.join('\n\n')}
+
+- Download for Mac (Apple silicon, macOS 15+): ${links.download}
+- Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+- This page: ${origin}/${guide.slug}/ (updated ${checked.words})
+
+${guide.sections.map((s) => `## ${s.heading}\n\n${s.blocks.map(block).join('\n\n')}`).join('\n\n')}
+
+## Questions
+
+${guide.questions.map((qa) => `### ${qa.q}\n\n${words(qa.a)}`).join('\n\n')}
+
+## Sources
+
+Checked on ${checked.words}.
+
+${guide.sources.map((s) => `- [${s.label}](${/^https?:/.test(s.href) ? s.href : origin + s.href})`).join('\n')}
 `;
 }

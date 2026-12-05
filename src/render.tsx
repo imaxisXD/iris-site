@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import assets from './assets.json';
 import { GuidePage } from './Guide';
 import { checked, guides, type Guide } from './guides';
-import { markdown } from './markdown';
+import { guideMarkdown, markdown } from './markdown';
 import { Page } from './Page';
 
 export { guides };
@@ -144,6 +144,7 @@ export function renderGuide({ css, origin = '', guide }: { css: string; origin?:
 <meta name="theme-color" content="#78A2DC">
 <meta name="color-scheme" content="light">
 ${origin ? `<link rel="canonical" href="${url}">` : ''}
+<link rel="alternate" type="text/markdown" href="/${guide.slug}/index.md">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -171,7 +172,11 @@ ${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type=
 </head>
 <body>
 ${body}
+${analyticsScript(origin)}
 </body>
 </html>
 `;
 }
+
+/** A guide as markdown, for agents that ask for it (src/markdown.ts). */
+export const renderGuideMarkdown = ({ origin = '', guide }: { origin?: string; guide: Guide }) => guideMarkdown({ guide, origin });
