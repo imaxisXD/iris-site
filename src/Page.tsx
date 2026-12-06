@@ -48,17 +48,50 @@ const STILL = '@media (prefers-reduced-motion: reduce)';
 const HOVER = '@media (hover: hover)';
 
 
+// Hand-torn bottom edge for the page sheet lifting off the sticky footer: slow, uneven facets
+// matching deskStage and macStage, with pixel offsets so the tear depth stays constant across the
+// tall sheet. Separate phone polygon keeps facet runs long instead of shrinking into sawtooth.
+const TORN_FOOT_DESKTOP =
+  'polygon(0 0, 100% 0, 100% calc(100% - 4px), 91% calc(100% - 10px), 78% calc(100% - 1px), 64% calc(100% - 9px), 58% calc(100% - 6px), 41% calc(100% - 14px), 22% calc(100% - 3px), 8% calc(100% - 9px), 0 calc(100% - 2px))';
+const TORN_FOOT_MOBILE =
+  'polygon(0 0, 100% 0, 100% calc(100% - 3px), 79% calc(100% - 8px), 52% calc(100% - 1px), 30% calc(100% - 7px), 14% calc(100% - 4px), 0 calc(100% - 9px))';
+
 const s = stylex.create({
   // The page is one sheet of paper lying over the foot: as you reach the end it lifts off,
-  // its edge casting a shadow on what's under it.
+  // its torn edge casting a shadow on what's under it.
+  pageWrap: {
+    position: 'relative',
+    zIndex: 1,
+  },
   page: {
     position: 'relative',
     zIndex: 1,
     backgroundColor: ink.paper,
     backgroundImage: tex.paper,
     backgroundSize: '64px 64px',
-    // No margin at the foot: the last chapter's plate (Questions) runs straight to the page's edge.
-    boxShadow: '0 2px 2px rgb(42 26 22 / 0.1), 0 18px 30px -6px rgb(42 26 22 / 0.28), 0 46px 70px -10px rgb(42 26 22 / 0.3)',
+    // No margin at the foot: the last chapter's plate (Questions) runs straight to the torn edge.
+    clipPath: { default: TORN_FOOT_DESKTOP, [MOBILE]: TORN_FOOT_MOBILE },
+  },
+  // Two-layer cast shadow following the torn bottom contour (clip-path runs after filter in CSS,
+  // so the filter lives on this outer strip and the polygon clip on its inner fill).
+  pageEdgeShadow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 160,
+    zIndex: 0,
+    pointerEvents: 'none',
+    overflowAnchor: 'none',
+    filter: 'drop-shadow(0 2px 1px rgb(42 26 22 / 0.3)) drop-shadow(0 13px 16px rgb(42 26 22 / 0.2))',
+  },
+  // Tucked 1px under [data-sheet] so anti-aliased edge pixels never halo along diagonal facets.
+  pageEdgeFill: {
+    position: 'absolute',
+    inset: 0,
+    transform: 'translateY(-1px)',
+    backgroundColor: 'rgb(178 216 186)',
+    clipPath: { default: TORN_FOOT_DESKTOP, [MOBILE]: TORN_FOOT_MOBILE },
   },
   // ⌃ ⌥ G on the page (PressPanel)
   // The ⌃ ⌥ G panel's message area: as tall as the paragraph's longest version (client.ts).
@@ -2146,22 +2179,27 @@ function MobileJumpBar() {
 export function Page() {
   return (
     <>
-      <div {...stylex.props(s.page)} data-sheet>
       <a href="#moment" {...stylex.props(s.srOnly, s.skip)}>
         Skip to how it works
       </a>
-      <Cover />
-      <main>
-        <Moment />
-        <Tones />
-        <Private />
-        <Yours />
-        <MenuBar />
-        <Install />
-        {/* What's new (the shelf of versions) is off for now; WhatsNew above still builds it. */}
-        {/* <WhatsNew /> */}
-        <Questions />
-      </main>
+      <div {...stylex.props(s.pageWrap)}>
+        <div aria-hidden {...stylex.props(s.pageEdgeShadow)}>
+          <div {...stylex.props(s.pageEdgeFill)} />
+        </div>
+        <div {...stylex.props(s.page)} data-sheet>
+          <Cover />
+          <main>
+            <Moment />
+            <Tones />
+            <Private />
+            <Yours />
+            <MenuBar />
+            <Install />
+            {/* What's new (the shelf of versions) is off for now; WhatsNew above still builds it. */}
+            {/* <WhatsNew /> */}
+            <Questions />
+          </main>
+        </div>
       </div>
       <Footer />
       <MobileJumpBar />

@@ -621,7 +621,8 @@ if (sheet && footEl) {
   let queued = false;
   const measure = () => {
     queued = false;
-    const h = footEl.offsetHeight;
+    const overlap = Math.max(0, -parseFloat(getComputedStyle(footEl).marginTop));
+    const h = Math.max(1, footEl.offsetHeight - overlap);
     const shown = Math.max(0, Math.min(1, (innerHeight - sheet.getBoundingClientRect().bottom) / Math.min(h, innerHeight)));
     if (Math.abs(shown - footShown) < 0.002) return;
     footShown = shown;

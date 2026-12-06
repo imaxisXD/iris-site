@@ -169,6 +169,10 @@ const f = stylex.create({
     bottom: 0,
     zIndex: 0,
     overflow: 'clip',
+    // Tucks behind the sheet's 1–14px torn bottom edge so the sky's riso grain and rings run
+    // continuously up into the tear notches even when scrolled all the way to the bottom.
+    marginTop: -16,
+    paddingTop: 16,
     paddingBottom: 'env(safe-area-inset-bottom, 0px)',
     backgroundColor: ink.sky,
     backgroundImage: `${tex.screen}, ${tex.streaks}`,
