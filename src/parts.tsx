@@ -390,10 +390,10 @@ export function windowsKeys(keys: string[]): string[] {
 }
 /** Keys to press, as separate caps, read out in words: the Mac's, or on Windows Windows' own
  *  (global.css shows the one for this computer). */
-export function KeyRow({ keys, labeled = false }: { keys: string[]; labeled?: boolean }) {
+export function KeyRow({ keys, labeled = false, rowAttrs }: { keys: string[]; labeled?: boolean; rowAttrs?: Attrs }) {
   const caps = (list: string[], os: 'mac' | 'windows') => (
     <span data-os-only={os} key={os}>
-      <span {...stylex.props(kc.row)} role="img" aria-label={list.map((k) => (os === 'mac' ? KEYWORDS[k] ?? k : k)).join(' ')}>
+      <span {...rowAttrs} {...stylex.props(kc.row)} style={rowAttrs?.style} role="img" aria-label={list.map((k) => (os === 'mac' ? KEYWORDS[k] ?? k : k)).join(' ')}>
         {list.map((k, i) =>
           os === 'mac' ? (
             <Keycap key={i} k={k} word={labeled ? KEYWORDS[k] : undefined} labeled={labeled} seed={i * 7 + k.charCodeAt(0)} />

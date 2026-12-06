@@ -118,10 +118,13 @@ export function PanelScene({ children }: { children: ReactNode }) {
 // spread without repeating.
 const fs = stylex.create({
   stage: { position: 'relative', isolation: 'isolate', display: 'grid', placeItems: 'center', minWidth: 0, padding: 'clamp(30px, 3.6vw, 48px) clamp(18px, 2.8vw, 40px)' },
+  stageInstall: { padding: { default: 'clamp(42px, 3.8vw, 52px) clamp(20px, 3vw, 44px) clamp(20px, 2vw, 26px)', [MOBILE]: '42px 14px 18px' } },
   sheet: { position: 'absolute', zIndex: -1, overflow: 'hidden', isolation: 'isolate', pointerEvents: 'none' },
   back: { inset: '0 2% 0 0' },
   scrap: { width: 'clamp(110px, 34%, 190px)', aspectRatio: '1 / 1' },
+  scrapInstall: { width: 'clamp(92px, 22%, 138px)' },
   glyph: { position: 'absolute', fontFamily: font.chunky, fontWeight: 900, fontSize: 'clamp(80px, 8vw, 120px)', lineHeight: 0.8, letterSpacing: '-0.02em', color: ink.paper, opacity: 0.85, whiteSpace: 'nowrap' },
+  glyphInstall: { fontSize: 'clamp(62px, 5.8vw, 90px)', opacity: 0.92 },
   over: { position: 'relative', width: '100%', minWidth: 0, display: 'grid', justifyItems: 'center' },
   // The picture sits away from the scrap, so the scrap's glyph shows beside it.
   awayLeft: { justifyItems: { default: 'start', [MOBILE]: 'center' } },
@@ -164,17 +167,18 @@ export const FACT_LOOKS = {
 } as const;
 export type FactLook = keyof typeof FACT_LOOKS;
 
-export function FactStage({ look, seed, children }: { look: FactLook; seed: number; children: ReactNode }) {
+export function FactStage({ look, seed, size, dataInstall, children }: { look: FactLook; seed: number; size?: 'install'; dataInstall?: string; children: ReactNode }) {
   const L = FACT_LOOKS[look];
+  const inst = size === 'install';
   return (
-    <div {...stylex.props(fs.stage)}>
+    <div {...stylex.props(fs.stage, inst && fs.stageInstall)} data-install={dataInstall}>
       <span aria-hidden {...stylex.props(fs.sheet, fs.back)} style={{ backgroundColor: L.back, clipPath: TORN[L.torn] }}>
         <Pattern kind={L.backKind} color={L.backInk} seed={seed} scale={1.6} count={L.backKind === 'ripples' ? 9 : undefined} at={L.backKind === 'ripples' ? [0.85, 0.2] : undefined} />
         <span {...stylex.props(ps.texture)} />
       </span>
-      <span aria-hidden {...stylex.props(fs.sheet, fs.scrap)} style={{ ...SCRAP_AT[L.corner as Corner], backgroundColor: L.scrap, clipPath: TORN[(L.torn + 1) % 3] }}>
+      <span aria-hidden {...stylex.props(fs.sheet, fs.scrap, inst && fs.scrapInstall)} style={{ ...SCRAP_AT[L.corner as Corner], backgroundColor: L.scrap, clipPath: TORN[(L.torn + 1) % 3] }}>
         <Pattern kind={L.scrapKind} color={L.scrapInk} seed={seed + 1} scale={2.4} />
-        <span {...stylex.props(fs.glyph)} style={GLYPH_AT[L.corner as Corner]}>{L.glyph}</span>
+        <span {...stylex.props(fs.glyph, inst && fs.glyphInstall)} style={GLYPH_AT[L.corner as Corner]}>{L.glyph}</span>
         <span {...stylex.props(ps.texture)} />
       </span>
       <div {...stylex.props(fs.over, L.corner.endsWith('r') ? fs.awayLeft : fs.awayRight)}>{children}</div>

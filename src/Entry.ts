@@ -2,55 +2,52 @@
  * THE COVER'S ENTRY · STORYBOARD
  *
  * Read top-to-bottom. Each value is ms after the page shows. It plays once: the cover opens
- * before sunrise, the sun climbs out of the frame and the day comes up; as it does, About's
+ * at dawn, the sun climbs out of the frame and the night lifts briskly; as it does, About's
  * camera pulls focus on the sky, the words print in, and the garden wakes last. Never under
  * Reduce Motion (global.css, "The cover's entry"); the words are there without it, and
  * without the script.
  *
- *    0ms   night blue over the sky; the sun climbs up from below the frame (under 1024px,
- *          where it has no cloud and rests low by the garden, it comes down from the top)
- *    0ms   the day comes up: the night lifts over 1900ms
- *  200ms   the clouds drift in from their corners, out of focus → sharp
- * 1000ms   TONE prints in behind, snapping into register
- * 1060ms   the wordmark, then the nav links (staggered 50ms)
- * 1100ms   the sun's beams come up
- * 1160ms   headline line 1 rises out of its slot; line 2 follows (staggered 110ms)
- * 1340ms   the ✻ spins in, −150° → 0, with a little bounce
- * 1480ms   the line under the headline rises; the leaves rise into the bottom corners
- * 1580ms   "100% on your Mac" stamps down; the three promises rise (staggered 60ms)
- * 1620ms   the flower grows up from its foot
- * 1680ms   the butterflies flutter in round it; the small ones by the flowers after (1820ms)
- * 1720ms   Download Iris stamps down; the requirements rise (staggered 60ms)
- * 1880ms   ⌃ ⌥ G drop in (staggered 70ms)
- * 2070ms   "in any text box" writes on, left to right
- * 2320ms   the pause button
- * 2420ms   the garden wakes: its loop starts (Garden.tsx's TIMING; client.ts starts it)
+ *    0ms   night blue over the sky lifts briskly (1300ms ease-out); the sun climbs up from
+ *          below the frame (under 1024px, where it has no cloud and rests low by the garden,
+ *          it comes down from the top)
+ *   60ms   the clouds drift in from their corners, out of focus → sharp (1400ms)
+ *  360ms   TONE prints in behind, snapping into register (800ms)
+ *  380ms   the wordmark, then the nav links (staggered 40ms)
+ *  440ms   headline line 1 rises out of its slot; line 2 follows (staggered 90ms)
+ *  600ms   the ✻ spins in, −150° → 0, with a little bounce
+ *  700ms   the line under the headline rises; the sun's beams come up; leaves rise into corners
+ *  780ms   Download Iris stamps down; the platform requirements rise at 840ms (staggered 50ms)
+ *  820ms   the flower grows up from its foot
+ *  880ms   the butterflies flutter in round it; the small ones by the flowers after (1000ms)
+ *  940ms   ⌃ ⌥ G drop in individually (staggered 60ms)
+ * 1120ms   "in any app" writes on, left to right (550ms)
+ * 1300ms   the pause button fades in
+ * 1820ms   the garden wakes: its loop starts (Garden.tsx's TIMING; client.ts starts it)
  * ───────────────────────────────────────────────────────── */
 import type React from 'react';
 
-/** When the words begin: once the day is mostly up. */
-const DAY = 920;
+/** When the words begin: once the night has lifted off most of the sky. */
+const DAY = 340;
 
 export const TIMING = {
   sun:         0,           // the sun climbs up from below the frame
   dawn:        0,           // the night lifts off the sky
-  clouds:      200,         // the clouds drift in from their corners, coming into focus
-  ghost:       DAY + 80,    // TONE prints in, snapping into register
-  masthead:    DAY + 140,   // the wordmark, then the nav links
-  beams:       1100,        // the sun's beams come up
-  title:       DAY + 240,   // headline line 1 rises; line 2 after TITLE.gap
-  star:        DAY + 420,   // the ✻ spins in
-  lede:        DAY + 560,   // the line under the headline rises
-  lens:        DAY + 560,   // the leaves rise into the bottom corners, in front of the lens
-  promise:     DAY + 660,   // "100% on your Mac" stamps down, the promises rise
-  flower:      DAY + 700,   // the flower grows up from its foot
-  butterflies: DAY + 760,   // the garden's butterflies flutter in
-  closeFly:    DAY + 900,   // and the small ones by the flowers
-  cta:         DAY + 800,   // Download Iris stamps down, the requirements rise
-  keys:        DAY + 960,   // ⌃ ⌥ G drop in
-  keysWords:   DAY + 1150,  // "in any text box" writes on
-  pause:       DAY + 1400,  // the pause button
-  gardenWakes: DAY + 1500,  // the garden's loop starts
+  clouds:      60,          // the clouds drift in from their corners, coming into focus
+  ghost:       DAY + 20,    // TONE prints in, snapping into register
+  masthead:    DAY + 40,    // the wordmark, then the nav links
+  title:       DAY + 100,   // headline line 1 rises; line 2 after TITLE.gap
+  star:        DAY + 260,   // the ✻ spins in
+  lede:        DAY + 360,   // the line under the headline rises
+  lens:        DAY + 360,   // the leaves rise into the bottom corners, in front of the lens
+  beams:       DAY + 360,   // the sun's beams come up
+  cta:         DAY + 440,   // Download Iris stamps down, the requirements rise
+  flower:      DAY + 480,   // the flower grows up from its foot
+  butterflies: DAY + 540,   // the garden's butterflies flutter in
+  keys:        DAY + 600,   // ⌃ ⌥ G drop in
+  closeFly:    DAY + 660,   // and the small ones by the flowers
+  keysWords:   DAY + 780,   // "in any app" writes on
+  pause:       DAY + 960,   // the pause button
+  gardenWakes: DAY + 1480,  // the garden's loop starts
 };
 
 /** A spring, as stiffness and damping on a unit mass. */
@@ -64,14 +61,14 @@ const SPRINGS = {
   drop:   { stiffness: 600, damping: 22 },  // keycaps landing
   spin:   { stiffness: 280, damping: 14 },  // the ✻: a little bounce at the end
   grow:   { stiffness: 260, damping: 15 },  // the flower: up, a touch past, settles
-  climb:  { stiffness: 26, damping: 9.5 },  // the sun: a slow climb, settling without a bounce
+  climb:  { stiffness: 36, damping: 11 },   // the sun: a smooth climb, settling without a bounce
 } satisfies Record<string, Spring>;
 
 /* The clouds: a slow ease out of focus (no spring: weather doesn't bounce) */
 const CLOUDS = {
-  duration: 1800,                              // ms to come into focus
+  duration: 1400,                              // ms to come into focus
   ease:     'cubic-bezier(0.16, 1, 0.3, 1)',   // fast at first, a long settle
-  blur:     '12px',                            // how far out of focus they start
+  blur:     '10px',                            // how far out of focus they start
   scale:    1.06,                              // a touch closer at first, as a lens focusing
   from: {                                      // where each drifts in from: out of its corner
     left: ['-48px', '-32px'],
@@ -82,54 +79,54 @@ const CLOUDS = {
 
 /* TONE, the ghost word behind */
 const GHOST = {
-  duration: 900,                          // ms to print in
+  duration: 800,                          // ms to print in
   ease:     'cubic-bezier(0.2, 0.8, 0.3, 1)',
   from:     ['8px', '-5px'],              // off register, snapping in
 };
 
 /* The wordmark and nav */
-const MASTHEAD = { y: '-10px', gap: 50, spring: SPRINGS.rise };
+const MASTHEAD = { y: '-10px', gap: 40, spring: SPRINGS.rise };
 
 /* The headline: each line rises out of its own slot */
-const TITLE = { y: '0.55em', gap: 110, spring: SPRINGS.settle };
+const TITLE = { y: '0.55em', gap: 90, spring: SPRINGS.settle };
 
 /* The ✻ */
 const STAR = { rotate: '-150deg', scale: 0.3, spring: SPRINGS.spin };
 
-/* Small copy rising: the line under the headline, the promises, the requirements */
-const RISE = { y: '14px', gap: 60, spring: SPRINGS.rise };
+/* Small copy rising: the line under the headline, the requirements */
+const RISE = { y: '14px', gap: 50, spring: SPRINGS.rise };
 
-/* Stamped down: the label and the button */
+/* Stamped down: the Download button */
 const STAMP = { scale: 1.22, rotate: '-4deg', spring: SPRINGS.stamp };
 
 /* ⌃ ⌥ G */
-const KEYS = { y: '-18px', gap: 70, spring: SPRINGS.drop };
+const KEYS = { y: '-18px', gap: 60, spring: SPRINGS.drop };
 
-/* "in any text box", in the brush hand */
-const WRITE = { duration: 650, ease: 'cubic-bezier(0.45, 0, 0.2, 1)' };
+/* "in any app", in the brush hand */
+const WRITE = { duration: 550, ease: 'cubic-bezier(0.45, 0, 0.2, 1)' };
 
 /* The sun, climbing up from below the frame to tuck in under its cloud; under 1024px, where it
    has no cloud and rests low by the garden, coming down from the top of the sky instead, a
    screen's height above (global.css swaps the start) */
 const SUN = { y: '520%', fromAbove: 'calc(-100svh - 60px)', spring: SPRINGS.climb };
 
-/* The night over the sky, lifting */
-const DAWN = { duration: 1900, ease: 'ease-in', color: 'rgb(26 32 84)', from: 0.86 };  // night blue, most of the way over the sky
+/* The night over the sky, lifting fast and then lingering */
+const DAWN = { duration: 1300, ease: 'cubic-bezier(0.22, 0.61, 0.36, 1)', color: 'rgb(26 32 84)', from: 0.8 };
 
 /* The leaves in the bottom corners, right in front of the lens */
-const LENS = { y: '45%', duration: 1300, ease: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+const LENS = { y: '45%', duration: 1100, ease: 'cubic-bezier(0.16, 1, 0.3, 1)' };
 
 /* The flower, from its foot */
 const FLOWER = { from: [0.92, 0.25], spring: SPRINGS.grow };
 
 /* The sun's beams: they come up once it's high */
-const BEAMS = { duration: 1200, ease: 'ease-out' };
+const BEAMS = { duration: 1000, ease: 'ease-out' };
 
 /* The butterflies: in, out of nowhere, as they flit */
-const BUTTERFLIES = { duration: 700, ease: 'ease-out' };
+const BUTTERFLIES = { duration: 600, ease: 'ease-out' };
 
 /* The pause button */
-const PAUSE = { duration: 400, ease: 'ease-out' };
+const PAUSE = { duration: 300, ease: 'ease-out' };
 
 /** A spring as a CSS `linear()` easing, and how long it takes to settle: simulated from 0 to 1
  *  (a unit mass), sampled every 1/60s, kept to the points that bend the curve. */
@@ -191,12 +188,10 @@ export const ENTER = named({
   star: cue('rise', TIMING.star, spring(STAR.spring), { r: STAR.rotate, sx: STAR.scale, sy: STAR.scale }),
   lede: cue('rise', TIMING.lede, spring(RISE.spring), { y: RISE.y }),
   lens: cue('rise', TIMING.lens, timed(LENS.duration, LENS.ease), { y: LENS.y }, 'kids'),
-  promise: cue('rise', TIMING.promise, spring(RISE.spring), { y: RISE.y }, 'kids', RISE.gap),
-  promiseStamp: cue('rise', TIMING.promise, spring(STAMP.spring), { sx: STAMP.scale, sy: STAMP.scale, r: STAMP.rotate }),
   flower: cue('rise', TIMING.flower, spring(FLOWER.spring), { sx: FLOWER.from[0], sy: FLOWER.from[1] }),
-  cta: cue('rise', TIMING.cta, spring(STAMP.spring), { sx: STAMP.scale, sy: STAMP.scale, r: STAMP.rotate }, 'grandkids'),
-  ctaMeta: cue('rise', TIMING.cta + RISE.gap, spring(RISE.spring), { y: RISE.y }, 'kids', RISE.gap),
-  keys: cue('rise', TIMING.keys, spring(KEYS.spring), { y: KEYS.y }, 'grandkids', KEYS.gap),
+  cta: cue('rise', TIMING.cta, spring(STAMP.spring), { sx: STAMP.scale, sy: STAMP.scale, r: STAMP.rotate }),
+  ctaMeta: cue('rise', TIMING.cta + 60, spring(RISE.spring), { y: RISE.y }, 'kids', RISE.gap),
+  keys: cue('rise', TIMING.keys, spring(KEYS.spring), { y: KEYS.y }, 'kids', KEYS.gap),
   keysWords: cue('write', TIMING.keysWords, timed(WRITE.duration, WRITE.ease)),
   pause: cue('fade', TIMING.pause, timed(PAUSE.duration, PAUSE.ease)),
 });

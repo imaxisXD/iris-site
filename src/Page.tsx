@@ -41,6 +41,7 @@ import { Marks, MessageStack, Panel, panel } from './Panel';
 import { font, ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
+const TABLET = '@media (min-width: 761px) and (max-width: 1000px)';
 const NARROW = '@media (max-width: 1000px)';
 const STILL = '@media (prefers-reduced-motion: reduce)';
 // Hover looks only where there's a pointer that hovers: on touch a tap would leave them stuck.
@@ -103,7 +104,12 @@ const s = stylex.create({
   nav: { display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2.4vw, 32px)', fontSize: 13, [MOBILE]: { display: 'none' } },
   navLink: { color: ink.i12, textDecoration: 'none', paddingBlock: 6, backgroundImage: 'linear-gradient(rgb(42 26 22 / 0.0), rgb(42 26 22 / 0.0))', textDecorationLine: { default: 'none', [HOVER]: { default: 'none', ':hover': 'underline' } }, textDecorationThickness: '1.5px', textUnderlineOffset: '5px' },
   coverBody: { paddingTop: { default: 'clamp(48px, 7vw, 104px)', [MOBILE]: 22 }, display: 'flex', flexDirection: 'column', gap: { default: 28, [MOBILE]: 16 }, position: 'relative', zIndex: 2, maxWidth: 'min(1000px, 72%)', [NARROW]: { maxWidth: '100%' } },
-  coverTitle: { fontSize: { default: 'clamp(40px, 5.5vw, 92px)', [MOBILE]: 'clamp(26px, 7.6vw, 38px)' }, whiteSpace: { default: 'nowrap', [MOBILE]: 'normal' } },
+  coverTitle: {
+    fontSize: { default: 'clamp(40px, 5.5vw, 92px)', [MOBILE]: 'clamp(26px, 7.6vw, 38px)' },
+    whiteSpace: { default: 'nowrap', [MOBILE]: 'normal' },
+    width: { default: 'max-content', [MOBILE]: 'auto' },
+    maxWidth: { default: 'none', [MOBILE]: '100%' },
+  },
   lede: { fontSize: { default: 'clamp(14.5px, 1.3vw, 16px)', [MOBILE]: 13 }, lineHeight: { default: 1.5, [MOBILE]: 1.45 }, color: ink.i12, margin: 0, marginTop: { default: -4, [MOBILE]: -2 } },
   promiseRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { default: '6px 10px', [MOBILE]: '5px 8px' } },
   promiseItem: { display: 'inline-flex', alignItems: 'center', gap: { default: 7, [MOBILE]: 5 }, whiteSpace: 'nowrap' },
@@ -113,6 +119,7 @@ const s = stylex.create({
   promiseDotDesktop: { [MOBILE]: { display: 'none' } },
   promisePlain: { color: ink.i12, opacity: 0.92, [MOBILE]: { flexBasis: '100%', fontSize: 12.5, opacity: 0.88 } },
   cta: { display: 'flex', flexWrap: 'wrap', alignItems: { default: 'center', [MOBILE]: 'flex-start' }, flexDirection: { default: 'row', [MOBILE]: 'column' }, gap: { default: '18px 24px', [MOBILE]: 10 }, marginTop: { default: 8, [MOBILE]: 4 } },
+  ctaStamp: { display: 'inline-flex', flexWrap: 'wrap', flexDirection: { default: 'row', [MOBILE]: 'column' }, alignItems: { default: 'center', [MOBILE]: 'flex-start' }, gap: { default: '18px 24px', [MOBILE]: 10 }, transformOrigin: '18% 60%' },
   ctaMeta: { display: 'flex', flexDirection: 'column', gap: 3, fontSize: { default: 12.5, [MOBILE]: 11.5 }, lineHeight: { default: 1.4, [MOBILE]: 1.4 }, color: ink.i12 },
   keysNote: { display: 'flex', alignItems: { default: 'flex-end', [MOBILE]: 'center' }, gap: { default: 14, [MOBILE]: '8px 12px' }, flexWrap: 'wrap' },
   keysWords: { fontFamily: font.brush, fontSize: { default: 22, [MOBILE]: 18 }, lineHeight: 1, color: ink.i12, paddingBottom: { default: 6, [MOBILE]: 0 } },
@@ -203,7 +210,7 @@ const s = stylex.create({
   // A Windows window's bar: its title on the left, minimise, maximise and close drawn on the right.
   winTitleLeft: { flex: 1, minWidth: 0, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: ink.i10, whiteSpace: 'nowrap' },
   winControls: { display: 'flex', gap: 12, fontSize: 11, lineHeight: 1, color: ink.i8 },
-  smartLink: { position: 'relative', justifySelf: 'start', fontSize: 10.5, color: ink.i12, textDecoration: 'underline', textUnderlineOffset: 2, paddingInline: 4, isolation: 'isolate' },
+  smartLink: { position: 'relative', justifySelf: 'start', marginLeft: 8, fontSize: 10.5, color: ink.i12, textDecoration: 'underline', textUnderlineOffset: 2, paddingInline: 6, isolation: 'isolate' },
   chatPrev: { margin: 0, fontSize: 12, color: ink.i10 },
   chatWho: { color: ink.i12, fontWeight: 600, marginRight: 6 },
   // The text box being written in.
@@ -392,16 +399,25 @@ const s = stylex.create({
   setupTitle: { fontFamily: font.brush, fontSize: { default: 24, [MOBILE]: 21 }, lineHeight: 1.1, color: ink.i12 },
 
   // Install
-  installHead: { display: 'flex', alignItems: { default: 'flex-end', [MOBILE]: 'flex-start' }, flexDirection: { default: 'row', [MOBILE]: 'column' }, justifyContent: 'space-between', gap: { default: '28px 48px', [MOBILE]: 16 }, flexWrap: 'wrap' },
+  installWrap: { gap: 0 },
+  installHead: { display: 'flex', alignItems: { default: 'flex-end', [MOBILE]: 'flex-start' }, flexDirection: { default: 'row', [MOBILE]: 'column' }, justifyContent: 'space-between', gap: { default: '28px 48px', [MOBILE]: 16 }, flexWrap: 'wrap', marginTop: { default: 'clamp(40px, 5vw, 64px)', [MOBILE]: 26 } },
+  installBoard: {
+    marginTop: { default: 56, [MOBILE]: 12 },
+    display: { default: 'grid', [MOBILE]: 'flex' },
+    flexDirection: { default: null, [MOBILE]: 'column' },
+    gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+    columnGap: 'clamp(24px, 3vw, 48px)',
+    rowGap: 0,
+    gap: { default: null, [MOBILE]: 6 },
+  },
   installSteps: {
     listStyle: 'none',
     margin: 0,
     padding: 0,
-    display: { default: 'grid', [MOBILE]: 'flex' },
-    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-    gap: { default: 'clamp(36px, 4vw, 56px) clamp(24px, 3vw, 48px)', [MOBILE]: 26 },
-    [NARROW]: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+    display: { default: 'contents', [MOBILE]: 'flex' },
     [MOBILE]: {
+      gap: 26,
+      alignItems: 'flex-start',
       overflowX: 'auto',
       scrollSnapType: 'x mandatory',
       scrollPaddingInline: 'clamp(20px, 5vw, 72px)',
@@ -412,7 +428,32 @@ const s = stylex.create({
       scrollbarWidth: 'none',
     },
   },
-  installFoot: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: { default: 'clamp(40px, 6vw, 96px)', [MOBILE]: 32 }, alignItems: 'start', [NARROW]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
+  // Steps 1 & 2 share row 1 across 6+6 columns on desktop/tablet, aligned by row subgrid so
+  // both sheets match height. On phones each step is a swipeable slide on the horizontal rail.
+  installStep: {
+    display: { default: 'grid', [MOBILE]: 'flex' },
+    flexDirection: { default: null, [MOBILE]: 'column' },
+    gridRow: { default: '1 / span 2', [MOBILE]: 'auto' },
+    gridTemplateRows: { default: 'subgrid', [MOBILE]: 'auto' },
+    rowGap: 20,
+    gap: { default: null, [MOBILE]: 16 },
+    minWidth: 0,
+    [MOBILE]: { flex: '0 0 85%', scrollSnapAlign: 'start' },
+  },
+  installStep1: { gridColumn: { default: '1 / span 6', [MOBILE]: 'auto' } },
+  installStep2: { gridColumn: { default: '7 / span 6', [MOBILE]: 'auto' } },
+  installArt: { width: { default: 'min(100%, 460px)', [MOBILE]: '100%' }, display: 'grid', justifyItems: 'center' },
+  installArtStrip: { width: '100%', display: 'grid', justifyItems: 'center' },
+  installWinArt: { width: { default: 'min(100%, 460px)', [MOBILE]: '100%' }, justifySelf: { default: 'start', [MOBILE]: 'center' } },
+  installNeeds: {
+    marginTop: { default: 'clamp(72px, 8vw, 112px)', [MOBILE]: 44 },
+    display: 'grid',
+    gridTemplateColumns: { default: 'repeat(2, minmax(0, 1fr))', [MOBILE]: 'minmax(0, 1fr)' },
+    columnGap: 'clamp(40px, 6vw, 96px)',
+    rowGap: { default: 36, [MOBILE]: 28 },
+    alignItems: 'start',
+  },
+  installPriceWrap: { gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 4 },
   specs: { margin: 0, display: 'flex', flexDirection: 'column', fontSize: { default: 13.5, [MOBILE]: 12.5 } },
   needs: { display: 'flex', flexDirection: 'column', gap: { default: 36, [MOBILE]: 24 } },
   needGroup: { display: 'flex', flexDirection: 'column', gap: 4 },
@@ -420,28 +461,84 @@ const s = stylex.create({
   needAction: { display: 'flex', paddingTop: 14 },
   specRow: { display: 'grid', gridTemplateColumns: 'auto 1fr', backgroundRepeat: 'no-repeat', backgroundPosition: 'bottom', backgroundSize: '100% 6px' },
   specTerm: { fontSize: { default: 11.5, [MOBILE]: 11 }, letterSpacing: '0.14em', textTransform: 'uppercase', color: ink.i10, paddingBlock: { default: 12, [MOBILE]: 10 }, paddingRight: { default: 24, [MOBILE]: 14 } },
-  specDef: { margin: 0, paddingBlock: { default: 12, [MOBILE]: 10 }, textAlign: 'right', color: ink.i12, lineHeight: 1.5 },
-  why: { padding: { default: 'clamp(22px, 3vw, 32px)', [MOBILE]: '20px 18px' }, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12, rotate: { default: '0.8deg', [MOBILE]: '0deg' } },
+  specDef: { margin: 0, paddingBlock: { default: 12, [MOBILE]: 10 }, textAlign: 'right', color: ink.i12, lineHeight: 1.5, textWrap: 'balance' },
+  why: {
+    padding: { default: 'clamp(22px, 2.6vw, 30px)', [MOBILE]: '20px 18px' },
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 12,
+    maxWidth: '100%',
+    rotate: { default: '-0.6deg', [TABLET]: '0.4deg', [MOBILE]: '0deg' },
+  },
   whyTitle: { position: 'relative', fontFamily: font.brush, fontSize: { default: 28, [MOBILE]: 24 }, lineHeight: 1, color: ink.i12 },
   whyText: { position: 'relative', margin: 0, fontSize: { default: 14, [MOBILE]: 13.5 }, lineHeight: { default: 1.7, [MOBILE]: 1.65 }, color: ink.i11, maxWidth: '52ch' },
   // The drawings on the steps' collages.
-  finderRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: 10, paddingBlock: '14px 6px' },
+  finderRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-evenly', gap: 10, paddingBlock: '20px 12px' },
   finderItem: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 },
   finderIcon: { height: 60, display: 'grid', placeItems: 'center' },
   finderName: { fontSize: 11, color: ink.i12 },
   dragNote: { display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: font.brush, fontSize: 20, lineHeight: 1, color: ink.i12, rotate: '-4deg', marginTop: -18 },
   macBtn: { position: 'relative', display: 'inline-flex', alignItems: 'center', paddingBlock: 4, paddingInline: 10, fontSize: 11, color: ink.i12, whiteSpace: 'nowrap', isolation: 'isolate' },
-  macRing: { position: 'absolute', inset: '-55% -22%', zIndex: -1, opacity: 0.9 },
-  // The dialog, and System Settings behind it, lower down and to the right. On a phone the
-  // collage is the page's width, so both take more of it and their lines stop wrapping early.
-  askStack: { display: 'grid', width: '100%', justifyItems: 'start' },
-  dialog: { width: { default: '64%', [MOBILE]: '84%' }, minWidth: 210, display: 'grid', justifyItems: 'center', gap: 6, padding: '14px 14px 16px', borderRadius: 10, textAlign: 'center', rotate: '-1.5deg', zIndex: 1 },
-  dialogTitle: { position: 'relative', fontSize: 12.5, fontWeight: 600, color: ink.i12 },
-  dialogLine: { position: 'relative', fontSize: 10.5, lineHeight: 1.45, color: ink.i10 },
-  dialogButtons: { position: 'relative', display: 'flex', gap: 12, marginTop: 8 },
-  askSettings: { width: { default: '86%', [MOBILE]: '100%' }, justifySelf: 'end', marginTop: -8 },
-  secLabel: { fontSize: 11.5, fontWeight: 600, color: ink.i12, paddingTop: 10 },
-  secRow: { display: 'grid', justifyItems: 'start', gap: 10, paddingBottom: 6 },
+  macBtnRinged: { marginInline: 8 },
+  macRing: { position: 'absolute', inset: '-46% -12%', zIndex: -1, opacity: 0.9 },
+  // Step 3 on Mac: generous stepped diagonal on desktop (zero overlap, room for wide cards),
+  // side-by-side on tablet, compact stacked cards on phones inside the swipeable rail.
+  askStack: {
+    display: 'grid',
+    width: '100%',
+    gridTemplateColumns: { default: 'minmax(0, 1fr)', [TABLET]: 'minmax(240px, 286px) 52px minmax(280px, 356px)', [MOBILE]: 'minmax(0, 1fr)' },
+    justifyContent: { default: 'stretch', [TABLET]: 'start' },
+    alignItems: 'start',
+    paddingTop: { default: 0, [TABLET]: 10 },
+    rowGap: { default: 18, [MOBILE]: 10 },
+  },
+  dialog: {
+    gridColumn: { default: '1', [TABLET]: '1' },
+    gridRow: { default: '1', [TABLET]: '1' },
+    width: { default: 'clamp(256px, 60%, 340px)', [TABLET]: '100%', [MOBILE]: '86%' },
+    minWidth: 0,
+    justifySelf: { default: 'start', [TABLET]: 'stretch', [MOBILE]: 'start' },
+    display: 'grid',
+    justifyItems: 'center',
+    gap: { default: 7, [MOBILE]: 4 },
+    padding: { default: '20px 22px 18px', [MOBILE]: '11px 12px 11px' },
+    borderRadius: 12,
+    textAlign: 'center',
+    rotate: '-1deg',
+    zIndex: 1,
+  },
+  dialogTitle: { position: 'relative', fontSize: { default: 13, [MOBILE]: 12 }, fontWeight: 600, color: ink.i12 },
+  dialogLine: { position: 'relative', fontSize: { default: 11, [MOBILE]: 10.5 }, lineHeight: 1.45, color: ink.i10 },
+  dialogButtons: { position: 'relative', display: 'flex', gap: { default: 18, [MOBILE]: 14 }, marginTop: { default: 8, [MOBILE]: 5 } },
+  askThen: {
+    gridColumn: { default: '1', [TABLET]: '2' },
+    gridRow: { default: '2', [TABLET]: '1' },
+    justifySelf: { default: 'start', [TABLET]: 'center' },
+    alignSelf: 'center',
+    display: { default: 'inline-flex', [MOBILE]: 'none' },
+    flexDirection: { default: 'column', [TABLET]: 'column' },
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: { default: 'min(4%, 20px)', [TABLET]: 0 },
+    marginTop: { default: 0, [TABLET]: 24 },
+    fontFamily: font.brush,
+    fontSize: 18,
+    lineHeight: 1,
+    color: ink.i11,
+  },
+  askThenArrowDesk: { display: { default: 'block', [TABLET]: 'none' }, transform: 'scale(-1, 1) rotate(90deg)' },
+  askThenArrowTab: { display: { default: 'none', [TABLET]: 'block' } },
+  askSettings: {
+    gridColumn: { default: '1', [TABLET]: '3' },
+    gridRow: { default: '2', [TABLET]: '1' },
+    width: { default: 'clamp(300px, 76%, 440px)', [TABLET]: '100%', [MOBILE]: '92%' },
+    justifySelf: { default: 'end', [TABLET]: 'stretch', [MOBILE]: 'end' },
+    marginTop: { default: 0, [TABLET]: 46, [MOBILE]: 0 },
+    rotate: '0.6deg',
+  },
+  secLabel: { fontSize: 11.5, fontWeight: 600, color: ink.i12, paddingTop: { default: 10, [MOBILE]: 4 } },
+  secRow: { display: 'grid', justifyItems: 'start', gap: { default: 10, [MOBILE]: 7 }, paddingBottom: { default: 6, [MOBILE]: 4 } },
 
   // New
   shelfGrid: { display: 'grid', gridTemplateColumns: 'minmax(0, 7fr) minmax(0, 5fr)', gap: 'clamp(32px, 5vw, 72px)', alignItems: 'end', marginTop: 'clamp(40px, 6vw, 64px)', [NARROW]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
@@ -650,14 +747,16 @@ function Cover() {
                 <span {...stylex.props(s.promisePlain)}>No cloud, works offline</span>
               </span>
             </p>
-            <div {...stylex.props(s.cta)} {...ENTER.cta}>
-              <GetIris />
+            <div {...stylex.props(s.cta)}>
+              <div {...stylex.props(s.ctaStamp)} {...ENTER.cta}>
+                <GetIris />
+              </div>
               <span {...stylex.props(s.ctaMeta)} {...ENTER.ctaMeta}>
                 <Platforms showPrice={false} compact />
               </span>
             </div>
-            <div {...stylex.props(s.keysNote)} {...ENTER.keys}>
-              <KeyRow keys={['⌃', '⌥', 'G']} labeled />
+            <div {...stylex.props(s.keysNote)}>
+              <KeyRow keys={['⌃', '⌥', 'G']} labeled rowAttrs={ENTER.keys} />
               <span {...stylex.props(s.keysWords)} {...ENTER.keysWords}>
                 <OnMac>in any app</OnMac>
                 <OnTouch>on your computer, in any app</OnTouch>
@@ -1329,7 +1428,7 @@ function MenuBar() {
 // ── 08 Install ────────────────────────────────────────────────────────────────────────
 /** What each computer needs, and the price, said once under them: Install's list, and the
  *  guides' (Guide.tsx), so the two never drift apart. */
-export function Needs() {
+export function Needs({ columns = false }: { columns?: boolean } = {}) {
   // What each computer needs, from content.ts. The price is the same on both, so it's said once, under them.
   const mac = macRequirements;
   const win: [string, string][] = windows.requirements.length ? windows.requirements : [['Needs', 'To be announced']];
@@ -1341,7 +1440,7 @@ export function Needs() {
       </div>
     ));
   return (
-    <div {...stylex.props(s.needs)}>
+    <div {...stylex.props(columns ? s.installNeeds : s.needs)}>
       <div {...stylex.props(s.needGroup)}>
         <h3 id="needs-mac" {...stylex.props(s.needTitle)}>
           <OsIcon os="mac" size={44} /> On a Mac
@@ -1361,7 +1460,14 @@ export function Needs() {
           </span>
         )}
       </div>
-      <dl {...stylex.props(s.specs)}>{rows([['Price', 'Free forever on Mac & Windows']], 99)}</dl>
+      {columns ? (
+        <div {...stylex.props(s.installPriceWrap)}>
+          <PenRule seed={98} strong />
+          <dl {...stylex.props(s.specs)}>{rows([['Price', 'Free forever on Mac & Windows']], 99)}</dl>
+        </div>
+      ) : (
+        <dl {...stylex.props(s.specs)}>{rows([['Price', 'Free forever on Mac & Windows']], 99)}</dl>
+      )}
     </div>
   );
 }
@@ -1369,7 +1475,7 @@ export function Needs() {
 function Install() {
   return (
     <section id="install" aria-labelledby="install-title" {...stylex.props(s.spread)}>
-      <div {...stylex.props(s.wrap, s.stack, s.spreadGap72)}>
+      <div {...stylex.props(s.wrap, s.stack, s.installWrap)}>
         <RunningHead seed={81} cols={['Install', '3 quick steps']} />
         <div {...stylex.props(s.installHead)}>
           <PageTitle id="install-title" lines={['Get', 'Iris']} small />
@@ -1377,67 +1483,93 @@ function Install() {
             <GetIris />
           </div>
         </div>
-        {/* Three steps, each on its own small collage; swipeable rail on phones. */}
+        {/* Three steps in a 12-column editorial spread on desktop/tablet (2-up on top, then
+            step 3 + taped "Why?" note next to the step it explains: step 3 on Mac, directly
+            under step 2 on Windows), and a swipeable horizontal carousel on phones. */}
         <div {...stylex.props(s.railWrap)} data-rail="install">
-          <ol {...stylex.props(s.installSteps)} data-scrolls data-rail-track>
-            {INSTALL_STEPS.map((st, i) => {
-              const w = INSTALL_STEPS_WINDOWS[i];
-              return (
-                <li key={st.title} {...stylex.props(s.fact)} data-rail-slide>
-                  <FactStage look={st.look} seed={86 + i * 7}>
-                    <div inert aria-hidden {...stylex.props(s.factArt)}>
-                      <ForOs block mac={st.art} windows={w.art} />
-                    </div>
-                    <p {...stylex.props(s.srOnly)}>
-                      <ForOs mac={st.alt} windows={w.alt} />
-                    </p>
-                  </FactStage>
+          <div {...stylex.props(s.installBoard)} data-install-board>
+            <ol role="list" {...stylex.props(s.installSteps)} data-scrolls data-rail-track>
+              {INSTALL_STEPS.map((st, i) => {
+                const w = INSTALL_STEPS_WINDOWS[i];
+                const isStrip = i === 2;
+                const copy = (
                   <ForOs
                     block
                     mac={
-                      <SectionHead title={st.title} seed={96 + i}>
-                        {st.text}
-                      </SectionHead>
+                      <div data-install={isStrip ? 'copy' : undefined}>
+                        <SectionHead title={st.title} seed={96 + i}>
+                          {st.text}
+                        </SectionHead>
+                      </div>
                     }
                     windows={
-                      <SectionHead title={w.title} seed={96 + i}>
-                        {w.text}
-                      </SectionHead>
+                      <div data-install={isStrip ? 'copy' : undefined}>
+                        <SectionHead title={w.title} seed={96 + i}>
+                          {w.text}
+                        </SectionHead>
+                      </div>
                     }
                   />
-                </li>
-              );
-            })}
-          </ol>
-          <RailControls count={INSTALL_STEPS.length} label="Install steps" seed={99} />
-        </div>
-        <div {...stylex.props(s.installFoot)}>
-          <Needs />
-          {/* A paper slip taped to the page, like Iris's notes: why step 3 asks. */}
-          <div {...stylex.props(panel.sheet, s.why)}>
-            <span {...stylex.props(panel.grain)} />
-            <Tape style={{ left: '50%', top: -12, width: 96, height: 24, transform: 'translateX(-50%) rotate(-3deg)' }} />
-            <span {...stylex.props(s.whyTitle)}>
-              <ForOs mac="Why does macOS ask?" windows="Why does Windows warn?" />
-            </span>
-            <ForOs
-              block
-              mac={
-                <p {...stylex.props(s.whyText)} data-tones="why">
-                  Apple charges developers a yearly fee to remove that first-time warning. Since Iris is completely free, we skip the fee. Your Mac asks you to confirm just once and remembers through future updates. Our code is public so anyone can check it’s safe.
-                </p>
-              }
-              windows={
-                <p {...stylex.props(s.whyText)} data-tones="whyWin">
-                  Windows warns about apps without a paid code-signing certificate, and this free beta doesn’t have one yet. Confirm it once; after that, updates install from inside Iris, checked against Iris’s own signature. Our code is public so anyone can check it’s safe.
-                </p>
-              }
-            />
-            <span style={{ position: 'relative' }}>
-              <PenLink href={links.code}>See the public code</PenLink>
-            </span>
+                );
+                if (!isStrip) {
+                  return (
+                    <li key={st.title} {...stylex.props(s.installStep, i === 0 ? s.installStep1 : s.installStep2)} data-rail-slide>
+                      <FactStage look={st.look} seed={86 + i * 7} size="install">
+                        <div inert aria-hidden {...stylex.props(s.installArt)}>
+                          <ForOs block mac={st.art} windows={w.art} />
+                        </div>
+                        <p {...stylex.props(s.srOnly)}>
+                          <ForOs mac={st.alt} windows={w.alt} />
+                        </p>
+                      </FactStage>
+                      {copy}
+                    </li>
+                  );
+                }
+                return (
+                  <li key={st.title} data-install-strip data-rail-slide>
+                    <FactStage look={st.look} seed={86 + i * 7} size="install" dataInstall="stage">
+                      <div inert aria-hidden {...stylex.props(s.installArtStrip)}>
+                        <ForOs block mac={st.art} windows={w.art} />
+                      </div>
+                      <p {...stylex.props(s.srOnly)}>
+                        <ForOs mac={st.alt} windows={w.alt} />
+                      </p>
+                    </FactStage>
+                    {copy}
+                  </li>
+                );
+              })}
+            </ol>
+            <RailControls count={INSTALL_STEPS.length} label="Install steps" seed={99} />
+            {/* A paper slip taped to the page, like Iris's notes: beside step 3 on Mac,
+                directly underneath step 2 (SmartScreen) on Windows, and below the rail on phones. */}
+            <div data-install="why" {...stylex.props(panel.sheet, s.why)}>
+              <span {...stylex.props(panel.grain)} />
+              <Tape style={{ left: '50%', top: -12, width: 96, height: 24, transform: 'translateX(-50%) rotate(-3deg)' }} />
+              <span {...stylex.props(s.whyTitle)}>
+                <ForOs mac="Why does macOS ask?" windows="Why does Windows warn?" />
+              </span>
+              <ForOs
+                block
+                mac={
+                  <p {...stylex.props(s.whyText)} data-tones="why">
+                    Apple charges developers a yearly fee to remove that first-time warning. Since Iris is completely free, we skip the fee. Your Mac asks you to confirm just once and remembers through future updates. Our code is public so anyone can check it’s safe.
+                  </p>
+                }
+                windows={
+                  <p {...stylex.props(s.whyText)} data-tones="whyWin">
+                    Windows warns about apps without a paid code-signing certificate, and this free beta doesn’t have one yet. Confirm it once; after that, updates install from inside Iris, checked against Iris’s own signature. Our code is public so anyone can check it’s safe.
+                  </p>
+                }
+              />
+              <span style={{ position: 'relative' }}>
+                <PenLink href={links.code}>See the public code</PenLink>
+              </span>
+            </div>
           </div>
         </div>
+        <Needs columns />
       </div>
     </section>
   );
@@ -1490,7 +1622,7 @@ function FolderIcon() {
 /** A macOS button, drawn in the pen; the one to click ringed with the pink brush. */
 function MacButton({ children, ring, seed }: { children: React.ReactNode; ring?: boolean; seed: number }) {
   return (
-    <span {...stylex.props(s.macBtn)}>
+    <span {...stylex.props(s.macBtn, ring && s.macBtnRinged)}>
       {ring && (
         <span {...stylex.props(s.macRing)}>
           <Printed mask={ringMask(seed)} color="pink" />
@@ -1546,7 +1678,7 @@ const INSTALL_STEPS: { title: string; look: FactLook; art: React.ReactNode; alt:
         <div {...stylex.props(panel.sheet, s.dialog)}>
           <span {...stylex.props(panel.grain)} />
           <span style={{ position: 'relative' }}>
-            <IrisIcon size={34} />
+            <IrisIcon size={40} />
           </span>
           <span {...stylex.props(s.dialogTitle)}>“Iris” Not Opened</span>
           <span {...stylex.props(s.dialogLine)}>Apple could not verify “Iris” is free of malware.</span>
@@ -1555,6 +1687,15 @@ const INSTALL_STEPS: { title: string; look: FactLook; art: React.ReactNode; alt:
             <MacButton seed={102}>Move to Trash</MacButton>
           </span>
         </div>
+        <span {...stylex.props(s.askThen)}>
+          <span>then</span>
+          <span {...stylex.props(s.askThenArrowDesk)}>
+            <HandArrow width={46} height={36} seed={89} />
+          </span>
+          <span {...stylex.props(s.askThenArrowTab)}>
+            <HandArrow width={44} height={32} seed={89} />
+          </span>
+        </span>
         <div {...stylex.props(s.askSettings)}>
           <MacWindow title="System Settings">
             <span {...stylex.props(s.secLabel)}>Privacy &amp; Security</span>
@@ -1612,14 +1753,16 @@ const INSTALL_STEPS_WINDOWS: typeof INSTALL_STEPS = [
     alt: 'Setup – Iris, Ready to Install, with Install ringed.',
     text: 'Click Install, then Finish. Iris opens and sets itself up, and lives by your clock from then on.',
     art: (
-      <WinWindow title="Setup – Iris">
-        <span {...stylex.props(s.secLabel)}>Ready to Install</span>
-        <span {...stylex.props(s.dialogLine)} style={{ textAlign: 'start' }}>Setup is now ready to begin installing Iris on your computer.</span>
-        <span {...stylex.props(s.dialogButtons)} style={{ justifySelf: 'end' }}>
-          <MacButton ring seed={107}>Install</MacButton>
-          <MacButton seed={108}>Cancel</MacButton>
-        </span>
-      </WinWindow>
+      <div {...stylex.props(s.installWinArt)}>
+        <WinWindow title="Setup – Iris">
+          <span {...stylex.props(s.secLabel)}>Ready to Install</span>
+          <span {...stylex.props(s.dialogLine)} style={{ textAlign: 'start' }}>Setup is now ready to begin installing Iris on your computer.</span>
+          <span {...stylex.props(s.dialogButtons)} style={{ justifySelf: 'end' }}>
+            <MacButton ring seed={107}>Install</MacButton>
+            <MacButton seed={108}>Cancel</MacButton>
+          </span>
+        </WinWindow>
+      </div>
     ),
   },
 ];

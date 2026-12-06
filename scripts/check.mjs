@@ -434,6 +434,34 @@ for (const reduce of [false, true]) {
   await page.close();
 }
 
+// Wide covers (1728, 1920, 2560): after the entry finishes, the headline releases its clip-path
+// completely ("TONE" never clips), stays inside the wrap, and keeps clear of the sun.
+for (const width of [1728, 1920, 2560]) {
+  const page = await browser.newPage({ viewport: { width, height: 960 }, reducedMotion: 'no-preference' });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  const wake = Number(await page.locator('[data-garden]').getAttribute('data-wake'));
+  await page.waitForTimeout(wake + 300);
+  const titleCheck = await page.evaluate(() => {
+    const h1 = document.querySelector('h1');
+    const lines = [...h1.children];
+    const line2 = lines[1];
+    const range = document.createRange();
+    range.selectNodeContents(line2);
+    const tr = range.getBoundingClientRect();
+    const wrap = h1.closest('header > div > div:not([aria-hidden])');
+    const wr = wrap.getBoundingClientRect();
+    const wrapRight = wr.right - parseFloat(getComputedStyle(wrap).paddingRight);
+    const sunLeft = document.querySelector('img[src="/sprite/sun-face.png"]').getBoundingClientRect().left;
+    return {
+      unclipped: lines.every((l) => getComputedStyle(l).clipPath === 'none'),
+      fitsWrap: tr.right <= wrapRight + 1,
+      gapToSun: Math.round(sunLeft - tr.right),
+    };
+  });
+  ok(titleCheck.unclipped && titleCheck.fitsWrap && titleCheck.gapToSun >= 120, `at ${width}px the headline is unclipped inside the wrap and ${titleCheck.gapToSun}px clear of the sun`);
+  await page.close();
+}
+
 // On phones and narrow windows Iris's panel in section 03 keeps its tone names on one line and
 // its footer on one line, as the app's, with every tone chosen; and on a phone its message is
 // still big enough to read.
