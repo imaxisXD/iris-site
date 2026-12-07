@@ -45,6 +45,18 @@ const js = await esbuild({
 const scriptCode = js.outputFiles[0].text.trim();
 const scriptFile = `app.${hashOf(scriptCode)}.js`;
 const scriptHref = `/assets/${scriptFile}`;
+
+const toolJs = await esbuild({
+  entryPoints: [path.join(root, 'src/privacy-tool-client.ts')],
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: ['safari16', 'chrome111', 'firefox113'],
+  write: false,
+});
+const toolScriptCode = toolJs.outputFiles[0].text.trim();
+const toolScriptFile = `privacy-tool.${hashOf(toolScriptCode)}.js`;
+const toolScriptHref = `/assets/${toolScriptFile}`;
 // Under `pnpm dev`, the page reloads itself after each rebuild (scripts/dev.mjs). Never in a
 // real build.
 const reloadScript = process.env.IRIS_RELOAD
@@ -53,7 +65,7 @@ const reloadScript = process.env.IRIS_RELOAD
 
 // 3. Render every HTML page & markdown twin into memory first so shared SVG masks and static
 //    pattern SVGs can be extracted and deduplicated once across the entire site.
-const { render, renderMarkdown, renderGuidesHub, renderGuidesHubMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(
+const { render, renderMarkdown, renderGuidesHub, renderGuidesHubMarkdown, renderPrivacyTool, renderPrivacyToolMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(
   pathToFileURL(path.join(ssr, 'render.js')).href
 );
 const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
@@ -62,6 +74,7 @@ const CSS_PLACEHOLDER = '__IRIS_SITE_CSS__';
 const outputs = [
   { dir: dist, html: render({ cssHref: CSS_PLACEHOLDER, scriptHref, reloadScript, origin }), md: renderMarkdown({ origin }) },
   { dir: path.join(dist, 'guides'), html: renderGuidesHub({ cssHref: CSS_PLACEHOLDER, reloadScript, origin }), md: renderGuidesHubMarkdown({ origin }) },
+  { dir: path.join(dist, 'tools', 'grammar-privacy-checker'), html: renderPrivacyTool({ cssHref: CSS_PLACEHOLDER, toolScriptHref, reloadScript, origin }), md: renderPrivacyToolMarkdown({ origin }) },
   ...guides.map((guide) => ({
     dir: path.join(dist, guide.slug),
     html: renderGuide({ cssHref: CSS_PLACEHOLDER, reloadScript, origin, guide }),
@@ -72,6 +85,7 @@ const outputs = [
 mkdirSync(patternsDir, { recursive: true });
 cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(assetsDir, scriptFile), scriptCode);
+writeFileSync(path.join(assetsDir, toolScriptFile), toolScriptCode);
 
 // 4. Extract static decorative Pattern/Wallpaper SVGs (`data-pattern-svg`) into cached
 //    `/assets/p/<hash>.svg` files rendered via lazy `<img>`, keeping HTML tiny and pixel-identical.

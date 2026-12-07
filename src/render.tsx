@@ -2,8 +2,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GuidePage, GuidesHubPage } from './Guide';
 import { checked, guides, type Guide } from './guides';
-import { guideMarkdown, guidesHubMarkdown, markdown, questionEntries } from './markdown';
+import { guideMarkdown, guidesHubMarkdown, markdown, privacyToolMarkdown, questionEntries } from './markdown';
 import { Page } from './Page';
+import { PRIVACY_TOOL_FAQS, PrivacyToolPage } from './PrivacyTool';
 
 export { guides };
 
@@ -248,6 +249,96 @@ ${analyticsScript(origin)}
 }
 
 export const renderGuidesHubMarkdown = ({ origin = '' }: { origin?: string }) => guidesHubMarkdown({ origin });
+
+/** The interactive Grammar Privacy Checker micro-tool at /tools/grammar-privacy-checker/. */
+export function renderPrivacyTool({ cssHref, toolScriptHref, reloadScript = '', origin = '' }: { cssHref: string; toolScriptHref: string; reloadScript?: string; origin?: string }) {
+  const body = renderToStaticMarkup(<PrivacyToolPage />);
+  const url = `${origin}/tools/grammar-privacy-checker/`;
+  const toolTitle = 'Grammar Privacy Checker: Does Your Grammar App Train AI or Upload Text? · Iris';
+  const toolDesc =
+    'Interactive sourced privacy checker comparing Grammarly, Apple Writing Tools, LanguageTool, QuillBot, Wordtune, Harper and Iris on cloud uploads, AI training and offline support.';
+  const fonts = ['martian', 'londrina', 'knewave'];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'Grammar Privacy Checker',
+        url,
+        description: toolDesc,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any (Web Browser)',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        author: { '@type': 'Person', name: 'Abhishek', url: AUTHOR_URL },
+        publisher: orgEntity(origin),
+        dateModified: checked.iso,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: PRIVACY_TOOL_FAQS.map((qa) => ({
+          '@type': 'Question',
+          name: qa.q,
+          acceptedAnswer: { '@type': 'Answer', text: qa.a },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Iris', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: `${origin}/guides/` },
+          { '@type': 'ListItem', position: 3, name: 'Grammar privacy checker', item: url },
+        ],
+      },
+    ],
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(toolTitle)}</title>
+<meta name="description" content="${esc(toolDesc)}">
+<meta name="theme-color" content="#78A2DC">
+<meta name="color-scheme" content="light">
+${origin ? `<link rel="canonical" href="${url}">` : ''}
+<link rel="alternate" type="text/markdown" href="/tools/grammar-privacy-checker/index.md">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iris">
+${origin ? `<meta property="og:url" content="${url}">` : ''}
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(toolTitle)}">
+<meta property="og:description" content="${esc(toolDesc)}">
+<meta property="og:image" content="${origin}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="${esc(cardAlt)}">
+<meta property="article:modified_time" content="${checked.iso}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(toolTitle)}">
+<meta name="twitter:description" content="${esc(toolDesc)}">
+<meta name="twitter:image" content="${origin}/og.jpg">
+<meta name="twitter:image:alt" content="${esc(cardAlt)}">
+${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
+<link rel="stylesheet" href="${cssHref}">
+<script>${OS_SCRIPT}</script>
+<script type="application/ld+json">${jsonLd(ld)}</script>
+</head>
+<body>
+${body}
+<script type="module" src="${toolScriptHref}"></script>
+${reloadScript ? `<script>${reloadScript}</script>` : ''}
+${analyticsScript(origin)}
+</body>
+</html>
+`;
+}
+
+export const renderPrivacyToolMarkdown = ({ origin = '' }: { origin?: string }) => privacyToolMarkdown({ origin });
 
 /** A guide (guides.ts), on its own page at /<slug>/. Same paper, faces and share card as the
  *  landing page; no app script. */

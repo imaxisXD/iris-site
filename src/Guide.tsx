@@ -224,10 +224,10 @@ function Compare({ head, rows }: { head: [string, string, string]; rows: [string
               {name}
             </th>
             <td data-label={head[1]} {...stylex.props(g.cell, g.ours)}>
-              {a}
+              <Rich text={a} />
             </td>
             <td data-label={head[2]} {...stylex.props(g.cell)}>
-              {b}
+              <Rich text={b} />
             </td>
           </tr>
         ))}
@@ -350,7 +350,16 @@ function Section({ guide, section, n }: { guide: Guide; section: Guide['sections
 }
 
 export function GuidePage({ guide }: { guide: Guide }) {
-  const others = guides.filter((o) => o.slug !== guide.slug);
+  // Show up to 3 siblings from the same topic cluster + 2 core pillars from adjacent clusters,
+  // keeping internal link equity focused without turning every footer into an 18-item wall.
+  const sameCluster = guides.filter((o) => o.slug !== guide.slug && o.category === guide.category).slice(0, 3);
+  const pillarSlugs = ['free-grammarly-alternative', 'offline-grammar-checker', 'iris-vs-grammarly', 'best-offline-grammar-checkers', 'hinglish-to-english'];
+  const picked = new Set([guide.slug, ...sameCluster.map((o) => o.slug)]);
+  const crossCluster = pillarSlugs
+    .map((slug) => guides.find((o) => o.slug === slug))
+    .filter((o): o is Guide => Boolean(o && !picked.has(o.slug)))
+    .slice(0, 5 - sameCluster.length);
+  const others = [...sameCluster, ...crossCluster];
   const seed = seedOf(guide.slug);
   return (
     <>
@@ -369,6 +378,9 @@ export function GuidePage({ guide }: { guide: Guide }) {
             <PenLink href="/guides/" out={false}>
               Guides
             </PenLink>
+            <PenLink href="/tools/grammar-privacy-checker/" out={false}>
+              Privacy check
+            </PenLink>
           </nav>
         </header>
         <main>
@@ -384,7 +396,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
                   <div {...stylex.props(g.answer)}>
                     {guide.answer.map((a) => (
                       <p key={a} {...stylex.props(g.lede)}>
-                        {a}
+                        <Rich text={a} />
                       </p>
                     ))}
                   </div>
@@ -454,12 +466,20 @@ export function GuidePage({ guide }: { guide: Guide }) {
                       <PenLink href={`/${o.slug}/`} out={false}>
                         {o.short}
                       </PenLink>
-                      <p {...stylex.props(g.moreText)}>{o.answer[0]}</p>
+                      <p {...stylex.props(g.moreText)}>
+                        <Rich text={o.answer[0]} />
+                      </p>
                     </li>
                   ))}
+                  <li {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + 185) }}>
+                    <PenLink href="/tools/grammar-privacy-checker/" out={false}>
+                      Grammar privacy checker tool
+                    </PenLink>
+                    <p {...stylex.props(g.moreText)}>Check whether your grammar tool sends text to the cloud or trains AI on your drafts.</p>
+                  </li>
                   <li {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + 190) }}>
                     <PenLink href="/guides/" out={false}>
-                      All guides &amp; comparisons
+                      {`All ${guides.length} guides & comparisons`}
                     </PenLink>
                   </li>
                   <li {...stylex.props(g.moreItem)}>
@@ -496,13 +516,33 @@ export function GuidePage({ guide }: { guide: Guide }) {
   );
 }
 
-/** The /guides/ hub: groups every comparison and workflow guide on the same zine sheet. */
+/** The /guides/ hub: groups every comparison, app, privacy & multilingual guide on the same zine sheet. */
 export function GuidesHubPage() {
-  const comparisons = guides.filter((x) => x.category === 'comparison');
-  const workflows = guides.filter((x) => x.category === 'workflow');
   const groups = [
-    { heading: 'Comparisons', lead: 'Sourced, side-by-side comparisons against cloud and local writing tools.', items: comparisons },
-    { heading: 'Offline & multilingual', lead: 'How Iris checks grammar without Wi-Fi and turns Hinglish into natural English.', items: workflows },
+    {
+      heading: 'Comparisons',
+      lead: 'Sourced, side-by-side comparisons against Grammarly, Apple Writing Tools, Harper, LanguageTool, QuillBot and Wordtune.',
+      items: guides.filter((x) => x.category === 'comparison'),
+      plate: 'paper' as const,
+    },
+    {
+      heading: 'Mac, Windows & apps',
+      lead: 'How Iris runs locally on Apple Silicon and Windows PCs, inside Slack, Outlook and any other text box.',
+      items: guides.filter((x) => x.category === 'workflow'),
+      plate: 'green' as const,
+    },
+    {
+      heading: 'Privacy & your voice',
+      lead: 'Proofreading confidential NDA drafts offline and fixing mistakes without sounding like AI.',
+      items: guides.filter((x) => x.category === 'privacy'),
+      plate: 'pink' as const,
+    },
+    {
+      heading: 'Hinglish & multilingual',
+      lead: 'Write naturally in Hinglish, Hindi or Spanglish and turn it into clean English right where you type.',
+      items: guides.filter((x) => x.category === 'multilingual'),
+      plate: 'paper' as const,
+    },
   ].filter((gr) => gr.items.length > 0);
   const seed = seedOf('guides-hub');
 
@@ -523,6 +563,9 @@ export function GuidesHubPage() {
             <PenLink href="/guides/" out={false}>
               Guides
             </PenLink>
+            <PenLink href="/tools/grammar-privacy-checker/" out={false}>
+              Privacy check
+            </PenLink>
           </nav>
         </header>
         <main>
@@ -537,7 +580,14 @@ export function GuidesHubPage() {
                   <PageTitle level={1} lines={['Guides &', 'answers']} />
                   <div {...stylex.props(g.answer)}>
                     <p {...stylex.props(g.lede)}>
-                      Plain, primary-sourced answers about Iris: how offline AI grammar checking works on Mac and Windows, how Iris compares to Grammarly, Apple Writing Tools, Harper and LanguageTool, and how Hinglish-to-English runs locally.
+                      Plain, primary-sourced answers about Iris: offline grammar checking on Mac and Windows, honest side-by-sides against Grammarly, Apple Writing Tools, Harper, LanguageTool, QuillBot and Wordtune, and local Hinglish-to-English workflows.
+                    </p>
+                    <p {...stylex.props(g.lede)}>
+                      Want a fast audit of the tool you use today? Try the interactive{' '}
+                      <PenLink href="/tools/grammar-privacy-checker/" out={false}>
+                        grammar privacy checker
+                      </PenLink>
+                      .
                     </p>
                   </div>
                   <div {...stylex.props(g.cta)}>
@@ -554,31 +604,36 @@ export function GuidesHubPage() {
             </div>
           </div>
 
-          {groups.map((gr, idx) => (
-            <section key={gr.heading} {...stylex.props(g.spread, idx % 2 === 1 && g.green)}>
-              <div {...stylex.props(g.wrap, g.stack)}>
-                <RunningHead seed={seed + (idx + 1) * 19} cols={[`${String(idx + 1).padStart(2, '0')} of ${String(groups.length).padStart(2, '0')}`, gr.heading]} />
-                <div {...stylex.props(g.grid)}>
-                  <div {...stylex.props(g.side)}>
-                    <h2 {...stylex.props(g.title)}>{gr.heading}</h2>
-                    <p {...stylex.props(g.p, idx % 2 === 1 && g.onPlate)}>{gr.lead}</p>
-                  </div>
-                  <div {...stylex.props(g.body)}>
-                    <ul {...stylex.props(g.moreList)}>
-                      {gr.items.map((item, i) => (
-                        <li key={item.slug} {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + idx * 50 + i) }}>
-                          <PenLink href={`/${item.slug}/`} out={false} ribbon={idx % 2 === 1 ? 'paper' : 'pink'}>
-                            {item.short}
-                          </PenLink>
-                          <p {...stylex.props(g.moreText, idx % 2 === 1 && g.onPlate)}>{item.answer[0]}</p>
-                        </li>
-                      ))}
-                    </ul>
+          {groups.map((gr, idx) => {
+            const onColor = gr.plate !== 'paper';
+            return (
+              <section key={gr.heading} {...stylex.props(g.spread, gr.plate === 'green' && g.green, gr.plate === 'pink' && g.plate)}>
+                <div {...stylex.props(g.wrap, g.stack)}>
+                  <RunningHead seed={seed + (idx + 1) * 19} cols={[`${String(idx + 1).padStart(2, '0')} of ${String(groups.length).padStart(2, '0')}`, gr.heading]} />
+                  <div {...stylex.props(g.grid)}>
+                    <div {...stylex.props(g.side)}>
+                      <h2 {...stylex.props(g.title)}>{gr.heading}</h2>
+                      <p {...stylex.props(g.p, onColor && g.onPlate)}>{gr.lead}</p>
+                    </div>
+                    <div {...stylex.props(g.body)}>
+                      <ul {...stylex.props(g.moreList)}>
+                        {gr.items.map((item, i) => (
+                          <li key={item.slug} {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + idx * 50 + i) }}>
+                            <PenLink href={`/${item.slug}/`} out={false} ribbon={onColor ? 'paper' : 'pink'}>
+                              {item.short}
+                            </PenLink>
+                            <p {...stylex.props(g.moreText, onColor && g.onPlate)}>
+                              <Rich text={item.answer[0]} />
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </section>
-          ))}
+              </section>
+            );
+          })}
         </main>
       </div>
       <footer {...stylex.props(g.wrap, g.foot)}>
@@ -592,6 +647,9 @@ export function GuidesHubPage() {
         <div {...stylex.props(g.footMeta)}>
           <PenLink ribbon="paper" out={false} href="/">
             Home
+          </PenLink>
+          <PenLink ribbon="paper" out={false} href="/tools/grammar-privacy-checker/">
+            Privacy checker
           </PenLink>
           <PenLink ribbon="paper" href={links.code}>
             Source code

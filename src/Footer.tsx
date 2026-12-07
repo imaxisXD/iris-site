@@ -431,12 +431,16 @@ export function Footer() {
             <PenLink ribbon="paper" href={links.code}>Source code</PenLink>
             <PenLink ribbon="paper" href={links.problem}>Report a problem</PenLink>
           </nav>
-          {/* The guides (guides.ts): the questions people ask before they find Iris. */}
+          {/* Core guides + interactive tool (the /guides/ hub lists all 18 guides). */}
           <nav aria-label="Guides" {...stylex.props(f.links)}>
             <PenLink ribbon="paper" out={false} href="/guides/">All guides</PenLink>
-            {guides.map((g) => (
-              <PenLink key={g.slug} ribbon="paper" out={false} href={`/${g.slug}/`}>{g.short}</PenLink>
-            ))}
+            <PenLink ribbon="paper" out={false} href="/tools/grammar-privacy-checker/">Privacy checker</PenLink>
+            {(['free-grammarly-alternative', 'offline-grammar-checker', 'iris-vs-grammarly', 'grammar-checker-for-mac', 'grammar-checker-for-windows', 'hinglish-to-english'] as const)
+              .map((slug) => guides.find((item) => item.slug === slug))
+              .filter((item): item is (typeof guides)[number] => Boolean(item))
+              .map((g) => (
+                <PenLink key={g.slug} ribbon="paper" out={false} href={`/${g.slug}/`}>{g.short}</PenLink>
+              ))}
           </nav>
           <Stub />
         </div>

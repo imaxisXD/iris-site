@@ -7,6 +7,7 @@
 // fails if a question is added or renamed without its words here.
 import { draft, links, macRequirements, tones, windows } from './content';
 import { checked, guides, type Block, type Guide } from './guides';
+import { PRIVACY_TOOLS, PRIVACY_TOOL_FAQS } from './PrivacyTool';
 import { QUESTIONS } from './Page';
 import { windowsKeys } from './parts';
 
@@ -150,6 +151,30 @@ function block(b: Block): string {
   }
   const { head, rows } = b.compare;
   return [`| | ${head[1]} | ${head[2]} |`, '| --- | --- | --- |', ...rows.map((r) => `| ${r.map((c) => c.replaceAll('|', '\\|')).join(' | ')} |`)].join('\n');
+}
+
+export function privacyToolMarkdown({ origin }: { origin: string }) {
+  const rows = [
+    '| Tool | Processing | AI training | Works offline | License |',
+    '| --- | --- | --- | --- | --- |',
+    ...PRIVACY_TOOLS.map((x) => `| ${x.name} | ${x.tier === 'local' ? '100% local' : x.tier === 'hybrid' ? 'Hybrid cloud' : 'Cloud upload'} | ${x.aiTraining.replaceAll('|', '\\|')} | ${x.offline.replaceAll('|', '\\|')} | ${x.license.replaceAll('|', '\\|')} |`),
+  ].join('\n');
+  return `# Grammar privacy checker · Iris
+
+> Check whether Grammarly, Apple Writing Tools, LanguageTool, QuillBot, Wordtune, Harper or Iris uploads your writing to the cloud or trains AI models on your drafts.
+
+- Interactive tool: ${origin}/tools/grammar-privacy-checker/ (checked ${checked.words})
+- Download Iris for Mac (Apple Silicon, macOS 15+): ${links.download}
+- Download Iris for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+
+## Comparison matrix
+
+${rows}
+
+## Questions
+
+${PRIVACY_TOOL_FAQS.map((qa) => `### ${qa.q}\n\n${qa.a}`).join('\n\n')}
+`;
 }
 
 export function guidesHubMarkdown({ origin }: { origin: string }) {

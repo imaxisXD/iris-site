@@ -7,6 +7,7 @@
 // and keys between { and } are keycaps (KeyRow, which shows Windows' keys on Windows).
 
 import type { FactLook } from './Backdrop';
+import { moreGuides } from './guides-more';
 
 export type Block =
   | { p: string }
@@ -24,7 +25,7 @@ export type Art = { kind: 'Leaves things alone' | 'Learns your words' | 'Any lan
 export type Guide = {
   slug: string;
   /** Group on the /guides/ hub page. */
-  category: 'comparison' | 'workflow';
+  category: 'comparison' | 'workflow' | 'privacy' | 'multilingual';
   /** First publication date (ISO YYYY-MM-DD), for Article JSON-LD datePublished. */
   published: string;
   /** The <title> and the share card's title. */
@@ -53,7 +54,7 @@ const readmeSource = { label: 'Iris README on GitHub', href: readme };
 
 const requirements: Block = { needs: true };
 
-export const guides: Guide[] = [
+const coreGuides: Guide[] = [
   {
     slug: 'offline-grammar-checker',
     category: 'workflow',
@@ -215,7 +216,7 @@ export const guides: Guide[] = [
 
   {
     slug: 'hinglish-to-english',
-    category: 'workflow',
+    category: 'multilingual',
     published: '2026-12-05',
     title: 'Turn Hinglish into natural English in any app · Iris',
     description:
@@ -652,3 +653,5 @@ export const guides: Guide[] = [
     ],
   },
 ];
+
+export const guides: Guide[] = [...coreGuides, ...moreGuides];

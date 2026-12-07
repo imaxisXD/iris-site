@@ -1251,7 +1251,8 @@ function Private() {
               Iris runs its AI directly on your computer. No cloud, no account, and no tracking. After a one-time download during setup, nothing you type ever leaves your computer, and it works without Wi-Fi.
             </p>
             <p {...stylex.props(s.pinkBody)} style={{ fontSize: '0.84375rem' }}>
-              Automatically ignores password fields and password managers.
+              Automatically ignores password fields and password managers.{' '}
+              <a href="/tools/grammar-privacy-checker/">Compare how other grammar tools handle your text</a>.
             </p>
           </div>
           <div {...stylex.props(s.stickers)}>

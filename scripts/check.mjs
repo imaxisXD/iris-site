@@ -611,6 +611,7 @@ for (const reduce of [false, true]) {
   for (const [from, to] of [
     ['/index.html', '/'],
     ['/guides', '/guides/'],
+    ['/tools/grammar-privacy-checker', '/tools/grammar-privacy-checker/'],
     ['/iris-vs-grammarly', '/iris-vs-grammarly/'],
     ['/iris-vs-grammarly/index.html', '/iris-vs-grammarly/'],
   ]) {
@@ -627,6 +628,7 @@ for (const reduce of [false, true]) {
   for (const [mdPath, canonSuffix] of [
     ['/index.md', '/'],
     ['/guides/index.md', '/guides/'],
+    ['/tools/grammar-privacy-checker/index.md', '/tools/grammar-privacy-checker/'],
     ['/iris-vs-apple-writing-tools/index.md', '/iris-vs-apple-writing-tools/'],
   ]) {
     const r = await req(mdPath);
@@ -646,7 +648,7 @@ for (const reduce of [false, true]) {
   // Sitemap lists every canonical page, and every page passes HTML weight, canonical & JSON-LD checks.
   const sitemapText = await (await req('/sitemap.xml')).text();
   const locs = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  ok(locs.length >= 9, `sitemap.xml lists ${locs.length} canonical pages`);
+  ok(locs.length >= 21, `sitemap.xml lists ${locs.length} canonical pages`);
   ok(locs.every((l) => l.startsWith('https://') && l.endsWith('/')), 'every sitemap URL is https:// with trailing slash');
 
   for (const loc of locs) {
@@ -656,7 +658,7 @@ for (const reduce of [false, true]) {
     const kb = html.length / 1024;
     const cap = pathname === '/' ? 700 : 130;
     const hasCanon = html.includes(`<link rel="canonical" href="${loc}">`);
-    const noInlineDataSvg = !html.includes('data:image/svg+xml') && !/var\(--u\d+\)(?:&#x27;|&quot;|%3C)/.test(html);
+    const noInlineDataSvg = !html.includes('data:image/svg+xml') && !/var\(--u\d+\)(?:&#x27;|&quot;|%3C)/.test(html) && !html.includes('{⌃');
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     let ldOk = false;
     if (ldMatch) {
@@ -665,6 +667,7 @@ for (const reduce of [false, true]) {
         const types = (parsed['@graph'] ?? [parsed]).map((n) => n['@type']);
         if (pathname === '/') ldOk = types.includes('SoftwareApplication') && types.includes('FAQPage') && types.includes('WebSite');
         else if (pathname === '/guides/') ldOk = types.includes('CollectionPage') && types.includes('BreadcrumbList');
+        else if (pathname === '/tools/grammar-privacy-checker/') ldOk = types.includes('WebApplication') && types.includes('FAQPage') && types.includes('BreadcrumbList');
         else {
           const art = parsed['@graph'].find((n) => n['@type'] === 'Article');
           const bc = parsed['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
@@ -673,6 +676,33 @@ for (const reduce of [false, true]) {
       } catch {}
     }
     ok(res.status === 200 && kb < cap && hasCanon && noInlineDataSvg && ldOk, `${pathname} (${kb.toFixed(0)} KB < ${cap} KB, canonical, 0 inline SVG data URIs, valid JSON-LD)`);
+  }
+
+  // Interactive check on /tools/grammar-privacy-checker/ (desktop + mobile overflow).
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await page.goto(`${origin}/tools/grammar-privacy-checker/`, { waitUntil: 'networkidle' });
+    ok((await page.locator('[data-audit-name]').textContent())?.trim() === 'Grammarly (Free)', 'privacy tool opens on Grammarly (Free)');
+    await page.locator('[data-pick-tool="iris"]').click();
+    await page.locator('[data-pick-use="research"]').click();
+    const after = await page.evaluate(() => ({
+      name: document.querySelector('[data-audit-name]')?.textContent?.trim(),
+      tier: document.querySelector('[data-audit-tier]')?.getAttribute('data-audit-tier'),
+      note: document.querySelector('[data-audit-note]')?.textContent ?? '',
+      search: location.search,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }));
+    ok(
+      errs.length === 0 && !after.overflow && after.name === 'Iris' && after.tier === 'local' && after.note.includes('theses') && after.search.includes('tool=iris') && after.search.includes('use=research'),
+      `privacy tool switches cleanly to Iris + research (${after.search})`,
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'privacy tool has no horizontal overflow at 390px');
+    await page.close();
   }
 
   // Verify extracted /assets/p/*.svg patterns + /guides/ and a new comparison guide render cleanly.
