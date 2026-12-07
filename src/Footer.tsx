@@ -433,6 +433,7 @@ export function Footer() {
           </nav>
           {/* The guides (guides.ts): the questions people ask before they find Iris. */}
           <nav aria-label="Guides" {...stylex.props(f.links)}>
+            <PenLink ribbon="paper" out={false} href="/guides/">All guides</PenLink>
             {guides.map((g) => (
               <PenLink key={g.slug} ribbon="paper" out={false} href={`/${g.slug}/`}>{g.short}</PenLink>
             ))}

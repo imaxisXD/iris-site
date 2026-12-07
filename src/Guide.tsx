@@ -366,6 +366,9 @@ export function GuidePage({ guide }: { guide: Guide }) {
             <PenLink href="/#install" out={false}>
               Install
             </PenLink>
+            <PenLink href="/guides/" out={false}>
+              Guides
+            </PenLink>
           </nav>
         </header>
         <main>
@@ -415,7 +418,9 @@ export function GuidePage({ guide }: { guide: Guide }) {
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <h3 {...stylex.props(g.q)}>{qa.q}</h3>
-                      <p {...stylex.props(g.a)}>{qa.a}</p>
+                      <p {...stylex.props(g.a)}>
+                        <Rich text={qa.a} />
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -452,6 +457,11 @@ export function GuidePage({ guide }: { guide: Guide }) {
                       <p {...stylex.props(g.moreText)}>{o.answer[0]}</p>
                     </li>
                   ))}
+                  <li {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + 190) }}>
+                    <PenLink href="/guides/" out={false}>
+                      All guides &amp; comparisons
+                    </PenLink>
+                  </li>
                   <li {...stylex.props(g.moreItem)}>
                     <PenLink href="/" out={false}>
                       How Iris works
@@ -472,6 +482,117 @@ export function GuidePage({ guide }: { guide: Guide }) {
           </span>
         </div>
         <div {...stylex.props(g.footMeta)}>
+          <PenLink ribbon="paper" href={links.code}>
+            Source code
+          </PenLink>
+          <PenLink ribbon="paper" href={links.problem}>
+            Report a problem
+          </PenLink>
+          <span>Made by Abhishek · Free &amp; open source</span>
+        </div>
+        <PenRule seed={9} color="rgb(42 26 22 / 0.4)" />
+      </footer>
+    </>
+  );
+}
+
+/** The /guides/ hub: groups every comparison and workflow guide on the same zine sheet. */
+export function GuidesHubPage() {
+  const comparisons = guides.filter((x) => x.category === 'comparison');
+  const workflows = guides.filter((x) => x.category === 'workflow');
+  const groups = [
+    { heading: 'Comparisons', lead: 'Sourced, side-by-side comparisons against cloud and local writing tools.', items: comparisons },
+    { heading: 'Offline & multilingual', lead: 'How Iris checks grammar without Wi-Fi and turns Hinglish into natural English.', items: workflows },
+  ].filter((gr) => gr.items.length > 0);
+  const seed = seedOf('guides-hub');
+
+  return (
+    <>
+      <div {...stylex.props(g.sheet)}>
+        <header {...stylex.props(g.wrap, g.masthead)}>
+          <a href="/" aria-label="Iris home" {...stylex.props(g.home)}>
+            <Wordmark size="34px" />
+          </a>
+          <nav aria-label="Iris" {...stylex.props(g.nav)}>
+            <PenLink href="/#moment" out={false}>
+              How it works
+            </PenLink>
+            <PenLink href="/#install" out={false}>
+              Install
+            </PenLink>
+            <PenLink href="/guides/" out={false}>
+              Guides
+            </PenLink>
+          </nav>
+        </header>
+        <main>
+          <div {...stylex.props(g.cover)}>
+            <span {...stylex.props(g.ghost)}>
+              <GhostWord lines={['GUI', 'DES']} tone="sky" style={{ right: '-0.06em', top: 24, fontSize: 'clamp(170px, 24vw, 360px)', zIndex: -1 }} />
+            </span>
+            <div {...stylex.props(g.wrap)}>
+              <RunningHead cols={['Guides', `${guides.length} articles`, <time dateTime={checked.iso}>Updated {checked.words}</time>]} seed={seed} />
+              <div {...stylex.props(g.coverGrid)}>
+                <div {...stylex.props(g.coverText)}>
+                  <PageTitle level={1} lines={['Guides &', 'answers']} />
+                  <div {...stylex.props(g.answer)}>
+                    <p {...stylex.props(g.lede)}>
+                      Plain, primary-sourced answers about Iris: how offline AI grammar checking works on Mac and Windows, how Iris compares to Grammarly, Apple Writing Tools, Harper and LanguageTool, and how Hinglish-to-English runs locally.
+                    </p>
+                  </div>
+                  <div {...stylex.props(g.cta)}>
+                    <GetIris />
+                    <span {...stylex.props(g.ctaMeta)}>
+                      <Platforms compact />
+                    </span>
+                  </div>
+                </div>
+                <div {...stylex.props(g.coverArt)}>
+                  <Drawing art={{ kind: 'Leaves things alone', look: 'sky' }} seed={seed + 1} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {groups.map((gr, idx) => (
+            <section key={gr.heading} {...stylex.props(g.spread, idx % 2 === 1 && g.green)}>
+              <div {...stylex.props(g.wrap, g.stack)}>
+                <RunningHead seed={seed + (idx + 1) * 19} cols={[`${String(idx + 1).padStart(2, '0')} of ${String(groups.length).padStart(2, '0')}`, gr.heading]} />
+                <div {...stylex.props(g.grid)}>
+                  <div {...stylex.props(g.side)}>
+                    <h2 {...stylex.props(g.title)}>{gr.heading}</h2>
+                    <p {...stylex.props(g.p, idx % 2 === 1 && g.onPlate)}>{gr.lead}</p>
+                  </div>
+                  <div {...stylex.props(g.body)}>
+                    <ul {...stylex.props(g.moreList)}>
+                      {gr.items.map((item, i) => (
+                        <li key={item.slug} {...stylex.props(g.moreItem)} style={{ backgroundImage: penLine(seed + idx * 50 + i) }}>
+                          <PenLink href={`/${item.slug}/`} out={false} ribbon={idx % 2 === 1 ? 'paper' : 'pink'}>
+                            {item.short}
+                          </PenLink>
+                          <p {...stylex.props(g.moreText, idx % 2 === 1 && g.onPlate)}>{item.answer[0]}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ))}
+        </main>
+      </div>
+      <footer {...stylex.props(g.wrap, g.foot)}>
+        <PageTitle lines={['Go write', 'something']} small />
+        <div {...stylex.props(g.cta)}>
+          <GetIris ribbon="paper" />
+          <span {...stylex.props(g.ctaMeta)}>
+            <Platforms />
+          </span>
+        </div>
+        <div {...stylex.props(g.footMeta)}>
+          <PenLink ribbon="paper" out={false} href="/">
+            Home
+          </PenLink>
           <PenLink ribbon="paper" href={links.code}>
             Source code
           </PenLink>

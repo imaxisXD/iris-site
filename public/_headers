@@ -4,10 +4,22 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 # The front page points agents at what reads it best (RFC 8288): its markdown twin, the sitemap,
-# and Iris's own docs.
+# and Iris's own docs. (worker/index.js sets the matching Link header on guide pages too.)
 /
   Cache-Control: public, max-age=0, must-revalidate
   Link: </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap", <https://github.com/imaxisXD/iris#readme>; rel="service-doc"
+
+# Markdown twins are for AI agents, not duplicate search indexing.
+/index.md
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, follow
+
+/:slug/index.md
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, follow
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

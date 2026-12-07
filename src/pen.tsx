@@ -49,9 +49,8 @@ const smooth = (pts: [number, number][]) => {
 export const svgUrl = (viewBox: string, body: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${viewBox}' preserveAspectRatio='none'>${body}</svg>`,
-  )}")`;
+  ).replace(/[()]/g, (c) => (c === '(' ? '%28' : '%29'))}")`;
 
-const maskStyle = (url: string): CSSProperties => ({ maskImage: url, WebkitMaskImage: url });
 
 // ── Printed ink ───────────────────────────────────────────────────────────────────────
 // Ink printed through the screen the way Iris's `PrintedInk` does: nearly solid, a faint grid,
@@ -87,33 +86,28 @@ const s = stylex.create({
 
 /** A shape printed in one ink: the mask is the shape, the screen shows through it. */
 export function Printed({ mask, color, style, xstyle }: { mask: string; color: InkName; style?: CSSProperties; xstyle?: stylex.StyleXStyles }) {
-  return <span aria-hidden {...stylex.props(s.layer, printed.base, printed[color], xstyle)} style={{ ...maskStyle(mask), ...style }} />;
+  return <span aria-hidden data-pm="" {...stylex.props(s.layer, printed.base, printed[color], xstyle)} style={{ ['--pm' as string]: mask, ...style }} />;
 }
 
 // ── Pen lines ─────────────────────────────────────────────────────────────────────────
-/** A pen rule across its box. `strong` is the heading rule; the default is a row rule. */
-export function PenRule({ seed, strong = false, color }: { seed: number; strong?: boolean; color?: string }) {
-  const r = rng(seed);
+/** A row rule as a background image (hoisted into the shared stylesheet at build time). */
+export function penLine(seed: number, strong = false, color?: string) {
+  const r = rng(Math.abs(seed) % 16);
   const d = smooth(drift(r, 0, 1000, 3, 2.2, 60));
-  return (
-    <svg aria-hidden viewBox="0 0 1000 6" preserveAspectRatio="none" height={6} {...stylex.props(s.svgLine)}>
-      <path
-        d={d}
-        fill="none"
-        stroke={color ?? (strong ? 'rgb(42 26 22 / 0.85)' : 'rgb(42 26 22 / 0.3)')}
-        strokeWidth={strong ? 1.3 : 1}
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
+  const stroke = color ?? (strong ? 'rgb(42 26 22 / 0.85)' : 'rgb(42 26 22 / 0.3)');
+  const width = strong ? 1.3 : 1;
+  return svgUrl('0 0 1000 6', `<path d='${d}' fill='none' stroke='${stroke}' stroke-width='${width}' stroke-linecap='round' vector-effect='non-scaling-stroke'/>`);
 }
 
-/** A row rule as a background image, for places a separate element can't go (a <dl>). */
-export function penLine(seed: number) {
-  const r = rng(seed);
-  const d = smooth(drift(r, 0, 1000, 3, 2.2, 60));
-  return svgUrl('0 0 1000 6', `<path d='${d}' fill='none' stroke='rgb(42 26 22 / 0.3)' stroke-width='1' vector-effect='non-scaling-stroke'/>`);
+/** A pen rule across its box. `strong` is the heading rule; the default is a row rule. */
+export function PenRule({ seed, strong = false, color }: { seed: number; strong?: boolean; color?: string }) {
+  return (
+    <span
+      aria-hidden
+      {...stylex.props(s.svgLine)}
+      style={{ height: 6, backgroundImage: penLine(seed, strong, color), backgroundSize: '100% 6px', backgroundRepeat: 'no-repeat' }}
+    />
+  );
 }
 
 /** A box drawn by hand round its parent: four strokes that overshoot the corners a little. */
@@ -136,7 +130,7 @@ export function HandRect({ seed, color = 'rgb(42 26 22)', width = 1.6, inset = 0
 // ── Brush marks (masks) ───────────────────────────────────────────────────────────────
 /** A quick dry-brush swipe of marker under a word: blunt where it lands, frayed where it lifts. */
 export function markerMask(seed: number) {
-  const r = rng(seed);
+  const r = rng(Math.abs(seed) % 12);
   const top = drift(r, 4, 186, 9 + r() * 3, 3, 20);
   const bottom = drift(r, 186, 3, 33 - r() * 3, 3, 20);
   let d = line(top);
@@ -160,7 +154,7 @@ export function markerMask(seed: number) {
 
 /** A tapering pen stroke with body, for a link's underline. */
 export function ribbonMask(seed: number) {
-  const r = rng(seed);
+  const r = rng(Math.abs(seed) % 12);
   const mid = drift(r, 0, 200, 5, 2.4, 25);
   const upper = mid.map(([x, y], i) => [x, y - 0.6 - 1.8 * Math.sin((Math.PI * i) / (mid.length - 1))] as [number, number]);
   const lower = mid.map(([x, y], i) => [x, y + 0.6 + 1.4 * Math.sin((Math.PI * i) / (mid.length - 1))] as [number, number]).reverse();
@@ -169,7 +163,7 @@ export function ribbonMask(seed: number) {
 
 /** A loop of dry brush round something chosen. */
 export function ringMask(seed: number) {
-  const r = rng(seed);
+  const r = rng(Math.abs(seed) % 6);
   const pts: string[] = [];
   const inner: string[] = [];
   const turns = 1.12;
@@ -192,7 +186,7 @@ export function ringMask(seed: number) {
 
 /** Two flat, fat dry-brush strokes with frayed square ends: the zine's crossed-out cup. */
 export function crossMask(seed: number) {
-  const r = rng(seed);
+  const r = rng(Math.abs(seed) % 6);
   const stroke = (x0: number, y0: number, x1: number, y1: number, w: number) => {
     const len = Math.hypot(x1 - x0, y1 - y0);
     const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
@@ -263,7 +257,7 @@ export const slabStyle = (leftWidth: number, rightWidth: number): CSSProperties 
   const image = `${slab.left}, ${slab.middle}, ${slab.right}`;
   const size = `${leftWidth}px 100%, calc(100% - ${leftWidth + rightWidth - 2}px) 100%, ${rightWidth}px 100%`;
   const position = `0 0, ${leftWidth - 1}px 0, 100% 0`;
-  return { maskImage: image, WebkitMaskImage: image, maskSize: size, WebkitMaskSize: size, maskPosition: position, WebkitMaskPosition: position, maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' };
+  return { ['--pm' as string]: image, maskSize: size, WebkitMaskSize: size, maskPosition: position, WebkitMaskPosition: position, maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' } as CSSProperties;
 };
 
 // ── Pen marks (strokes) ───────────────────────────────────────────────────────────────

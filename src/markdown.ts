@@ -6,7 +6,7 @@
 // can't drift apart. Where the page's words are JSX, they're written out here once, and the build
 // fails if a question is added or renamed without its words here.
 import { draft, links, macRequirements, tones, windows } from './content';
-import { checked, type Block, type Guide } from './guides';
+import { checked, guides, type Block, type Guide } from './guides';
 import { QUESTIONS } from './Page';
 import { windowsKeys } from './parts';
 
@@ -14,24 +14,35 @@ import { windowsKeys } from './parts';
 const ANSWERS: Record<string, string> = {
   'What does Iris do?':
     'Iris is a free alternative to Grammarly that runs on your own computer. Press Control-Option-G (⌃⌥G) on a Mac, or Ctrl+Alt+G on Windows, in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.',
+  'Does what I write leave my computer?':
+    'Never. Everything runs directly on your computer. Nothing goes to the cloud, nobody tracks you, and it works without Wi-Fi.',
   'Which apps does it work in?':
     'Any app with a text box: on a Mac, Slack, Mail, Messages, Notes, Chrome, Safari and more; on Windows, Slack, Outlook, Word, Notepad, Chrome, Edge and more. No browser extension or plugin needed. Highlight text to fix just that part.',
   'Will it change how I sound?':
     'Fix only corrects mistakes and keeps your voice intact, even your casual “hey.” Names, @mentions, links, and emoji stay untouched. Nothing changes until you press Return, and ⌘Z (Ctrl+Z on Windows) takes it back.',
+  'Can I write in Hindi, Hinglish, or other languages?':
+    'Type in Hindi, Hinglish (Hindi in English letters), or another language. Iris translates it into natural English, with your original shown underneath.',
   'How do I get updates?':
     'On a Mac, click the Iris flower in your top menu bar and choose Check for Updates… Iris downloads the new version and reopens itself. On Windows, click the Iris flower by your clock, go to Updates and press Check for updates, then Update & reopen. Iris downloads the new version, checks it really is Iris, and reopens itself.',
   'Is there a Windows version?': `Yes. Iris for Windows is out as a beta, for Windows 10 or 11 (64-bit): the same panel and tones, from a flower by your clock. [Download the installer](${links.downloadWindows}).`,
 };
 
-function questions() {
+/** Plain-text Q&A pairs for both markdown and homepage FAQPage JSON-LD, guaranteed in sync. */
+export function questionEntries(): { q: string; a: string }[] {
   const asked = new Set(QUESTIONS.map((x) => x.q));
   const stale = Object.keys(ANSWERS).filter((q) => !asked.has(q));
   if (stale.length) throw new Error(`markdown.ts answers questions the page no longer asks: ${stale.join('; ')}`);
   return QUESTIONS.map(({ q, a }) => {
     const words = typeof a === 'string' ? a : ANSWERS[q];
     if (!words) throw new Error(`markdown.ts has no words for the page's question "${q}": add them to ANSWERS`);
-    return `### ${q}\n\n${words}`;
-  }).join('\n\n');
+    return { q, a: words };
+  });
+}
+
+function questions() {
+  return questionEntries()
+    .map(({ q, a }) => `### ${q}\n\n${a}`)
+    .join('\n\n');
 }
 
 const table = (rows: [string, string][]) => ['| | |', '| --- | --- |', ...rows.map(([k, v]) => `| ${k} | ${v} |`)].join('\n');
@@ -139,6 +150,22 @@ function block(b: Block): string {
   }
   const { head, rows } = b.compare;
   return [`| | ${head[1]} | ${head[2]} |`, '| --- | --- | --- |', ...rows.map((r) => `| ${r.map((c) => c.replaceAll('|', '\\|')).join(' | ')} |`)].join('\n');
+}
+
+export function guidesHubMarkdown({ origin }: { origin: string }) {
+  return `# Guides & comparisons · Iris
+
+> Sourced guides to offline grammar checking, Iris vs Grammarly, Apple Writing Tools, Harper, LanguageTool, and Hinglish-to-English writing on Mac and Windows.
+
+- Website: ${origin}/
+- This page: ${origin}/guides/ (updated ${checked.words})
+- Download for Mac (Apple silicon, macOS 15+): ${links.download}
+- Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+
+## Guides
+
+${guides.map((g) => `- [${g.short}](${origin}/${g.slug}/): ${g.answer[0]}`).join('\n')}
+`;
 }
 
 export function guideMarkdown({ guide, origin }: { guide: Guide; origin: string }) {

@@ -1866,3 +1866,32 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
 
   syncMode();
 }
+
+// ── Cookieless interactive demo engagement tracking (active only when PostHog is loaded) ───
+{
+  const seen = new Set<string>();
+  const track = (feature: string) => {
+    if (seen.has(feature)) return;
+    seen.add(feature);
+    (window as { posthog?: { capture?: (e: string, p?: Record<string, unknown>) => void } }).posthog?.capture?.('demo_engaged', { feature, path: location.pathname });
+  };
+  document.addEventListener(
+    'click',
+    (e) => {
+      const t = e.target as Element | null;
+      if (!t?.closest) return;
+      if (t.closest('#tones [role="tab"], #tones [data-replace]')) track('tone_panel');
+      else if (t.closest('[data-chapter]')) track('desk_chapter');
+      else if (t.closest('#yours [role="tab"]')) track('settings_tab');
+      else if (t.closest('#questions summary')) track('faq_open');
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.ctrlKey && e.altKey && e.code === 'KeyG') track('ctrl_opt_g');
+    },
+    { passive: true },
+  );
+}

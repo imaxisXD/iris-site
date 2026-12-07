@@ -118,7 +118,7 @@ export function Pattern({ kind, color, seed = 7, at, scale = 1, count, weight = 
   const ox = at ? at[0] * W - vw * at[0] : (W - vw) / 2, oy = at ? at[1] * H - vh * at[1] : (H - vh) / 2;
   return (
     <span aria-hidden {...stylex.props(s.layer)}>
-      <svg viewBox={`${f2(ox)} ${f2(oy)} ${f2(vw)} ${f2(vh)}`} preserveAspectRatio={at ? `x${at[0] < 0.34 ? 'Min' : at[0] > 0.66 ? 'Max' : 'Mid'}Y${at[1] < 0.34 ? 'Min' : at[1] > 0.66 ? 'Max' : 'Mid'} slice` : 'xMidYMid slice'} {...stylex.props(s.svg)}>
+      <svg data-pattern-svg="" viewBox={`${f2(ox)} ${f2(oy)} ${f2(vw)} ${f2(vh)}`} preserveAspectRatio={at ? `x${at[0] < 0.34 ? 'Min' : at[0] > 0.66 ? 'Max' : 'Mid'}Y${at[1] < 0.34 ? 'Min' : at[1] > 0.66 ? 'Max' : 'Mid'} slice` : 'xMidYMid slice'} {...stylex.props(s.svg)}>
         <defs>
           <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency={b.grain} numOctaves={2} seed={seed} />

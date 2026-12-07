@@ -594,6 +594,116 @@ for (const reduce of [false, true]) {
   ok(after.note === 0 && after.stamp === '0', 'and the stamp and the note are gone before the next app');
   await page.close();
 }
+
+// ── SEO, canonical 301s, markdown twins, schema & extracted assets ─────────────────────────
+{
+  console.log('\n— SEO, redirects, schema & guides');
+  const origin = new URL(url).origin;
+  const req = (path, init = {}) => fetch(`${origin}${path}`, { redirect: 'manual', ...init });
+
+  // Edge HTTP requests (carrying cf-ray) 301 to HTTPS (wrangler dev rewrites Location back to local origin,
+  // so verify status 301 and /index.html stripped in a single hop).
+  const edgeHttp = await req('/index.html', { headers: { 'cf-ray': 'test-edge-ray' } });
+  const edgeLoc = edgeHttp.headers.get('location') ?? '';
+  ok(edgeHttp.status === 301 && !edgeLoc.endsWith('/index.html'), `edge http:// /index.html → single-hop 301 (got ${edgeHttp.status} ${edgeLoc})`);
+
+  // Permanent 301 canonicalization (never 307 temporary redirects).
+  for (const [from, to] of [
+    ['/index.html', '/'],
+    ['/guides', '/guides/'],
+    ['/iris-vs-grammarly', '/iris-vs-grammarly/'],
+    ['/iris-vs-grammarly/index.html', '/iris-vs-grammarly/'],
+  ]) {
+    const r = await req(from);
+    const loc = r.headers.get('location') ?? '';
+    ok(r.status === 301 && loc.endsWith(to), `${from} → 301 ${to} (got ${r.status} ${loc})`);
+  }
+
+  // Nonexistent URLs stay 404 (not redirected to trailing slash).
+  const notFound = await req('/nonexistent-seo-check-404');
+  ok(notFound.status === 404, `unknown paths return 404 (got ${notFound.status})`);
+
+  // Markdown twins carry X-Robots-Tag: noindex + canonical Link; negotiated / does not noindex.
+  for (const [mdPath, canonSuffix] of [
+    ['/index.md', '/'],
+    ['/guides/index.md', '/guides/'],
+    ['/iris-vs-apple-writing-tools/index.md', '/iris-vs-apple-writing-tools/'],
+  ]) {
+    const r = await req(mdPath);
+    const xrt = (r.headers.get('x-robots-tag') ?? '').toLowerCase();
+    const link = r.headers.get('link') ?? '';
+    ok(r.status === 200 && xrt.includes('noindex') && link.includes(`${canonSuffix}>; rel="canonical"`), `${mdPath} returns 200 with noindex + canonical Link`);
+  }
+  const mdNeg = await req('/', { headers: { Accept: 'text/markdown' } });
+  ok(
+    mdNeg.status === 200 &&
+      (mdNeg.headers.get('content-type') ?? '').includes('text/markdown') &&
+      (mdNeg.headers.get('vary') ?? '').toLowerCase().includes('accept') &&
+      !(mdNeg.headers.get('x-robots-tag') ?? '').toLowerCase().includes('noindex'),
+    'Accept: text/markdown on / serves markdown with Vary: Accept and no noindex',
+  );
+
+  // Sitemap lists every canonical page, and every page passes HTML weight, canonical & JSON-LD checks.
+  const sitemapText = await (await req('/sitemap.xml')).text();
+  const locs = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  ok(locs.length >= 9, `sitemap.xml lists ${locs.length} canonical pages`);
+  ok(locs.every((l) => l.startsWith('https://') && l.endsWith('/')), 'every sitemap URL is https:// with trailing slash');
+
+  for (const loc of locs) {
+    const pathname = new URL(loc).pathname;
+    const res = await req(pathname);
+    const html = await res.text();
+    const kb = html.length / 1024;
+    const cap = pathname === '/' ? 700 : 130;
+    const hasCanon = html.includes(`<link rel="canonical" href="${loc}">`);
+    const noInlineDataSvg = !html.includes('data:image/svg+xml') && !/var\(--u\d+\)(?:&#x27;|&quot;|%3C)/.test(html);
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    let ldOk = false;
+    if (ldMatch) {
+      try {
+        const parsed = JSON.parse(ldMatch[1]);
+        const types = (parsed['@graph'] ?? [parsed]).map((n) => n['@type']);
+        if (pathname === '/') ldOk = types.includes('SoftwareApplication') && types.includes('FAQPage') && types.includes('WebSite');
+        else if (pathname === '/guides/') ldOk = types.includes('CollectionPage') && types.includes('BreadcrumbList');
+        else {
+          const art = parsed['@graph'].find((n) => n['@type'] === 'Article');
+          const bc = parsed['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+          ldOk = Boolean(art?.datePublished && art?.image && types.includes('FAQPage') && bc?.itemListElement?.length === 3);
+        }
+      } catch {}
+    }
+    ok(res.status === 200 && kb < cap && hasCanon && noInlineDataSvg && ldOk, `${pathname} (${kb.toFixed(0)} KB < ${cap} KB, canonical, 0 inline SVG data URIs, valid JSON-LD)`);
+  }
+
+  // Verify extracted /assets/p/*.svg patterns + /guides/ and a new comparison guide render cleanly.
+  for (const pathname of ['/', '/guides/', '/iris-vs-apple-writing-tools/', '/best-offline-grammar-checkers/']) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await page.goto(`${origin}${pathname}`, { waitUntil: 'networkidle' });
+    // Force eager decode of lazy pattern images so we verify every extracted /assets/p/*.svg loads cleanly.
+    const imgCheck = await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll('img[src^="/assets/p/"]')];
+      for (const img of imgs) img.loading = 'eager';
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((res) => {
+                img.addEventListener('load', res, { once: true });
+                img.addEventListener('error', res, { once: true });
+              }),
+        ),
+      );
+      const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src'));
+      return { total: imgs.length, broken, overflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok(errs.length === 0 && !imgCheck.overflow && imgCheck.broken.length === 0, `${pathname} renders cleanly (0 errors, no overflow, ${imgCheck.total} pattern SVGs loaded)`);
+    await page.close();
+  }
+}
+
 await browser.close();
 if (failed) {
   console.log(`\n${failed} check(s) failed`);

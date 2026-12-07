@@ -573,7 +573,7 @@ function Wallpaper() {
   return (
     <span aria-hidden {...stylex.props(d.desk)} style={{ backgroundColor: WALL.plate, isolation: 'isolate', overflow: 'hidden' }}>
       <Pattern kind="loops" color={WALL.loops} seed={57} scale={1.2} count={9} />
-      <svg viewBox="0 0 800 650" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+      <svg data-pattern-svg="" viewBox="0 0 800 650" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
         <defs>
           <filter id="wall-rough" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves={2} seed={7} />

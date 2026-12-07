@@ -756,6 +756,7 @@ function Cover() {
               <a href="#private" {...stylex.props(s.navLink)}>Privacy</a>
               <a href="#install" {...stylex.props(s.navLink)}>Install</a>
               <a href="#questions" {...stylex.props(s.navLink)}>Questions</a>
+              <a href="/guides/" {...stylex.props(s.navLink)}>Guides</a>
             </nav>
           </div>
           <div {...stylex.props(s.coverBody)}>
@@ -1243,7 +1244,7 @@ function Private() {
       <GhostWord lines={['PRIVATE', '']} tone="pink" style={{ backgroundImage: 'url(/tex/streaks.png), linear-gradient(rgb(255 252 249), rgb(255 252 249))', opacity: 0.85, left: 'calc(-0.08em + 5px)', top: '50%', fontSize: 'clamp(110px, 13vw, 200px)', transformOrigin: '0 0', transform: 'rotate(-90deg) translate(-50%, 0)' }} />
       </span>
       <div {...stylex.props(s.wrap)} style={{ paddingBlock: 'clamp(48px, 9vw, 120px)' }}>
-        <PageTitle id="private-title" lines={['Your words stay', <ForOs key="os" mac="on your Mac" windows="on your PC" />]} xstyle={s.onPink} />
+        <PageTitle id="private-title" lines={['Your words stay', <ForOs key="os" mac="on your Mac " windows="on your PC" />]} xstyle={s.onPink} />
         <div {...stylex.props(s.privateBody)}>
           <div {...stylex.props(s.stack)} style={{ gap: 20 }}>
             <p {...stylex.props(s.pinkBody)} data-tones="private">
@@ -1433,7 +1434,7 @@ function MenuBar() {
           />
           </div>
           <div {...stylex.props(s.stack, s.menuIntro)}>
-            <PageTitle id="menu-title" lines={[<ForOs key="a" mac="Lives in your" windows="Lives by your" />, <ForOs key="b" mac="menu bar" windows="clock" />]} small />
+            <PageTitle id="menu-title" lines={[<ForOs key="a" mac="Lives in your " windows="Lives by your" />, <ForOs key="b" mac="menu bar " windows="clock" />]} small />
             <ForOs
               block
               mac={
@@ -2010,7 +2011,7 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
     lead: 'i fix your writing, in any app',
     a: (
       <>
-        Iris is a free alternative to Grammarly that runs on your own computer. Press <KeyRow keys={['⌃', '⌥', 'G']} /> in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.
+        Iris is a <a href="/iris-vs-grammarly/">free alternative to Grammarly</a> that runs on your own computer. Press <KeyRow keys={['⌃', '⌥', 'G']} /> in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.
       </>
     ),
   },
@@ -2018,7 +2019,11 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
   {
     q: 'Does what I write leave my computer?',
     lead: 'never. i live on your computer',
-    a: 'Never. Everything runs directly on your computer. Nothing goes to the cloud, nobody tracks you, and it works without Wi-Fi.',
+    a: (
+      <>
+        Never. Everything runs directly on your computer. Nothing goes to the cloud, nobody tracks you, and it <a href="/offline-grammar-checker/">works without Wi-Fi</a>.
+      </>
+    ),
   },
   {
     q: 'Which apps does it work in?',
@@ -2041,7 +2046,11 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
   {
     q: 'Can I write in Hindi, Hinglish, or other languages?',
     lead: 'yes, and i’ll give it back in english',
-    a: 'Type in Hindi, Hinglish (Hindi in English letters), or another language. Iris translates it into natural English, with your original shown underneath.',
+    a: (
+      <>
+        Type in Hindi, <a href="/hinglish-to-english/">Hinglish</a> (Hindi in English letters), or another language. Iris translates it into natural English, with your original shown underneath.
+      </>
+    ),
   },
   {
     q: 'Will it slow my computer down?',
