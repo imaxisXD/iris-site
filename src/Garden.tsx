@@ -624,10 +624,10 @@ const g = stylex.create({
 });
 
 // ── The parts ─────────────────────────────────────────────────────────────────────────
-/** One of the garden's sprites (sprites.mjs prints them at 6× their dots). Lazy, so they
- *  are only fetched for the cover that is showing. */
-function Sprite({ name, dots }: { name: string; dots: number }) {
-  return <img src={`/sprite/${name}.png`} width={dots * 6} height={dots * 6} alt="" loading="lazy" decoding="async" {...stylex.props(g.sprite)} />;
+/** One of the garden's sprites (sprites.mjs prints them at 6× their dots, or 4× for the 96-dot sun).
+ *  Lazy, so they are only fetched for the cover that is showing. */
+function Sprite({ name, dots, scale = 6 }: { name: string; dots: number; scale?: number }) {
+  return <img src={`/sprite/${name}.png`} width={dots * scale} height={dots * scale} alt="" loading="lazy" decoding="async" {...stylex.props(g.sprite)} />;
 }
 const HEAD = [0, -flower.stem * FLOWER.stretch] as const;   // the stem's top, where the bloom sits
 /** A point in the rig as a share of the flower's room. */
@@ -770,16 +770,16 @@ export function Garden() {
           <div style={{ position: 'absolute', inset: SUN.halo.reach, borderRadius: '50%', opacity: SUN.halo.ink, backgroundImage: `radial-gradient(closest-side, ${SUN.halo.color}, transparent)` }} />
           <div {...stylex.props(g.fill, g.beam)} style={vars({ '--beam': SUN.beam, '--cheer': SUN.cheer })}>
             <div {...stylex.props(g.fill, g.tick)}>
-              <Sprite name="sun-rays" dots={44} />
+              <Sprite name="sun-rays" dots={96} scale={4} />
             </div>
             <div {...stylex.props(g.fill, g.blink)}>
               <div {...stylex.props(g.fill, g.tickBack)}>
-                <Sprite name="sun-glints" dots={44} />
+                <Sprite name="sun-glints" dots={96} scale={4} />
               </div>
             </div>
           </div>
           <div {...stylex.props(g.fill, g.hop)} style={vars({ '--hop': cq(SUN.hop) })}>
-            <Sprite name="sun-face" dots={44} />
+            <Sprite name="sun-face" dots={96} scale={4} />
           </div>
         </div>
         {/* The cloud the sun is tucked under, hanging from the cover's top-right corner, in

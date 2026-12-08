@@ -480,13 +480,14 @@ const pl = stylex.create({
 });
 /** Words with a printed pink pen stroke under them, and the turned-up arrow when they leave.
  *  On a pink plate the stroke is printed in another ink (`ribbon`), or it would vanish. */
-export function PenLink({ href, children, out = true, ribbon = 'pink' }: { href: string; children: string; out?: boolean; ribbon?: InkName }) {
+export function PenLink({ href, children, out = true, ribbon = 'pink', seed }: { href: string; children: ReactNode; out?: boolean; ribbon?: InkName; seed?: number }) {
+  const s = seed ?? seedOf(typeof children === 'string' ? children : href);
   return (
     <a href={href} {...stylex.props(pl.link)} {...(out ? { rel: 'noopener' } : {})} data-penlink>
       <span {...stylex.props(pl.words)}>
         {children}
         <span aria-hidden data-penlink-ribbon {...stylex.props(pl.ribbon)}>
-          <Printed mask={ribbonMask(seedOf(children))} color={ribbon} />
+          <Printed mask={ribbonMask(s)} color={ribbon} />
         </span>
       </span>
       {out && (

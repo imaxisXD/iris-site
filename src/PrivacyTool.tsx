@@ -2,11 +2,11 @@
 // Pick any grammar checker and writing scenario to inspect where your text goes, whether it
 // trains AI models, whether it works offline, and its primary source — printed like the zine.
 import * as stylex from '@stylexjs/stylex';
-import { links } from './content';
+import { ContentHeader, ContentSheet, StaticFooter } from './ContentChrome';
 import { checked } from './guides';
 import { panel } from './Panel';
-import { GetIris, GhostWord, PageTitle, PenLink, Platforms, RunningHead, Tape, Wordmark } from './parts';
-import { PenRule, penLine, seedOf } from './pen';
+import { GhostWord, PageTitle, PenLink, RunningHead, Tape } from './parts';
+import { penLine, seedOf } from './pen';
 import { font, ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -260,18 +260,7 @@ export const PRIVACY_TOOL_FAQS: { q: string; a: string }[] = [
 ];
 
 const t = stylex.create({
-  sheet: {
-    position: 'relative',
-    backgroundColor: ink.paper,
-    backgroundImage: tex.paper,
-    backgroundSize: '64px 64px',
-    boxShadow: '0 2px 2px rgb(42 26 22 / 0.1), 0 18px 30px -6px rgb(42 26 22 / 0.28), 0 46px 70px -10px rgb(42 26 22 / 0.3)',
-    overflow: 'clip',
-  },
   wrap: { position: 'relative', width: '100%', maxWidth: 1280, marginInline: 'auto', paddingInline: 'clamp(20px, 5vw, 72px)' },
-  masthead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, paddingTop: { default: 24, [MOBILE]: 18 }, zIndex: 2 },
-  home: { display: 'inline-flex', color: ink.i12, textDecoration: 'none' },
-  nav: { display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2.4vw, 28px)', flexWrap: 'wrap' },
   cover: { position: 'relative', isolation: 'isolate', paddingTop: { default: 'clamp(36px, 5vw, 68px)', [MOBILE]: 24 }, paddingBottom: { default: 'clamp(44px, 6vw, 76px)', [MOBILE]: 36 } },
   ghost: { display: { default: 'contents', [MOBILE]: 'none' } },
   coverStack: { display: 'flex', flexDirection: 'column', gap: { default: 24, [MOBILE]: 18 }, marginTop: { default: 24, [MOBILE]: 18 }, position: 'relative', zIndex: 1, maxWidth: '72ch' },
@@ -407,12 +396,7 @@ const t = stylex.create({
   qaNo: { minWidth: '2.2ch', fontSize: 12, letterSpacing: '0.08em', lineHeight: 1.9, color: ink.pinkText },
   q: { margin: 0, fontSize: { default: 'clamp(15px, 1.4vw, 17px)', [MOBILE]: 14.5 }, fontWeight: 560, lineHeight: 1.45, color: ink.i12 },
   a: { gridColumn: 2, margin: 0, fontSize: { default: 14.5, [MOBILE]: 13.5 }, lineHeight: { default: 1.7, [MOBILE]: 1.65 }, color: ink.i12, maxWidth: '60ch' },
-
-  // Foot
-  foot: { paddingBlock: { default: 'clamp(44px, 6vw, 72px)', [MOBILE]: 36 }, display: 'flex', flexDirection: 'column', gap: 22 },
-  cta: { display: 'flex', flexWrap: 'wrap', alignItems: { default: 'center', [MOBILE]: 'flex-start' }, flexDirection: { default: 'row', [MOBILE]: 'column' }, gap: { default: '18px 24px', [MOBILE]: 10 } },
-  ctaMeta: { display: 'flex', flexDirection: 'column', gap: 3, fontSize: { default: 12.5, [MOBILE]: 11.5 }, lineHeight: 1.4, color: ink.i12 },
-  footMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', fontSize: 12.5, color: ink.i12 },
+  matrixNote: { margin: 0, fontSize: { default: 14, [MOBILE]: 13.5 }, lineHeight: 1.65, color: ink.i11, maxWidth: '62ch' },
 });
 
 const tierLabel = (tier: RiskTier) => (tier === 'local' ? '100% local' : tier === 'hybrid' ? 'Hybrid cloud' : 'Cloud upload');
@@ -422,23 +406,8 @@ export function PrivacyToolPage() {
   const seed = seedOf('privacy-checker');
   return (
     <>
-      <div {...stylex.props(t.sheet)}>
-        <header {...stylex.props(t.wrap, t.masthead)}>
-          <a href="/" aria-label="Iris home" {...stylex.props(t.home)}>
-            <Wordmark size="34px" />
-          </a>
-          <nav aria-label="Iris" {...stylex.props(t.nav)}>
-            <PenLink href="/#moment" out={false}>
-              How it works
-            </PenLink>
-            <PenLink href="/#install" out={false}>
-              Install
-            </PenLink>
-            <PenLink href="/guides/" out={false}>
-              Guides
-            </PenLink>
-          </nav>
-        </header>
+      <ContentSheet edge="green">
+        <ContentHeader current="tool" />
 
         <main>
           <div {...stylex.props(t.cover)}>
@@ -615,6 +584,13 @@ export function PrivacyToolPage() {
                   </tbody>
                 </table>
               </div>
+              <p {...stylex.props(t.matrixNote)}>
+                Reviewing NDA, legal or client drafts? Read our guide to{' '}
+                <PenLink href="/grammar-checker-for-confidential-work/" out={false}>
+                  grammar checking for confidential work
+                </PenLink>
+                .
+              </p>
             </div>
           </section>
 
@@ -638,33 +614,9 @@ export function PrivacyToolPage() {
             </div>
           </section>
         </main>
-      </div>
+      </ContentSheet>
 
-      <footer {...stylex.props(t.wrap, t.foot)}>
-        <PageTitle lines={['Keep your words', 'on your computer']} small />
-        <div {...stylex.props(t.cta)}>
-          <GetIris ribbon="paper" />
-          <span {...stylex.props(t.ctaMeta)}>
-            <Platforms />
-          </span>
-        </div>
-        <div {...stylex.props(t.footMeta)}>
-          <PenLink ribbon="paper" out={false} href="/">
-            Home
-          </PenLink>
-          <PenLink ribbon="paper" out={false} href="/guides/">
-            All guides
-          </PenLink>
-          <PenLink ribbon="paper" out={false} href="/grammar-checker-for-confidential-work/">
-            Confidential work &amp; NDAs
-          </PenLink>
-          <PenLink ribbon="paper" href={links.code}>
-            Source code
-          </PenLink>
-          <span>Made by Abhishek · Free &amp; open source</span>
-        </div>
-        <PenRule seed={9} color="rgb(42 26 22 / 0.4)" />
-      </footer>
+      <StaticFooter title={['Keep your words', 'on your computer']} current="tool" />
     </>
   );
 }

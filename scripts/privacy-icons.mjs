@@ -4,12 +4,13 @@
 //
 //   node scripts/privacy-icons.mjs [palette]   → public/privacy/*.png
 //   node scripts/privacy-icons.mjs --sheet     → /tmp/iris-icons/privacy-options.png, every palette
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
 const root = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(root, 'public/privacy');
+const KEYS = path.join(root, 'scripts/keys');
 const TMP = '/tmp/iris-icons';
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
@@ -52,6 +53,123 @@ async function print(seed, plates) {
       }
   }
   return sharp(out, { raw: { width: px, height: px, channels: 4 } }).resize(px * SCALE, px * SCALE, { kernel: 'nearest' }).png({ palette: true, compressionLevel: 9 }).toBuffer();
+}
+
+/** Prints a 1024×1024 flat colour-coded separation key (scripts/keys/privacy-<name>.png) through
+ *  the same 64×64 Bayer riso screen, crema drop shadow, opaque paper base, and double-pressed
+ *  espresso pen line. Keys: #000000 pen, #FF0000/#800000 outer, #0000FF/#000080 core, #FFFFFF paper. */
+async function printFromKey(seed, keyFile, c) {
+  const px = DOTS;
+  const { data, info } = await sharp(keyFile).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const cell = info.width / px;
+  const N = px * px;
+  const opaque = new Float32Array(N);
+  const black = new Float32Array(N);
+  const red = new Float32Array(N);
+  const maroon = new Float32Array(N);
+  const blue = new Float32Array(N);
+  const navy = new Float32Array(N);
+  const white = new Float32Array(N);
+
+  for (let gy = 0; gy < px; gy++) {
+    const y0 = Math.floor(gy * cell), y1 = Math.floor((gy + 1) * cell);
+    for (let gx = 0; gx < px; gx++) {
+      const x0 = Math.floor(gx * cell), x1 = Math.floor((gx + 1) * cell);
+      let cnt = 0, op = 0, bk = 0, rd = 0, mr = 0, bl = 0, nv = 0, wh = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          cnt++;
+          const i = (y * info.width + x) * 4;
+          if (data[i + 3] < 128) continue;
+          op++;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r < 40 && g < 40 && b < 40) bk++;
+          else if (r > 200 && g > 200 && b > 200) wh++;
+          else if (r > 190 && g < 60 && b < 60) rd++;
+          else if (r > 80 && r <= 190 && g < 60 && b < 60) mr++;
+          else if (b > 190 && r < 60 && g < 60) bl++;
+          else if (b > 80 && b <= 190 && r < 60 && g < 60) nv++;
+        }
+      }
+      const k = gy * px + gx;
+      opaque[k] = op / cnt;
+      black[k] = bk / cnt;
+      red[k] = rd / cnt;
+      maroon[k] = mr / cnt;
+      blue[k] = bl / cnt;
+      navy[k] = nv / cnt;
+      white[k] = wh / cnt;
+    }
+  }
+
+  // Promote thin isolated pen strokes (like sun rays) so every outline prints at least 2 dots thick.
+  const line = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (black[i] >= 0.22) line[i] = 1;
+  // Ensure 1-dot-wide isolated pen runs expand to 2 dots cleanly without filling interiors.
+  const lineWide = new Uint8Array(line);
+  for (let y = 1; y < px - 1; y++) {
+    for (let x = 1; x < px - 1; x++) {
+      const k = y * px + x;
+      if (!line[k]) continue;
+      const horiz = line[k - 1] + line[k + 1];
+      const vert = line[k - px] + line[k + px];
+      if (horiz === 0 && vert > 0) lineWide[k + 1] = 1;
+      else if (vert === 0 && horiz > 0) lineWide[k + px] = 1;
+    }
+  }
+
+  const out = Buffer.alloc(N * 4);
+  const r = rng(seed);
+  const hit = (x, y, dark, noise) => dark > (BAYER[y % 4][x % 4] + 0.5) / 16 + (r() - 0.5) * noise;
+
+  // 1. Crema drop shadow shifted (+2, +3), matching pin()'s fill(shadow, 150).
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const sx = x - 2, sy = y - 3;
+      if (sx < 0 || sy < 0 || sx >= px || sy >= px) continue;
+      if (opaque[sy * px + sx] >= 0.45 && hit(x, y, 0.42, 0.3)) out.set([...INK.crema, 255], (y * px + x) * 4);
+    }
+  }
+  // 2. Opaque paper interior so background plate never bleeds through.
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const k = y * px + x;
+      if (opaque[k] >= 0.45 || lineWide[k]) out.set([...INK.paper, 255], k * 4);
+    }
+  }
+  // 3. Colour bands: outer (#FF0000 solid, #800000 half-density over crema shade) and core (#0000FF/#000080).
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const k = y * px + x;
+      if (opaque[k] < 0.45) continue;
+      const best = Math.max(red[k], maroon[k], blue[k], navy[k], white[k]);
+      if (best < 0.15) continue;
+      if (red[k] === best && hit(x, y, 0.86, 0.06)) out.set([...c.outer, 255], k * 4);
+      else if (maroon[k] === best) {
+        if (hit(x, y, 0.92, 0.04)) out.set([...INK.crema, 255], k * 4);
+        if (hit(x, y, 0.52, 0.08)) out.set([...c.outer, 255], k * 4);
+      } else if (blue[k] === best && hit(x, y, 0.88, 0.06)) out.set([...c.core, 255], k * 4);
+      else if (navy[k] === best && hit(x, y, 0.50, 0.08)) out.set([...c.core, 255], k * 4);
+    }
+  }
+  // 4. Espresso pen rim (main pass + subtle off-register double press dx:+1).
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const k = y * px + x;
+      if (lineWide[k] && hit(x, y, 0.96, 0.06)) out.set([...INK.espresso, 255], k * 4);
+    }
+  }
+  for (let y = 0; y < px; y++) {
+    for (let x = 1; x < px; x++) {
+      const k = y * px + x;
+      if (line[y * px + (x - 1)] && !lineWide[k] && hit(x, y, 0.35, 0.45)) out.set([...INK.espresso, 255], k * 4);
+    }
+  }
+
+  return sharp(out, { raw: { width: px, height: px, channels: 4 } })
+    .resize(px * SCALE, px * SCALE, { kernel: 'nearest' })
+    .png({ palette: true, compressionLevel: 9, effort: 10 })
+    .toBuffer();
 }
 
 const g = (v) => `rgb(${v},${v},${v})`;
@@ -186,7 +304,11 @@ const PICTURES = { cloud, card, wifi, mac, free };
 async function draw(palette) {
   const out = {};
   for (const [name, shape] of Object.entries(PICTURES)) {
-    out[name] = await print(30 + Object.keys(PICTURES).indexOf(name), shape(PALETTES[palette][name]));
+    const keyFile = path.join(KEYS, `privacy-${name}.png`);
+    const seed = 30 + Object.keys(PICTURES).indexOf(name);
+    out[name] = existsSync(keyFile)
+      ? await printFromKey(seed, keyFile, PALETTES[palette][name])
+      : await print(seed, shape(PALETTES[palette][name]));
   }
   return out;
 }

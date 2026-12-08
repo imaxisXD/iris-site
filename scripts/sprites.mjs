@@ -17,7 +17,9 @@ import sharp from 'sharp';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'public/sprite');
+const plateDir = '/tmp/iris-plates';
 mkdirSync(outDir, { recursive: true });
+mkdirSync(plateDir, { recursive: true });
 const SCALE = 6;
 
 // Iris's inks (DesignSystem.swift, Riso).
@@ -51,7 +53,7 @@ async function plateGrey(svg, px) {
 }
 
 /** Prints plates one over another, like `RisoArt.print`. */
-async function print(name, px, seed, plates) {
+async function print(name, px, seed, plates, scale = SCALE) {
   const out = Buffer.alloc(px * px * 4);
   const r = rng(seed);
   for (const { ink, dx = 0, dy = 0, svg } of plates) {
@@ -68,9 +70,17 @@ async function print(name, px, seed, plates) {
     }
   }
   await sharp(out, { raw: { width: px, height: px, channels: 4 } })
-    .resize(px * SCALE, px * SCALE, { kernel: 'nearest' })
+    .resize(px * scale, px * scale, { kernel: 'nearest' })
     .png({ palette: true, compressionLevel: 9, effort: 10 })
     .toFile(path.join(outDir, `${name}.png`));
+}
+
+/** Writes an ungated 640-dot grayscale plate (white = ink, black = empty) to /tmp/iris-plates for art.mjs. */
+async function writePlate(name, svg, px = 640) {
+  const grey = await plateGrey(svg, px);
+  const mask = Buffer.alloc(px * px);
+  for (let i = 0; i < mask.length; i++) mask[i] = 255 - grey[i];
+  await sharp(mask, { raw: { width: px, height: px, channels: 1 } }).png().toFile(path.join(plateDir, `${name}.png`));
 }
 
 // ── Drawing helpers, in the canvas's 80×80 points ──────────────────────────────────────
@@ -87,23 +97,33 @@ const mirrorPath = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${80
 const pair = (d) => [d, mirrorPath(d)];
 
 // ── The sun: Iris's, its rays apart from its face so they can turn and twinkle ─────────
-const SUN_PX = 44;
+// Re-printed at 96 dots × SCALE 4 = 384px so cover (~0.75px/dot), footer (~1.2px/dot) and OG
+// (~1.8px/dot) stay crisp; off-register nudge scales proportionally (~2.1% of width = 2 dots).
+const SUN_PX = 96;
+const SUN_SCALE = 4;
+const SUN_NUDGE = Math.round(SUN_PX / 44);
 await print('sun-face', SUN_PX, 25, [
-  { ink: INK.crema, dx: 1, dy: 1, svg: fill(ellipse(41, 41, 34, 34), 160) },
-  { ink: INK.sunflower, dx: -1, dy: -1, svg: fill(ellipse(40, 40, 32, 32), 45) },
+  { ink: INK.crema, dx: SUN_NUDGE, dy: SUN_NUDGE, svg: fill(ellipse(41, 41, 34, 34), 160) },
+  { ink: INK.sunflower, dx: -SUN_NUDGE, dy: -SUN_NUDGE, svg: fill(ellipse(40, 40, 32, 32), 45) },
   { ink: INK.espresso, svg: pen(ellipse(40, 40, 32, 32), 3.4) },
-]);
+], SUN_SCALE);
 const rays = (n, from, to, turn) =>
   Array.from({ length: n }, (_, k) => {
     const a = (k / n) * 2 * Math.PI + turn;
     const p = (r) => `${(40 + r * Math.cos(a)).toFixed(2)},${(40 + r * Math.sin(a)).toFixed(2)}`;
     return `M${p(from)}L${p(to)}`;
   }).join('');
-await print('sun-rays', SUN_PX, 26, [{ ink: INK.espresso, svg: pen(rays(8, 22, 32.5, 0), 3.4) }]);
+await print('sun-rays', SUN_PX, 26, [{ ink: INK.espresso, svg: pen(rays(8, 22, 32.5, 0), 3.4) }], SUN_SCALE);
 await print('sun-glints', SUN_PX, 27, [
-  { ink: INK.sunflower, dx: -1, dy: -1, svg: pen(rays(8, 24, 29, Math.PI / 8), 3.2) },
+  { ink: INK.sunflower, dx: -SUN_NUDGE, dy: -SUN_NUDGE, svg: pen(rays(8, 24, 29, Math.PI / 8), 3.2) },
   { ink: INK.espresso, svg: pen(rays(8, 25, 28.5, Math.PI / 8), 2) },
-]);
+], SUN_SCALE);
+
+// Ungated 640-dot plates of the sun for art.mjs (crisp wallpaper without upscaling sprite dots).
+await writePlate('sun-shape', fill(ellipse(40, 40, 33.5, 33.5), 0) + pen(ellipse(40, 40, 32, 32), 3.4));
+await writePlate('sun-face', fill(ellipse(39.1, 39.1, 32, 32), 35));
+await writePlate('sun-line', pen(ellipse(40, 40, 32, 32), 3.4));
+await writePlate('sun-rays', pen(rays(8, 22, 32.5, 0), 3.4) + pen(rays(8, 25, 28.5, Math.PI / 8), 2.2));
 
 // ── Butterflies, seen from above ───────────────────────────────────────────────────────
 // Each is printed twice: the wings (shadow, colour, pen) and the body (pen), so the page
@@ -125,10 +145,16 @@ async function butterfly(name, px, seed, colour, wings, { marks = '', spots = ''
 {
   const fore = [[38, 30], [14, 4], [4, 20], [10, 42], [38, 40]];
   const hind = [[38, 42], [12, 46], [18, 68], [30, 70], [38, 52]];
-  await butterfly('monarch', 36, 21, INK.orange, [
+  const monarchWings = [
     { d: wing(fore, false), grey: 45 }, { d: wing(fore, true), grey: 45 },
     { d: wing(hind, false), grey: 175 }, { d: wing(hind, true), grey: 175 },
-  ]);
+  ];
+  await butterfly('monarch', 36, 21, INK.orange, monarchWings);
+  // Ungated 640-dot plates of the monarch for art.mjs.
+  await writePlate('monarch-shape', monarchWings.map((w) => fill(w.d, 0) + pen(w.d, 3.2)).join(''));
+  await writePlate('monarch-wings', monarchWings.map((w) => fill(w.d, w.grey)).join(''));
+  await writePlate('monarch-line', monarchWings.map((w) => pen(w.d, 3.2)).join(''));
+  await writePlate('monarch-body', body());
 }
 // 2. A rose: round wings in the plate's pink, an eye on each.
 {

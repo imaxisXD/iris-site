@@ -303,23 +303,23 @@ const f = stylex.create({
 
 /** Each ring a loop drawn by hand: its radius strays as it goes round, and it overshoots where
  *  it started, as a brush does. Centred on 0,0, in wordmark units. */
-function roughRings() {
+export function roughRings(count = RINGS.count, steps = 40, digits = 2) {
   const r = rng(71);
-  return Array.from({ length: RINGS.count }, (_, k) => {
-    const base = RINGS.first + k * RINGS.gap, n = 40, start = r() * Math.PI * 2;
+  return Array.from({ length: count }, (_, k) => {
+    const base = RINGS.first + k * RINGS.gap, n = steps, start = r() * Math.PI * 2;
     const phase = [r() * 6, r() * 6, r() * 6];
     let d = '';
     for (let i = 0; i <= n + 3; i++) {
       const t = start + (i / n) * Math.PI * 2;
       const rad = base + RINGS.wobble * (Math.sin(t * 3 + phase[0]) * 0.6 + Math.sin(t * 5 + phase[1]) * 0.3 + Math.sin(t * 2 + phase[2]) * 0.4) + (i > n ? 1.6 : 0);
-      d += `${i ? 'L' : 'M'}${(Math.cos(t) * rad).toFixed(2)},${(Math.sin(t) * rad).toFixed(2)}`;
+      d += `${i ? 'L' : 'M'}${(Math.cos(t) * rad).toFixed(digits)},${(Math.sin(t) * rad).toFixed(digits)}`;
     }
     return d;
   });
 }
 
 /** The zine's back cover, torn off: the keys and the small print. */
-function Stub() {
+export function Stub() {
   return (
     <div {...stylex.props(f.stub)}>
       <span aria-hidden {...stylex.props(f.perf)} />

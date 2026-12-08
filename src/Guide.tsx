@@ -12,11 +12,11 @@
 import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { FactStage } from './Backdrop';
-import { links } from './content';
+import { ContentHeader, ContentSheet, StaticFooter } from './ContentChrome';
 import { checked, guides, type Art, type Block, type Guide } from './guides';
 import { FactArt, Needs, PrivacyStickers } from './Page';
 import { panel } from './Panel';
-import { GetIris, GhostWord, KeyRow, PageTitle, PenLink, Platforms, RunningHead, Tape, Wordmark } from './parts';
+import { GetIris, GhostWord, KeyRow, PageTitle, PenLink, Platforms, RunningHead, Tape } from './parts';
 import { HandTick, PenArrow, PenRule, penLine, seedOf } from './pen';
 import { font, ink, tex } from './tokens.stylex';
 
@@ -24,18 +24,7 @@ const MOBILE = '@media (max-width: 760px)';
 const NARROW = '@media (max-width: 1000px)';
 
 const g = stylex.create({
-  sheet: {
-    position: 'relative',
-    backgroundColor: ink.paper,
-    backgroundImage: tex.paper,
-    backgroundSize: '64px 64px',
-    boxShadow: '0 2px 2px rgb(42 26 22 / 0.1), 0 18px 30px -6px rgb(42 26 22 / 0.28), 0 46px 70px -10px rgb(42 26 22 / 0.3)',
-    overflow: 'clip',
-  },
   wrap: { position: 'relative', width: '100%', maxWidth: 1280, marginInline: 'auto', paddingInline: 'clamp(20px, 5vw, 72px)' },
-  masthead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, paddingTop: { default: 24, [MOBILE]: 18 }, zIndex: 2 },
-  home: { display: 'inline-flex', color: ink.i12, textDecoration: 'none' },
-  nav: { display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2.4vw, 28px)' },
 
   // ── The cover: the answer on the left, the drawing on the right, the ghost behind it.
   cover: { position: 'relative', isolation: 'isolate', paddingTop: { default: 'clamp(40px, 6vw, 80px)', [MOBILE]: 28 }, paddingBottom: { default: 'clamp(56px, 7vw, 104px)', [MOBILE]: 44 } },
@@ -161,10 +150,6 @@ const g = stylex.create({
   moreList: { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column' },
   moreItem: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, paddingBlock: 16, backgroundRepeat: 'no-repeat', backgroundPosition: 'left bottom', backgroundSize: '100% 6px' },
   moreText: { margin: 0, fontSize: 13.5, lineHeight: 1.6, color: ink.i11, maxWidth: '52ch' },
-
-  // ── The foot: a band of the sky the sheet lies on, with the one action.
-  foot: { paddingBlock: { default: 'clamp(44px, 6vw, 72px)', [MOBILE]: 36 }, display: 'flex', flexDirection: 'column', gap: 22 },
-  footMeta: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', fontSize: 12.5, color: ink.i12 },
 });
 
 /** Text with [words](links) and {⌃ ⌥ G} keys in it. Links that leave the site get the pen
@@ -363,26 +348,8 @@ export function GuidePage({ guide }: { guide: Guide }) {
   const seed = seedOf(guide.slug);
   return (
     <>
-      <div {...stylex.props(g.sheet)}>
-        <header {...stylex.props(g.wrap, g.masthead)}>
-          <a href="/" aria-label="Iris home" {...stylex.props(g.home)}>
-            <Wordmark size="34px" />
-          </a>
-          <nav aria-label="Iris" {...stylex.props(g.nav)}>
-            <PenLink href="/#moment" out={false}>
-              How it works
-            </PenLink>
-            <PenLink href="/#install" out={false}>
-              Install
-            </PenLink>
-            <PenLink href="/guides/" out={false}>
-              Guides
-            </PenLink>
-            <PenLink href="/tools/grammar-privacy-checker/" out={false}>
-              Privacy check
-            </PenLink>
-          </nav>
-        </header>
+      <ContentSheet edge="paper">
+        <ContentHeader current="guide" />
         <main>
           <div {...stylex.props(g.cover)}>
             <span {...stylex.props(g.ghost)}>
@@ -492,26 +459,8 @@ export function GuidePage({ guide }: { guide: Guide }) {
             </div>
           </section>
         </main>
-      </div>
-      <footer {...stylex.props(g.wrap, g.foot)}>
-        <PageTitle lines={['Go write', 'something']} small />
-        <div {...stylex.props(g.cta)}>
-          <GetIris ribbon="paper" />
-          <span {...stylex.props(g.ctaMeta)}>
-            <Platforms />
-          </span>
-        </div>
-        <div {...stylex.props(g.footMeta)}>
-          <PenLink ribbon="paper" href={links.code}>
-            Source code
-          </PenLink>
-          <PenLink ribbon="paper" href={links.problem}>
-            Report a problem
-          </PenLink>
-          <span>Made by Abhishek · Free &amp; open source</span>
-        </div>
-        <PenRule seed={9} color="rgb(42 26 22 / 0.4)" />
-      </footer>
+      </ContentSheet>
+      <StaticFooter title={['Go write', 'something']} current="guide" slug={guide.slug} />
     </>
   );
 }
@@ -545,29 +494,12 @@ export function GuidesHubPage() {
     },
   ].filter((gr) => gr.items.length > 0);
   const seed = seedOf('guides-hub');
+  const edge = groups.at(-1)?.plate ?? 'paper';
 
   return (
     <>
-      <div {...stylex.props(g.sheet)}>
-        <header {...stylex.props(g.wrap, g.masthead)}>
-          <a href="/" aria-label="Iris home" {...stylex.props(g.home)}>
-            <Wordmark size="34px" />
-          </a>
-          <nav aria-label="Iris" {...stylex.props(g.nav)}>
-            <PenLink href="/#moment" out={false}>
-              How it works
-            </PenLink>
-            <PenLink href="/#install" out={false}>
-              Install
-            </PenLink>
-            <PenLink href="/guides/" out={false}>
-              Guides
-            </PenLink>
-            <PenLink href="/tools/grammar-privacy-checker/" out={false}>
-              Privacy check
-            </PenLink>
-          </nav>
-        </header>
+      <ContentSheet edge={edge}>
+        <ContentHeader current="hub" />
         <main>
           <div {...stylex.props(g.cover)}>
             <span {...stylex.props(g.ghost)}>
@@ -635,32 +567,8 @@ export function GuidesHubPage() {
             );
           })}
         </main>
-      </div>
-      <footer {...stylex.props(g.wrap, g.foot)}>
-        <PageTitle lines={['Go write', 'something']} small />
-        <div {...stylex.props(g.cta)}>
-          <GetIris ribbon="paper" />
-          <span {...stylex.props(g.ctaMeta)}>
-            <Platforms />
-          </span>
-        </div>
-        <div {...stylex.props(g.footMeta)}>
-          <PenLink ribbon="paper" out={false} href="/">
-            Home
-          </PenLink>
-          <PenLink ribbon="paper" out={false} href="/tools/grammar-privacy-checker/">
-            Privacy checker
-          </PenLink>
-          <PenLink ribbon="paper" href={links.code}>
-            Source code
-          </PenLink>
-          <PenLink ribbon="paper" href={links.problem}>
-            Report a problem
-          </PenLink>
-          <span>Made by Abhishek · Free &amp; open source</span>
-        </div>
-        <PenRule seed={9} color="rgb(42 26 22 / 0.4)" />
-      </footer>
+      </ContentSheet>
+      <StaticFooter title={['Go write', 'something']} current="hub" />
     </>
   );
 }
