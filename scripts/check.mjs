@@ -255,7 +255,13 @@ for (const reduce of [false, true]) {
   ok(await page.locator('[data-press-good]').isVisible(), 'and Fix says "looks good"');
   ok(await page.locator('[data-press] [data-label-clean]').evaluate((el) => getComputedStyle(el).visibility === 'visible'), 'and its button says Done, as the app\'s does when Fix found nothing');
   await page.keyboard.press('Tab');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(60);
+  const pressScrollbar = await page.locator('[data-press-body]').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight;
+  });
+  ok(!pressScrollbar, 'switching tone tabs never flashes a scrollbar inside the panel');
+  await page.waitForTimeout(440);
   ok((await page.locator('[data-press-text] ins').count()) > 0, 'a tone shows its changes marked, as the panel does');
   const foot = await page.locator('[data-press] [data-press-replace]').boundingBox(), hint = await page.locator('[data-press] [data-press-next]').boundingBox();
   ok(Math.abs(foot.y + foot.height / 2 - (hint.y + hint.height / 2)) < 4, 'and its footer sits on one line');

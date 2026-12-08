@@ -95,7 +95,9 @@ const s = stylex.create({
   },
   // ⌃ ⌥ G on the page (PressPanel)
   // The ⌃ ⌥ G panel's message area: as tall as the paragraph's longest version (client.ts).
-  pressBody: { position: 'relative', maxHeight: '42vh', overflowY: 'auto' },
+  // No scroll container here: tone switches drift ±4px vertically, and overflowY: auto would
+  // flash a scrollbar for those 4px on every switch.
+  pressBody: { position: 'relative' },
   // Takes focus when it opens (as the app's panel does), so Tab, Return and Esc are its keys;
   // the focus is the panel itself, so no ring is drawn round it.
   press: { position: 'absolute', zIndex: 30, top: 0, left: 0, pointerEvents: 'auto', ':focus': { outline: 'none' }, ':focus-visible': { outline: 'none' } },
