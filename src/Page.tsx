@@ -1571,7 +1571,17 @@ function Install() {
 // The install steps, drawn: a Finder window, Iris dragged into Applications, and the two places
 // macOS asks the first time, each click ringed in pink. The words on them are macOS's own.
 /** Iris's app icon, as Finder and macOS show it. */
-const IrisIcon = ({ size }: { size: number }) => <img src="/apple-touch-icon.png" alt="" width={size} height={size} loading="lazy" decoding="async" style={{ display: 'block' }} />;
+const IrisIcon = ({ size }: { size: number }) => (
+  <img
+    src="/app-icon.png"
+    alt=""
+    width={size}
+    height={size}
+    loading="lazy"
+    decoding="async"
+    style={{ display: 'block', filter: 'drop-shadow(0 2px 3px rgb(42 26 22 / 0.22))' }}
+  />
+);
 
 /** A file as Finder shows it: its icon, its name under it. */
 function FinderItem({ icon, name }: { icon: React.ReactNode; name: string }) {

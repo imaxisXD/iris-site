@@ -1,14 +1,16 @@
-// The tab and home-screen icons, from Iris's own app icon (assets/AppIcon.icns in $IRIS).
+// The tab, home-screen, and in-page app icons, from Iris's own app icon (assets/AppIcon.icns in $IRIS).
 // scripts/assets.mjs runs this; run it alone with `node scripts/icons.mjs`.
 //
 // A macOS icon has 100 px of empty margin around its rounded square (out of 1024), so at tab size
-// the flower would be a speck. Every icon here is cropped to the rounded square first. The
-// home-screen icon is also laid on the icon's paper with no transparent corners: iOS rounds it
-// itself and turns transparent corners black.
+// the flower would be a speck. Every icon here is cropped to the opaque squircle bounding box first,
+// with zero-alpha RGB cleared beforehand so Lanczos downscaling never draws grey fringes round the
+// corners. The iOS home-screen icon is composited over a split sky-top / paper-bottom backing so
+// iOS's own squircle mask reveals seamless full-bleed sky and cotton paper with no corner triangles.
 //
-//   favicon.png           96 px (Google wants a multiple of 48)
+//   app-icon.png          256 px, transparent squircle (used on the landing page's Install steps)
+//   favicon.png           96 px, transparent squircle (Google wants a multiple of 48)
 //   favicon.ico           16, 32 and 48 px, for browsers and crawlers that only ask for /favicon.ico
-//   apple-touch-icon.png  180 px, square and opaque
+//   apple-touch-icon.png  180 px, square and opaque for iOS home screens
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,18 +20,70 @@ import sharp from 'sharp';
 const root = path.resolve(import.meta.dirname, '..');
 const iris = path.resolve(process.env.IRIS ?? path.join(root, '../grammly-alt'));
 const out = (f) => path.join(root, 'public', f);
-const paper = '#F0EAE6'; // the icon's own paper, sampled inside its corners
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'iris-icons-'));
 const full = path.join(tmp, 'icon.png');
 execFileSync('sips', ['-s', 'format', 'png', path.join(iris, 'assets/AppIcon.icns'), '--out', full], { stdio: 'ignore' });
-const square = await sharp(full).trim({ threshold: 1 }).png().toBuffer();
+
+const { data, info } = await sharp(full).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 rmSync(tmp, { recursive: true, force: true });
+
+// Zero transparent pixels' RGB (alpha hygiene) and measure exact opaque alpha bounding box.
+let minX = info.width;
+let minY = info.height;
+let maxX = 0;
+let maxY = 0;
+for (let y = 0; y < info.height; y++) {
+  for (let x = 0; x < info.width; x++) {
+    const i = (y * info.width + x) * 4;
+    const a = data[i + 3];
+    if (a === 0) {
+      data[i] = 0;
+      data[i + 1] = 0;
+      data[i + 2] = 0;
+    } else if (a > 2) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+  }
+}
+
+const boxW = maxX - minX + 1;
+const boxH = maxY - minY + 1;
+const square = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+  .extract({ left: minX, top: minY, width: boxW, height: boxH })
+  .png()
+  .toBuffer();
 
 const size = (px) => sharp(square).resize(px, px, { kernel: 'lanczos3' });
 
-await size(180).flatten({ background: paper }).png().toFile(out('apple-touch-icon.png'));
-await size(96).png().toFile(out('favicon.png'));
+// Retina transparent squircle for in-page Finder/dialog illustrations, plus tab favicons.
+await size(256).png({ compressionLevel: 9 }).toFile(out('app-icon.png'));
+await size(96).png({ compressionLevel: 9 }).toFile(out('favicon.png'));
+
+// Split sky-top / paper-bottom opaque backing for iOS apple-touch-icon (180x180).
+// Matches the icon's sky (#88B0DA) above the tear (~56% down) and cotton paper (#E5DFD6) below.
+const touchPx = 180;
+const splitY = Math.round(touchPx * 0.56);
+const backing = Buffer.alloc(touchPx * touchPx * 4);
+for (let y = 0; y < touchPx; y++) {
+  const [r, g, b] = y < splitY ? [0x88, 0xb0, 0xda] : [0xe5, 0xdf, 0xd6];
+  for (let x = 0; x < touchPx; x++) {
+    const i = (y * touchPx + x) * 4;
+    backing[i] = r;
+    backing[i + 1] = g;
+    backing[i + 2] = b;
+    backing[i + 3] = 255;
+  }
+}
+const touchFg = await size(touchPx).png().toBuffer();
+await sharp(backing, { raw: { width: touchPx, height: touchPx, channels: 4 } })
+  .composite([{ input: touchFg }])
+  .removeAlpha()
+  .png({ compressionLevel: 9 })
+  .toFile(out('apple-touch-icon.png'));
 
 // An .ico that holds PNGs: a 6-byte header, a 16-byte entry per size, then the images.
 const pngs = await Promise.all([16, 32, 48].map(async (px) => [px, await size(px).png().toBuffer()]));
@@ -50,4 +104,4 @@ pngs.forEach(([px, png], i) => {
 });
 writeFileSync(out('favicon.ico'), Buffer.concat([header, ...pngs.map(([, png]) => png)]));
 
-console.log('icons done: favicon.png, favicon.ico, apple-touch-icon.png');
+console.log('icons done: app-icon.png, favicon.png, favicon.ico, apple-touch-icon.png');
