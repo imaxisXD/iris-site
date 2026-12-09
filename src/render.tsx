@@ -8,20 +8,26 @@ import { PRIVACY_TOOL_FAQS, PrivacyToolPage } from './PrivacyTool';
 
 export { guides };
 
-const title = 'Iris — Free Offline Grammar Checker & Tone Rewriter (Mac & Windows)';
+const title = 'Iris Grammar App — Free Offline Grammar Checker (Mac & Windows)';
 // Which computer this is, on <html data-os="mac|windows|other"> before anything draws (global.css
 // swaps the words and the download on it). ?os=mac|windows|other overrides it, to look at each.
 // An iPhone or iPad says Mac; the page's touch rules take those over.
 const OS_SCRIPT = `(function(){var d=document.documentElement,q=/[?&]os=(mac|windows|other)\\b/.exec(location.search),o=q&&q[1];if(!o){var n=navigator,p=((n.userAgentData&&n.userAgentData.platform)||n.platform||'')+' '+(n.userAgent||'');o=/Win/.test(p)?'windows':/Mac|iPhone|iPad/.test(p)?'mac':'other'}d.setAttribute('data-os',o)})()`;
 const description =
-  'Free, private Grammarly alternative for Mac and Windows. Fix grammar and change tone in any app with one shortcut. 100% offline local AI, no account.';
+  'Iris is a free offline grammar app and Grammarly alternative for Mac & Windows. Fix grammar and tone in any app with one shortcut — local AI, no account.';
 // What the share card shows, for people who can't see it.
 const cardAlt =
-  'Iris: fix your grammar, change your tone. Iris’s panel fixes “cant”, “tmrw” and “their” in a note, under a sun and butterflies.';
+  'Iris grammar app: fix your grammar, change your tone. Iris’s panel fixes “cant”, “tmrw” and “their” in a note, under a sun and butterflies.';
 
-const APP_VERSION = '0.9.4';
+const APP_VERSION = '0.9.11';
 const REPO_URL = 'https://github.com/imaxisXD/iris';
 const AUTHOR_URL = 'https://github.com/imaxisXD';
+const ENTITY_SAME_AS = [
+  REPO_URL,
+  'https://huggingface.co/collections/ImAXISOG/iris-writing-models-6afd5f1c54a5d9692f56c625',
+  'https://huggingface.co/ImAXISOG',
+  'https://alternativeto.net/software/iris-by-abhishek/',
+];
 
 // Page analytics: PostHog (project "Iris", US cloud), through our own proxy at /pollen
 // (worker/index.js). Cookieless: no cookies or storage, no person profiles, no session replay;
@@ -50,13 +56,15 @@ function softwareEntity(origin: string) {
     '@type': 'SoftwareApplication',
     '@id': `${origin}/#software`,
     name: 'Iris',
-    alternateName: 'Iris Offline Grammar Checker',
+    alternateName: ['Iris Grammar App', 'Iris Grammar Checker', 'Iris Offline Grammar Checker', 'Iris Writing App'],
     url: `${origin}/`,
     image: `${origin}/og.jpg`,
     screenshot: `${origin}/og.jpg`,
     softwareVersion: APP_VERSION,
     operatingSystem: 'macOS 15 or later (Apple Silicon); Windows 10 or 11 (64-bit, beta)',
     applicationCategory: 'UtilitiesApplication',
+    applicationSubCategory: 'Grammar Checker',
+    keywords: 'Iris grammar app, Iris grammar checker, offline grammar checker, free Grammarly alternative, local AI writing app, Mac grammar checker, Windows grammar checker, Hinglish to English',
     description,
     isAccessibleForFree: true,
     license: 'https://opensource.org/licenses/MIT',
@@ -71,7 +79,7 @@ function softwareEntity(origin: string) {
       'Custom protected dictionary and per-app default tones',
       'Free and open source under the MIT license with no account or cloud upload',
     ],
-    sameAs: [REPO_URL],
+    sameAs: ENTITY_SAME_AS,
   };
 }
 
@@ -80,9 +88,10 @@ function orgEntity(origin: string) {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: 'Iris',
+    alternateName: ['Iris Grammar App', 'Iris Grammar Checker'],
     url: `${origin}/`,
     logo: { '@type': 'ImageObject', url: `${origin}/favicon.png` },
-    sameAs: [REPO_URL],
+    sameAs: ENTITY_SAME_AS,
   };
 }
 
@@ -103,6 +112,7 @@ export function render({ cssHref, scriptHref, reloadScript = '', origin = '' }: 
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
         name: 'Iris',
+        alternateName: ['Iris Grammar App', 'Iris Grammar Checker', 'Iris Offline Grammar Checker'],
         url: `${origin}/`,
         description,
         publisher: { '@id': `${origin}/#organization` },
@@ -170,7 +180,7 @@ ${analyticsScript(origin)}
 export function renderGuidesHub({ cssHref, reloadScript = '', origin = '' }: { cssHref: string; reloadScript?: string; origin?: string }) {
   const body = renderToStaticMarkup(<GuidesHubPage />);
   const url = `${origin}/guides/`;
-  const hubTitle = 'Guides & Comparisons: Offline Grammar Checking & Tone Rewriting · Iris';
+  const hubTitle = 'Offline Grammar App Guides & Comparisons · Iris';
   const hubDesc =
     'Sourced guides to offline grammar checking, Iris vs Grammarly, Apple Writing Tools, Harper, LanguageTool, and Hinglish-to-English writing on Mac and Windows.';
   const fonts = ['martian', 'londrina', 'knewave'];

@@ -1976,11 +1976,20 @@ function BranchLayer({ depth }: { depth: Depth }) {
 }
 export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
   {
-    q: 'What does Iris do?',
+    q: 'What does the Iris grammar app do?',
     lead: 'i fix your writing, in any app',
     a: (
       <>
-        Iris is a <a href="/iris-vs-grammarly/">free alternative to Grammarly</a> that runs on your own computer. Press <KeyRow keys={['⌃', '⌥', 'G']} /> in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.
+        Iris is a free, offline grammar app and <a href="/iris-vs-grammarly/">alternative to Grammarly</a> that runs on your own computer. Press <KeyRow keys={['⌃', '⌥', 'G']} /> in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.
+      </>
+    ),
+  },
+  {
+    q: 'Is the Iris grammar app safe and open source?',
+    lead: 'yes. read every line',
+    a: (
+      <>
+        Yes. Iris is open source under the MIT license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the <a href={links.code}>code on GitHub</a> or compare tools in our <a href="/tools/grammar-privacy-checker/">grammar privacy checker</a>.
       </>
     ),
   },

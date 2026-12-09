@@ -734,4 +734,209 @@ export const moreGuides: Guide[] = [
     ],
     sources: [site, readmeSource],
   },
+
+  {
+    slug: 'is-grammarly-safe',
+    category: 'privacy',
+    published: '2026-12-10',
+    title: 'Is Grammarly safe? Does it store or train AI on your writing? · Iris',
+    description:
+      'What Grammarly’s own security page and privacy policy say about cloud processing, AI training defaults, opt-outs and when an offline grammar app like Iris is safer.',
+    h1: ['Is Grammarly safe?', 'What its policy says'],
+    short: 'Is Grammarly safe?',
+    cover: { art: { kind: 'stickers', look: 'pink' }, ghost: ['SAFE', 'PRIVACY'], tone: 'pink' },
+    answer: [
+      'Grammarly is a legitimate, widely used cloud service, not malware—but every sentence you check is uploaded to its cloud servers and personal accounts allow AI model training unless you turn the control off in settings.',
+      'For everyday emails that may be acceptable; for NDAs, legal drafts, medical notes or strict workplace AI policies, an offline grammar app like Iris keeps your writing strictly on your computer.',
+    ],
+    sections: [
+      {
+        heading: 'What Grammarly’s own pages say',
+        blocks: [
+          {
+            compare: {
+              head: ['', 'Grammarly (cloud)', 'Iris grammar app (local)'],
+              rows: [
+                [
+                  'Where text is processed',
+                  '“All components that process your data operate in Grammarly’s private network inside our secure cloud platform.”',
+                  '100% on your own computer via Apple MLX (Mac) or GGUF (Windows). Nothing leaves your device.',
+                ],
+                [
+                  'AI model training',
+                  '“We also use information we collect to train our AI models. You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings.”',
+                  'Impossible by design: no cloud server receives your text, no account exists, and no telemetry is collected.',
+                ],
+                [
+                  'Account & tracking',
+                  'Requires creating an account even on the Free plan.',
+                  'No account, no sign-in, no subscription, and no tracking.',
+                ],
+                [
+                  'Auditability',
+                  'Closed-source cloud service and desktop/browser clients.',
+                  'Open source under the MIT license—anyone can read the code on GitHub.',
+                ],
+              ],
+            },
+          },
+          {
+            p: 'Quotes are from Grammarly’s [security page](https://www.grammarly.com/security), [privacy policy](https://www.grammarly.com/privacy-policy) (effective 16 November 2026, written under the Superhuman name), and [plans page](https://www.grammarly.com/plans). Compare nine grammar tools interactively in the [Grammar Privacy Checker](/tools/grammar-privacy-checker/).',
+          },
+        ],
+      },
+      {
+        heading: 'When cloud grammar checking is fine—and when it isn’t',
+        plate: 'pink',
+        blocks: [
+          {
+            list: [
+              'Fine for many people: public blog drafts, casual emails and non-confidential notes—especially if you switch off the AI training control in your Grammarly account settings.',
+              'Risky or prohibited: client NDAs, unreleased product specs, legal memos, healthcare/HIPAA notes, HR reviews, source code comments or regulated corporate laptops where third-party cloud AI tools are blocked.',
+              'If you work with confidential text, read our dedicated [confidential work grammar guide](/grammar-checker-for-confidential-work/) or full [Iris vs Grammarly breakdown](/iris-vs-grammarly/).',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'How to switch to a 100% offline grammar app',
+        art: { kind: 'Leaves things alone', look: 'sky' },
+        blocks: [
+          {
+            p: 'If you want Grammarly-style fixes and tone rewrites without sending keystrokes to remote servers, [Iris](/) runs a local writing model directly on your Mac (Apple Silicon, macOS 15+) or Windows 10/11 PC. Press {⌃ ⌥ G} in Slack, Outlook, Mail, Word or any browser to preview changes before anything is replaced, or double-tap Control for a fast Quick Fix.',
+          },
+          {
+            list: [
+              'Reads the active text box only when you press the shortcut—never watches every keystroke continuously.',
+              'Automatically ignores password fields and password managers.',
+              'Works with Wi-Fi turned completely off after a one-time local model download.',
+            ],
+          },
+        ],
+      },
+      { heading: 'What your computer needs for Iris', blocks: [requirements] },
+    ],
+    questions: [
+      {
+        q: 'Does Grammarly read everything I type?',
+        a: 'Grammarly’s browser extension and desktop apps monitor active text fields where enabled and send text to Grammarly’s cloud platform for analysis. Password fields are typically excluded, and you can pause it per site or app.',
+      },
+      {
+        q: 'Does Grammarly train AI on my writing?',
+        a: 'Grammarly’s privacy policy states that it uses collected information to train its AI models, and personal-account users must adjust the training control in account settings to opt out.',
+      },
+      {
+        q: 'What is the safest free alternative to Grammarly?',
+        a: 'An on-device tool that never uploads text. The Iris grammar app runs local AI completely offline on Mac and Windows with zero accounts (MIT open source), and rule-based Harper is another strong offline choice for technical writing.',
+      },
+    ],
+    sources: [
+      site,
+      readmeSource,
+      { label: 'Grammarly security page', href: 'https://www.grammarly.com/security' },
+      { label: 'Grammarly privacy policy (effective 16 November 2026)', href: 'https://www.grammarly.com/privacy-policy' },
+      { label: 'Grammarly plans page', href: 'https://www.grammarly.com/plans' },
+    ],
+  },
+
+  {
+    slug: 'how-to-check-grammar-offline',
+    category: 'workflow',
+    published: '2026-12-10',
+    title: 'How to check grammar offline on Mac and Windows (2026) · Iris',
+    description:
+      'Step-by-step ways to check spelling, grammar and tone completely offline on Mac and Windows—from built-in OS tools and Harper to the free Iris offline grammar app.',
+    h1: ['How to check', 'grammar offline'],
+    short: 'Check grammar offline',
+    cover: { art: { kind: 'stickers', look: 'offline' }, ghost: ['HOW', 'OFFLINE'], tone: 'tan' },
+    answer: [
+      'To check grammar offline on Mac or Windows, you can use built-in OS spellcheck for typos, a rule-based linter like Harper for fast local grammar rules, or the free Iris grammar app for full local-AI grammar and tone rewriting without internet.',
+      'Unlike cloud checkers such as Grammarly, QuillBot or Wordtune, truly offline tools keep every draft on your device and work on flights, restricted corporate networks or Wi-Fi off.',
+    ],
+    sections: [
+      {
+        heading: 'Four ways to check grammar without internet',
+        blocks: [
+          {
+            compare: {
+              head: ['Option', 'Truly offline?', 'What it catches'],
+              rows: [
+                [
+                  'Iris grammar app (Mac MLX & Windows GGUF)',
+                  'Yes—100% local after a one-time setup download.',
+                  'Full grammar, spelling, punctuation, tone rewrites (Professional, Friendly, Shorter, Clearer) and Hinglish/Spanish to English in any app.',
+                ],
+                [
+                  'Harper (open-source Rust linter)',
+                  'Yes—always local, zero model download.',
+                  'Fast rule-based grammar and spelling catches in code editors, Obsidian and browsers; no AI tone rewrites.',
+                ],
+                [
+                  'Apple Writing Tools (macOS 15.1+)',
+                  'Partial—simple requests run on-device, complex requests can route to Apple Private Cloud Compute.',
+                  'Proofread and Rewrite inside native Mac apps; Apple Silicon Mac only (no Windows).',
+                ],
+                [
+                  'Built-in OS spellcheck / LibreOffice',
+                  'Yes—runs offline natively.',
+                  'Basic spelling and simple punctuation; misses phrasing, context-dependent errors and tone.',
+                ],
+              ],
+            },
+          },
+          {
+            p: 'See our full [best offline grammar checkers guide](/best-offline-grammar-checkers/), [Iris vs Harper](/iris-vs-harper/) and [Iris vs Apple Writing Tools](/iris-vs-apple-writing-tools/) for deeper trade-offs.',
+          },
+        ],
+      },
+      {
+        heading: 'Step-by-step: check grammar offline in any app with Iris',
+        plate: 'pink',
+        blocks: [
+          {
+            list: [
+              '1. Install Iris: download the free Mac build ([Mac setup guide](/grammar-checker-for-mac/)) or Windows installer ([Windows setup guide](/grammar-checker-for-windows/)). No account or sign-up required.',
+              '2. Complete the one-time local model download during setup (Tiny 471 MB for 4 GB PCs, Fast 1.2 GB for 8 GB+ laptops, or Best quality 4.6 GB for 16 GB+ machines).',
+              '3. Turn Wi-Fi off if you like—Iris now runs completely locally on your computer.',
+              '4. Place your cursor in any text box (Slack, Outlook, Mail, Word, Notes, Chrome or Safari) and press {⌃ ⌥ G}. Review the word-level diff, press Tab to switch tones, and press Return to apply (or {⌘ Z} to undo).',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Verify any grammar tool before trusting it offline',
+        art: { kind: 'Learns your words', look: 'sky' },
+        blocks: [
+          {
+            p: 'The fastest real-world test: turn off Wi-Fi and run a grammar check on a paragraph with deliberate grammar mistakes. Cloud apps fail or fall back to basic red squiggles; an offline grammar app like Iris completes both Fix and tone rewrites at full speed.',
+          },
+          {
+            p: 'Want to check whether your current tool uploads drafts or trains AI? Test it in our sourced [Grammar Privacy Checker](/tools/grammar-privacy-checker/).',
+          },
+        ],
+      },
+      { heading: 'What your computer needs for Iris', blocks: [requirements] },
+    ],
+    questions: [
+      {
+        q: 'Can I check grammar completely offline without Grammarly?',
+        a: 'Yes. Install the Iris grammar app on Mac (Apple Silicon) or Windows 10/11, finish the one-time local model download, and press {⌃ ⌥ G} in any app with Wi-Fi turned off.',
+      },
+      {
+        q: 'Does Microsoft Word check grammar offline?',
+        a: 'Desktop Word provides basic offline spelling and simple grammar checks, while Microsoft Editor’s advanced clarity, formality and rewriting suggestions rely on cloud connectivity.',
+      },
+      {
+        q: 'How much disk space and RAM does offline AI grammar checking need?',
+        a: 'Iris runs on as little as 4 GB RAM and 471 MB of disk space on Windows using its Tiny local model, or 444 MB to 4.8 GB on Apple Silicon Macs depending on the model quality you pick.',
+      },
+    ],
+    sources: [
+      site,
+      readmeSource,
+      { label: 'Apple Intelligence overview', href: 'https://www.apple.com/apple-intelligence/' },
+      { label: 'Apple Private Cloud Compute security', href: 'https://security.apple.com/blog/private-cloud-compute/' },
+      { label: 'Harper GitHub repository', href: 'https://github.com/Automattic/harper' },
+    ],
+  },
 ];

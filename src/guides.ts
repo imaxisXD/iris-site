@@ -46,7 +46,7 @@ export type Guide = {
 };
 
 /** When these pages were last checked against their sources. */
-export const checked = { iso: '2026-12-07', words: '7 December 2026' };
+export const checked = { iso: '2026-12-10', words: '10 December 2026' };
 
 const readme = 'https://github.com/imaxisXD/iris#readme';
 const site = { label: 'Iris website (iris.imabhishek.fyi)', href: '/' };
@@ -66,7 +66,7 @@ const coreGuides: Guide[] = [
     short: 'Offline grammar checker',
     cover: { art: { kind: 'stickers', look: 'offline' }, ghost: ['OFF', 'LINE'], tone: 'tan' },
     answer: [
-      'Iris is a free grammar checker for Mac and Windows that runs its AI directly on your computer, so nothing you type ever leaves it.',
+      'Iris is a free offline grammar app for Mac and Windows that runs its AI directly on your computer, so nothing you type ever leaves it.',
       'After a one-time model download during setup, it works without Wi-Fi, in any app with a text box, with no account and no tracking.',
     ],
     sections: [

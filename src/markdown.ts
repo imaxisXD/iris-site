@@ -13,8 +13,9 @@ import { windowsKeys } from './parts';
 
 /** The answers that are JSX on the page (keys, links, a Mac and a Windows version), in words. */
 const ANSWERS: Record<string, string> = {
-  'What does Iris do?':
-    'Iris is a free alternative to Grammarly that runs on your own computer. Press Control-Option-G (⌃⌥G) on a Mac, or Ctrl+Alt+G on Windows, in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.',
+  'What does the Iris grammar app do?':
+    'Iris is a free, offline grammar app and alternative to Grammarly that runs on your own computer. Press Control-Option-G (⌃⌥G) on a Mac, or Ctrl+Alt+G on Windows, in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.',
+  'Is the Iris grammar app safe and open source?': `Yes. Iris is open source under the MIT license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the code on GitHub (${links.code}) or compare tools in the Grammar Privacy Checker (/tools/grammar-privacy-checker/).`,
   'Does what I write leave my computer?':
     'Never. Everything runs directly on your computer. Nothing goes to the cloud, nobody tracks you, and it works without Wi-Fi.',
   'Which apps does it work in?':
@@ -55,7 +56,7 @@ export function markdown({ title, description, origin }: { title: string; descri
 
 > ${description}
 
-Iris is a free, open-source writing assistant for Mac and Windows (beta). Its AI runs on your own computer: no cloud, no account, no tracking, and it works offline.
+Iris is a free, open-source offline grammar app and writing assistant for Mac and Windows (beta). Its AI runs on your own computer: no cloud, no account, no tracking, and it works offline.
 
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
