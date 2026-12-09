@@ -367,9 +367,9 @@ export function renderGuide({ cssHref, reloadScript = '', origin = '', guide }: 
         datePublished: guide.published,
         dateModified: checked.iso,
         author: { '@type': 'Person', name: 'Abhishek', url: AUTHOR_URL },
-        publisher: orgEntity(origin),
+        publisher: { '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Iris', url: `${origin}/` },
         mainEntityOfPage: url,
-        about: softwareEntity(origin),
+        about: { '@type': 'SoftwareApplication', '@id': `${origin}/#software`, name: 'Iris', alternateName: 'Iris Grammar App', url: `${origin}/` },
       },
       {
         '@type': 'FAQPage',
