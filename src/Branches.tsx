@@ -152,10 +152,15 @@ export function Branch({ spec, depth = 'mid' }: { spec: BranchSpec; depth?: Dept
   const lens = LENS[depth];
   const layer = (ink: Ink | 'twig', width: number) =>
     p[ink] && <path d={p[ink]} stroke={inkAt(ink === 'twig' ? 'stem' : ink, depth)} strokeWidth={width} style={{ mixBlendMode: 'multiply' }} />;
-  // Room round the drawing for the blur to spread into.
+  // Room round the drawing for the blur to spread into; pre-baked to WebP at build time so
+  // Questions never stalls scroll with 3x feTurbulence + feDisplacementMap + feGaussianBlur on CPU.
   const pad = depth === 'near' ? '-30%' : '-10%', size = depth === 'near' ? '160%' : '120%';
+  const padFrac = depth === 'near' ? 0.3 : 0.1;
+  const scale = depth === 'mid' ? 1.5 : depth === 'far' ? 1.15 : 1.0;
+  const outW = Math.round(spec.w * (1 + 2 * padFrac) * scale);
+  const outH = Math.round(spec.h * (1 + 2 * padFrac) * scale);
   return (
-    <svg aria-hidden viewBox={`0 0 ${spec.w} ${spec.h}`} preserveAspectRatio="xMidYMid meet" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
+    <svg aria-hidden data-bake-svg={`${padFrac},${padFrac},${outW},${outH}`} viewBox={`0 0 ${spec.w} ${spec.h}`} preserveAspectRatio="xMidYMid meet" style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
       <defs>
         <filter id={id} x={pad} y={pad} width={size} height={size}>
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={spec.seed} result="wobble" />

@@ -70,6 +70,18 @@ export const trailOf = (flight: (f: number) => number[]) => {
   return dots;
 };
 
+/** Groups trail dashes into `buckets` sequential chunks so the dotted pen trail animates on
+ *  6 composited layers instead of 30+ individual SVG <line> animations. */
+export const trailChunks = (dots: ReturnType<typeof trailOf>, buckets = 6) => {
+  const size = Math.ceil(dots.length / buckets);
+  const out: { f: number; items: typeof dots }[] = [];
+  for (let i = 0; i < dots.length; i += size) {
+    const slice = dots.slice(i, i + size);
+    if (slice.length) out.push({ f: slice[0].f, items: slice });
+  }
+  return out;
+};
+
 /** The stamp's box, in the rig's points round where it lands: room for the ring it throws. */
 export const STAMP_BOX = 50;
 const stampBlot = svgUrl('-25 -25 50 50', "<ellipse rx='13' ry='9.5'/><ellipse cx='14.2' cy='6.8' rx='2.2' ry='1.8'/>");
@@ -105,15 +117,17 @@ export function StampFace({ hooks }: { hooks: { ringOut: Hook; ringThin: Hook; r
   const D = DONE, ring = D.ring;
   return (
     <>
-      <svg viewBox="-25 -25 50 50" {...stylex.props(st.svg)}>
-        <g {...hooks.ringOut} style={sv({ '--grow': (ring.r + ring.grow) / ring.r })}>
-          <ellipse rx={ring.r} ry={ring.r * 0.8} fill="none" stroke="rgb(240 134 176)" strokeWidth={0} {...hooks.ringThin} style={sv({ '--w': 3.4 })} />
-          {Array.from({ length: ring.spokes }, (_, k) => {
-            const a = (k / ring.spokes) * Math.PI * 2 + 0.3, c = Math.cos(a), s = Math.sin(a) * 0.8;
-            return <line key={k} x1={r1(c * (ring.r + 2))} y1={r1(s * (ring.r + 2))} x2={r1(c * (ring.r + 6))} y2={r1(s * (ring.r + 6))} stroke="rgb(42 26 22)" strokeWidth={0} strokeLinecap="round" {...hooks.ringThin} style={sv({ '--w': 1.8 })} />;
-          })}
-        </g>
-      </svg>
+      <div {...withHook(stylex.props(st.fill), hooks.ringOut)} style={sv({ '--grow': (ring.r + ring.grow) / ring.r })}>
+        <div {...withHook(stylex.props(st.fill), hooks.ringThin)}>
+          <svg viewBox="-25 -25 50 50" {...stylex.props(st.svg)}>
+            <ellipse rx={ring.r} ry={ring.r * 0.8} fill="none" stroke="rgb(240 134 176)" strokeWidth={2.8} />
+            {Array.from({ length: ring.spokes }, (_, k) => {
+              const a = (k / ring.spokes) * Math.PI * 2 + 0.3, c = Math.cos(a), s = Math.sin(a) * 0.8;
+              return <line key={k} x1={r1(c * (ring.r + 2))} y1={r1(s * (ring.r + 2))} x2={r1(c * (ring.r + 6))} y2={r1(s * (ring.r + 6))} stroke="rgb(42 26 22)" strokeWidth={1.6} strokeLinecap="round" />;
+            })}
+          </svg>
+        </div>
+      </div>
       <div {...stylex.props(st.fill)} style={{ scale: String(D.stamp.size) }}>
         <svg viewBox="-25 -25 50 50" {...stylex.props(st.svg)}>
           <ellipse rx={13} ry={9.5} fill="rgb(255 252 249)" />

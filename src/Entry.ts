@@ -64,11 +64,10 @@ const SPRINGS = {
   climb:  { stiffness: 36, damping: 11 },   // the sun: a smooth climb, settling without a bounce
 } satisfies Record<string, Spring>;
 
-/* The clouds: a slow ease out of focus (no spring: weather doesn't bounce) */
+/* The clouds: a slow ease into place (no spring: weather doesn't bounce; no live blur on load) */
 const CLOUDS = {
-  duration: 1400,                              // ms to come into focus
+  duration: 1400,                              // ms to drift into place
   ease:     'cubic-bezier(0.16, 1, 0.3, 1)',   // fast at first, a long settle
-  blur:     '10px',                            // how far out of focus they start
   scale:    1.06,                              // a touch closer at first, as a lens focusing
   from: {                                      // where each drifts in from: out of its corner
     left: ['-48px', '-32px'],
@@ -173,9 +172,9 @@ const timed = (duration: number, ease: string) => ({ duration, ease });
 const named = <T extends Record<string, ReturnType<typeof cue>>>(cues: T): T =>
   Object.fromEntries(Object.entries(cues).map(([k, c]) => [k, Object.fromEntries(Object.entries(c).map(([a, v]) => [a, a.startsWith('data-enter') ? k : v]))])) as T;
 export const ENTER = named({
-  cloudLeft: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { b: CLOUDS.blur, s: CLOUDS.scale, x: CLOUDS.from.left[0], y: CLOUDS.from.left[1] }, 'kids'),
-  cloudBank: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { b: CLOUDS.blur, s: CLOUDS.scale, x: CLOUDS.from.bank[0], y: CLOUDS.from.bank[1] }, 'kids'),
-  cloudSun: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { b: CLOUDS.blur, s: CLOUDS.scale, x: CLOUDS.from.sun[0], y: CLOUDS.from.sun[1] }, 'kids'),
+  cloudLeft: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { s: CLOUDS.scale, x: CLOUDS.from.left[0], y: CLOUDS.from.left[1] }, 'kids'),
+  cloudBank: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { s: CLOUDS.scale, x: CLOUDS.from.bank[0], y: CLOUDS.from.bank[1] }, 'kids'),
+  cloudSun: cue('focus', TIMING.clouds, timed(CLOUDS.duration, CLOUDS.ease), { s: CLOUDS.scale, x: CLOUDS.from.sun[0], y: CLOUDS.from.sun[1] }, 'kids'),
   ghost: cue('focus', TIMING.ghost, timed(GHOST.duration, GHOST.ease), { x: GHOST.from[0], y: GHOST.from[1] }, 'kids'),
   wordmark: cue('rise', TIMING.masthead, spring(MASTHEAD.spring), { y: MASTHEAD.y }),
   nav: cue('rise', TIMING.masthead + MASTHEAD.gap, spring(MASTHEAD.spring), { y: MASTHEAD.y }, 'kids', MASTHEAD.gap),

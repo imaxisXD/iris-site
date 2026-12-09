@@ -76,7 +76,7 @@ import { flower } from './fableFlower';
 import type { FlowerPart } from './fableFlower';
 import { Panel, panel } from './Panel';
 import { KeyRow } from './parts';
-import { DONE as APP_DONE, flightOf, ReplacedNote, STAMP_BOX, StampFace, trailOf } from './Done';
+import { DONE as APP_DONE, flightOf, ReplacedNote, STAMP_BOX, StampFace, trailChunks, trailOf } from './Done';
 import { font, ink } from './tokens.stylex';
 import { Beams, COVER_CLOUDS, CoverCloud } from './Atmosphere';
 import { ENTER, TIMING as ENTRY, withEnter } from './Entry';
@@ -396,15 +396,15 @@ const register = stylex.keyframes({
   '0%, 70.83%': { translate: 'var(--rx) var(--ry)', animationTimingFunction: 'cubic-bezier(0.3, 1.5, 0.5, 1)' },
   '71.83%, 100%': { translate: 'var(--gx) var(--gy)' },
 });
-// The burst as it lands: the ring and its spokes spread out, thinning to nothing.
+// The burst as it lands: the ring and its spokes spread out and fade cleanly (composited opacity, not stroke-width).
 const ringOut = stylex.keyframes({
   '0%, 70.42%': { scale: '1', animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
   '72.25%, 100%': { scale: 'var(--grow)' },
 });
 const ringThin = stylex.keyframes({
-  '0%, 70.41%': { strokeWidth: 0 },
-  '70.42%': { strokeWidth: 'var(--w)', animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-  '72.25%, 100%': { strokeWidth: 0 },
+  '0%, 70.41%': { opacity: 0 },
+  '70.42%': { opacity: 1, animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+  '72.25%, 100%': { opacity: 0 },
 });
 // Iris's note, in and out as the app's.
 const note = stylex.keyframes({
@@ -418,11 +418,11 @@ const push = stylex.keyframes({
   '66.5%': { scale: 'var(--press)', animationTimingFunction: 'ease-out' },
   '67.08%, 100%': { scale: '1' },
 });
-// A pink marker swiped on as its butterfly lands.
+// A pink marker swiped on as its butterfly lands (composited scaleX on solid bar, never clip-path).
 const swipe = stylex.keyframes({
-  '0%, 26.67%': { clipPath: 'inset(-20% 100% -20% 0)', animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
-  '28.75%, 80%': { clipPath: 'inset(-20% -6% -20% 0)', animationTimingFunction: 'step-end' },
-  '80.01%, 100%': { clipPath: 'inset(-20% 100% -20% 0)' },
+  '0%, 26.67%': { scale: '0 1', animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  '28.75%, 80%': { scale: '1 1', animationTimingFunction: 'step-end' },
+  '80.01%, 100%': { scale: '0 1' },
 });
 // A butterfly: from its place by the bloom to its word and back, coming forward as it goes:
 // bigger and in fuller ink. It is placed at its word,
@@ -557,8 +557,8 @@ const g = stylex.create({
     '@media (max-width: 760px)': { right: 0 },
   },
   layer: { position: 'absolute' },
-  // A plane: it follows the pointer a little (client.ts sets --mx, --my, −1 to 1), and sways.
-  look: { translate: 'calc(var(--mx, 0) * var(--lx)) calc(var(--my, 0) * var(--ly))', transitionProperty: 'translate', transitionDuration: '600ms', transitionTimingFunction: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+  // A plane: client.ts writes direct `translate` to the 3 moving planes (no inherited --mx/--my recalc).
+  look: { transitionProperty: 'translate', transitionDuration: '600ms', transitionTimingFunction: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
   sway: { animationName: { default: sway, [STILL]: 'none' }, animationDuration: ms(DEPTH.swayMs), animationIterationCount: 'infinite', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' },
   fill: { position: 'absolute', inset: 0 },
   rel: { position: 'relative' },
@@ -587,7 +587,7 @@ const g = stylex.create({
   // The Panel is laid out --pn wide and scaled to --pw: tan(atan2(a, b)) is a ÷ b, two
   // lengths to a number, which a plain calc() can't give.
   fit: { width: 'var(--pn)', transformOrigin: '0 0', scale: 'tan(atan2(var(--pw), var(--pn)))', boxShadow: DEPTH.shadow },
-  swipe: { animationName: { default: swipe, [STILL]: 'none' }, animationDelay: 'var(--at)', ...loops },
+  swipe: { transformOrigin: '0 50%', animationName: { default: swipe, [STILL]: 'none' }, animationDelay: 'var(--at)', ...loops },
   // One of Iris's words: the Panel's own pink (panel.added), swiped on under it.
   added: { position: 'relative', display: 'inline-block' },
   addedInk: { position: 'absolute', inset: '0 -2px', backgroundColor: 'rgb(240 134 176 / 0.45)' },
@@ -606,7 +606,7 @@ const g = stylex.create({
   stamp: { scale: '0', animationName: { default: stamp, [STILL]: 'none' }, ...loops },
   register: { animationName: { default: register, [STILL]: 'none' }, ...loops },
   ringOut: { animationName: { default: ringOut, [STILL]: 'none' }, ...loops },
-  ringThin: { animationName: { default: ringThin, [STILL]: 'none' }, ...loops },
+  ringThin: { opacity: 0, animationName: { default: ringThin, [STILL]: 'none' }, ...loops },
   // Iris's note for a replace, as the app's Toast draws it, laid out at the panel's width and
   // scaled with it, its foot on the panel's; under 1024px, where the panel opened over the bloom,
   // halfway up where the panel was, clear of the bloom.
@@ -657,20 +657,24 @@ function Part({ name, at, stretch = 1 }: { name: FlowerPart; at: readonly number
 }
 /** Where the flying fall is at `f` (0 → 1 over its flight), in the rig's points: the app's parabola. */
 const flight = flightOf(DONE.from, DONE.stampAt);
-/** The trail's pen dots along the flight, each with the share of the flight it starts at. */
-const TRAIL = trailOf(flight);
+/** The trail's pen dots along the flight, grouped into 6 composited chunks. */
+const TRAIL_CHUNKS = trailChunks(trailOf(flight), 6);
 const r1 = (v: number) => +v.toFixed(2);
 
 /** The fall flown onto the text and the stamp it lands as (DONE), in the flower's room. */
 function Done() {
-  const D = DONE, R = FLOWER.room, ring = D.ring;
+  const D = DONE, R = FLOWER.room;
   return (
     <>
-      <svg viewBox={`${R.left} ${R.top} ${R.width} ${R.height}`} stroke="rgb(42 26 22)" strokeWidth={1.5} strokeLinecap="round" {...stylex.props(g.svg)}>
-        {TRAIL.map((d, i) => (
-          <line key={i} x1={r1(d.from[0])} y1={r1(d.from[1])} x2={r1(d.to[0])} y2={r1(d.to[1])} {...stylex.props(g.dot)} style={vars({ '--at': ms(d.f * D.flyMs) })} />
-        ))}
-      </svg>
+      {TRAIL_CHUNKS.map((chunk, i) => (
+        <div key={i} {...stylex.props(g.fill, g.dot)} style={vars({ '--at': ms(chunk.f * D.flyMs) })}>
+          <svg viewBox={`${R.left} ${R.top} ${R.width} ${R.height}`} stroke="rgb(42 26 22)" strokeWidth={1.5} strokeLinecap="round" {...stylex.props(g.svg)}>
+            {chunk.items.map((d, j) => (
+              <line key={j} x1={r1(d.from[0])} y1={r1(d.from[1])} x2={r1(d.to[0])} y2={r1(d.to[1])} />
+            ))}
+          </svg>
+        </div>
+      ))}
       <div {...stylex.props(g.fill, g.flyAcross)} style={vars({ '--dx': pct(D.stampAt[0] - D.from[0], R.width) })}>
         <div {...stylex.props(g.fill, g.flyArc)} style={vars({ '--dy': pct(D.stampAt[1] - D.from[1], R.height) })}>
           <div {...stylex.props(g.fill, g.flySpin)} style={{ ...on(D.from), ...vars({ '--spin': `${D.spin}deg`, '--shrink': D.shrink }) }}>
@@ -706,9 +710,9 @@ const swings = (deg: number, oneWay: number, lag = 0) => vars({ '--deg': `${deg}
 
 /** One plane of the scene: what's on it follows the pointer and sways as far as its depth says. */
 function Depth({ plane, children, enter }: { plane: Plane; children: React.ReactNode; enter?: EnterCue }) {
-  const look = vars({ '--lx': `${plane.look[0]}px`, '--ly': `${plane.look[1]}px` });
+  const lookAttr = plane.look[0] || plane.look[1] ? { 'data-look': `${plane.look[0]},${plane.look[1]}` } : {};
   return (
-    <div {...stylex.props(g.fill, g.look)} {...(enter ? withEnter(enter, look) : { style: look })}>
+    <div {...stylex.props(g.fill, g.look)} {...lookAttr} {...(enter ? withEnter(enter, {}) : {})}>
       <div {...stylex.props(g.fill, g.sway)} style={vars({ '--drift': cq(plane.drift) })}>
         {children}
       </div>

@@ -73,33 +73,68 @@ export const COVER_CLOUDS = {
 } as const;
 export type CoverCloudName = keyof typeof COVER_CLOUDS;
 
-/** One of the cover's clouds, the size of its box (its dots stay square: pixelated). */
+/** One of the cover's clouds, the size of its box (softened once at build time to avoid live CSS blur). */
 export function CoverCloud({ name }: { name: CoverCloudName }) {
   const [w, h] = COVER_CLOUDS[name].dots;
-  return <img src={`/sprite/cover-cloud-${name}.png`} alt="" width={w} height={h} decoding="async" style={{ display: 'block', width: '100%', height: 'auto', maxWidth: 'none', imageRendering: 'pixelated' }} />;
+  return <img src={`/sprite/cover-cloud-${name}.png`} data-soft-sprite="1.3,0,2x" alt="" width={w * 2} height={h * 2} decoding="async" style={{ display: 'block', width: '100%', height: 'auto', maxWidth: 'none' }} />;
 }
 
 /** The sun's beams, centred on the box's middle (put the box's middle on the sun), each long
- *  enough to cross the sky. The light breathes as one (`data-beams-soft`), so the blur is drawn once. */
+ *  enough to cross the sky. Each wedge's soft blur is baked at build time into a small WebP strip
+ *  so breathing and swaying run purely on the GPU compositor with zero live blur or SVG layout. */
 export function Beams({ strength = 0.7, rising = false }: { strength?: number; rising?: boolean }) {
   const L = 1000;
   // `rising`: a sun low in the sky, as it comes up, fans its light up into the sky instead.
   const turn = (a: number) => (rising ? -a : a);
-  // A page is far bigger than About's little window: the same light, a little fainter, and its
-  // edges softened (a blur on the whole drawing, `data-beams-soft`) as light through air is,
-  // rather than cut like paper.
   return (
-    <svg aria-hidden data-beams-soft viewBox={`${-L} ${-L} ${L * 2} ${L * 2}`} style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible', filter: 'blur(9px)' }}>
-      {AIR.beams.map((b, k) => (
-        <path
-          key={k}
-          data-beam
-          style={{ ['--k' as string]: k, ['--alpha' as string]: b.alpha * strength, opacity: b.alpha * strength, ['--breathe' as string]: `${b.breathe}s`, ['--sway' as string]: `${b.sway}deg`, ['--sway-for' as string]: `${b.swayFor}s`, ['--lag' as string]: `${-b.breathe * 0.37 * (k + 1)}s` }}
-          fill={AIR.beam}
-          d={`M0 0L${r1(Math.cos(turn(b.angle - b.spread)) * L)} ${r1(Math.sin(turn(b.angle - b.spread)) * L)}L${r1(Math.cos(turn(b.angle + b.spread)) * L)} ${r1(Math.sin(turn(b.angle + b.spread)) * L)}Z`}
-        />
-      ))}
-    </svg>
+    <div aria-hidden data-beams-soft style={{ position: 'relative', width: '100%', height: '100%', pointerEvents: 'none' }}>
+      {AIR.beams.map((b, k) => {
+        const halfH = Math.tan(b.spread) * L;
+        const pad = 36;
+        const boxH = (halfH + pad) * 2;
+        const fid = `beam-blur-${k}`;
+        return (
+          <span
+            key={k}
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              width: '50%',
+              height: `${+((boxH / (L * 2)) * 100).toFixed(3)}%`,
+              transformOrigin: '0% 50%',
+              translate: '0 -50%',
+              rotate: `${+turn(b.angle).toFixed(4)}rad`,
+            }}
+          >
+            <span
+              data-beam
+              style={{
+                position: 'absolute',
+                inset: 0,
+                transformOrigin: '0% 50%',
+                ['--k' as string]: k,
+                ['--alpha' as string]: b.alpha * strength,
+                opacity: b.alpha * strength,
+                ['--breathe' as string]: `${b.breathe}s`,
+                ['--sway' as string]: `${b.sway}deg`,
+                ['--sway-for' as string]: `${b.swayFor}s`,
+                ['--lag' as string]: `${-b.breathe * 0.37 * (k + 1)}s`,
+              }}
+            >
+              <svg data-bake-svg="0,0,420,96,eager" viewBox={`0 ${r1(-halfH - pad)} ${L} ${r1(boxH)}`}>
+                <defs>
+                  <filter id={fid} x="-10%" y="-30%" width="120%" height="160%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation={9} />
+                  </filter>
+                </defs>
+                <path fill={AIR.beam} filter={`url(#${fid})`} d={`M0 0L${L} ${r1(-halfH)}L${L} ${r1(halfH)}Z`} />
+              </svg>
+            </span>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
@@ -172,7 +207,7 @@ export function Petals({ seed, count = 5, band = [12, 70] }: { seed: number; cou
 export function Lens({ side, seed }: { side: 'left' | 'right'; seed: number }) {
   const L = AIR.lens, id = `lens-${side}-${seed}`;
   return (
-    <svg aria-hidden viewBox="0 0 200 260" preserveAspectRatio={side === 'left' ? 'xMinYMax meet' : 'xMaxYMax meet'} style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
+    <svg aria-hidden data-bake-svg="0.4,0.3,360,416,eager" viewBox="0 0 200 260" preserveAspectRatio={side === 'left' ? 'xMinYMax meet' : 'xMaxYMax meet'} style={{ display: 'block', width: '100%', height: '100%', overflow: 'visible' }}>
       <defs>
         <filter id={id} x="-40%" y="-30%" width="180%" height="160%">
           <feGaussianBlur in="SourceGraphic" stdDeviation={L.blur} result="soft" />
@@ -215,11 +250,14 @@ export const FLUTTER: { sprite: string; hue?: number; size: string; box: React.C
   { sprite: 'swallowtail', size: 'clamp(13px, 1.1vw, 17px)', box: { left: '1%', bottom: '12%', width: 'min(5.5vw, 80px)', height: '16%' }, round: 24, from: -11, back: true, flap: 210, wide: true },
 ];
 
-export function CloseButterfly({ sprite = 'monarch' }: { sprite?: string }) {
+export function CloseButterfly({ sprite = 'monarch', hue = 0, blur = 1 }: { sprite?: string; hue?: number; blur?: number }) {
+  // Pre-soften & hue-shift at build time (64px sprite, sigma scaled to match CSS blur(1px) at ~20px)
+  // so the continuously flapping wings never trigger per-frame CSS blur/hue-rotate filter passes.
+  const soft = `${+(blur * 2.8).toFixed(2)},${hue},64`;
   return (
     <span data-close-fly>
-      <img data-close-wings src={`/sprite/${sprite}-wings.png`} alt="" width={216} height={216} loading="lazy" decoding="async" />
-      <img src={`/sprite/${sprite}-body.png`} alt="" width={216} height={216} loading="lazy" decoding="async" />
+      <img data-close-wings src={`/sprite/${sprite}-wings.png`} data-soft-sprite={soft} alt="" width={64} height={64} loading="lazy" decoding="async" />
+      <img src={`/sprite/${sprite}-body.png`} data-soft-sprite={soft} alt="" width={64} height={64} loading="lazy" decoding="async" />
     </span>
   );
 }

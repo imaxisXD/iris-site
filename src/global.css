@@ -25,7 +25,6 @@
     font-size: 0.9375rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
     overflow-x: clip;
     overscroll-behavior: none;
   }
@@ -353,8 +352,8 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
    far hill is (blur 1.2): the two in the sky paler too, a step toward it; the one the sun hangs
    under, in the sun's plane (Garden.tsx), in full ink so the sun stays behind it. It's there
    from 1024px: narrower, the sun sits low by the garden and the headline runs across the top. */
-[data-air] [data-cover-cloud] { position: absolute; display: block; filter: blur(1.3px); opacity: 0.82; }
-[data-sun-cloud] { position: absolute; pointer-events: none; filter: blur(1.3px); }
+[data-air] [data-cover-cloud] { position: absolute; display: block; opacity: 0.82; }
+[data-sun-cloud] { position: absolute; pointer-events: none; }
 @media (max-width: 1023px) { [data-sun-cloud] { display: none; } }
 [data-air] [data-dust] { position: absolute; border-radius: 50%; opacity: 0.6; }
 [data-air] [data-petal] { position: absolute; left: var(--x, 0); display: block; }
@@ -362,10 +361,7 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 [data-air] [data-lens] { position: absolute; bottom: 0; display: block; aspect-ratio: 200 / 260; transform-origin: 50% 100%; }
 [data-air] [data-close-box] { position: absolute; display: block; container-type: size; }
 [data-air] [data-close-path] { position: absolute; left: 0; top: 0; display: block; translate: 40cqw 20cqh; }
-[data-close-fly] { position: relative; display: block; aspect-ratio: 1; filter: blur(2px); }
-/* The small ones by the cover's flowers (Atmosphere.tsx's FLUTTER): softer for their size, each
-   in its own colour, on its own path, its wings beating fast. */
-[data-flutter] [data-close-fly] { filter: blur(1px) hue-rotate(var(--hue, 0deg)); }
+[data-close-fly] { position: relative; display: block; aspect-ratio: 1; }
 [data-close-fly] img { position: absolute; inset: 0; width: 100%; height: 100%; }
 [data-close-wings] { transform-origin: 50% 50%; }
 @media (max-width: 1023px) { [data-air] [data-air-wide] { display: none; } }
@@ -393,8 +389,8 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
   [data-air="live"] [data-close-path] { animation: air-close var(--round, 46s) ease-in-out var(--from, 0s) infinite var(--way, normal); }
   [data-air="live"] [data-close-wings] { animation: air-flap var(--flap, 700ms) ease-in-out infinite alternate; }
   [data-garden] [data-beams-soft] { animation: air-beam 35s ease-in-out infinite alternate; }
-  /* And each beam on its own (Atmosphere.tsx's AIR.beams): its uneven breath, its sway. */
-  [data-garden] [data-beam] { transform-box: view-box; transform-origin: 50% 50%; animation: beam-breathe var(--breathe) ease-in-out var(--lag) infinite, beam-sway var(--sway-for) ease-in-out var(--lag) infinite alternate; }
+  /* And each beam on its own (Atmosphere.tsx's AIR.beams): composited HTML strips, zero live blur. */
+  [data-garden] [data-beam] { animation: beam-breathe var(--breathe) ease-in-out var(--lag) infinite, beam-sway var(--sway-for) ease-in-out var(--lag) infinite alternate; }
 
   /* The cover as it scrolls away, as About's camera drifts: the clouds lag, the leaves in front
      of the lens run ahead. Moved by the scroll alone. */
@@ -437,6 +433,16 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 /* The foot: True Iris Riso Print Meadow Card + Animated `IRIS` Wordmark layout, conditional
    sticky, derived crest clearance, and 1:1 fixed-dot-pitch bucket geometry (src/footerBuckets.css). */
 [data-foot][data-foot-fits] { position: sticky; bottom: 0; }
+/* Pause every CSS animation inside the footer while it sits covered behind the page sheet. */
+[data-foot][data-foot-idle], [data-foot][data-foot-idle] * { animation-play-state: paused !important; }
+/* Promote the footer's scroll-driven parallax & night-to-day fade layers ONLY while uncovered so
+   scroll reveal composites purely on GPU with zero per-frame card/sky rasterization or idle VRAM cost. */
+[data-foot]:not([data-foot-idle]) [data-foot-fade] { will-change: opacity; }
+[data-foot]:not([data-foot-idle]) [data-foot-card-slot],
+[data-foot]:not([data-foot-idle]) [data-foot-bg],
+[data-foot]:not([data-foot-idle]) [data-foot-fg],
+[data-foot]:not([data-foot-idle]) [data-foot-iris],
+[data-foot]:not([data-foot-idle]) [data-foot-flies] { will-change: transform; }
 /* Prevent double-click text/image highlight across the footer scene while keeping card links 100% clickable. */
 [data-foot], [data-static-foot] { user-select: none; -webkit-user-select: none; }
 [data-foot] img, [data-static-foot] img { -webkit-user-drag: none; }
@@ -565,12 +571,11 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
   width: var(--dof-size, 24px);
   height: var(--dof-size, 24px);
   opacity: var(--dof-op, 0.86);
-  filter: blur(var(--dof-blur, 2px));
   overflow: visible;
   pointer-events: none;
 }
 [data-dof-bob] { position: absolute; inset: 0; overflow: visible; }
-[data-dof-wings] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+[data-dof-wings] { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   [data-dof-fly][data-dof-dir="lr"] { animation: dof-fly-lr var(--dof-dur, 24s) linear var(--dof-delay, 0s) infinite; }
   [data-dof-fly][data-dof-dir="rl"] { animation: dof-fly-rl var(--dof-dur, 24s) linear var(--dof-delay, 0s) infinite; }
@@ -667,13 +672,12 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
   [data-air="foot"] [data-petal] { left: 0; animation: air-petal var(--dur) linear var(--delay) infinite; }
   [data-air="foot"] [data-petal-turn] { animation: air-petal-turn var(--bob) ease-in-out calc(var(--k) * -0.7s) infinite alternate; }
   [data-ring] {
-    transform-box: fill-box;
     transform-origin: center;
     animation: ring-turn var(--turn) linear infinite var(--dir), ring-glow 6s ease-in-out calc(var(--k) * 0.5s) infinite;
   }
 }
 @keyframes ring-turn { to { rotate: 360deg; } }
-@keyframes ring-glow { 0%, 100% { stroke-opacity: 0.45; } 14% { stroke-opacity: 0.85; } 34% { stroke-opacity: 0.45; } }
+@keyframes ring-glow { 0%, 100% { opacity: 0.53; } 14% { opacity: 1; } 34% { opacity: 0.53; } }
 @media (prefers-reduced-motion: reduce) {
   [data-foot] { --air-r: 1; }
   [data-foot-stage][data-reveal] {
@@ -699,24 +703,22 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
   opacity: 0;
   translate: 0 10px;
   scale: 0.985;
-  filter: blur(6px);
   transform-origin: 50% 0;
-  transition-property: opacity, translate, scale, filter;
+  transition-property: opacity, translate, scale;
   transition-duration: var(--yours-out, 240ms);
   transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
 }
-[data-yours-page][data-was="true"] { translate: 0 -6px; scale: 1; filter: blur(4px); }
+[data-yours-page][data-was="true"] { translate: 0 -6px; scale: 1; }
 [data-yours-page][data-shown="true"] {
   opacity: 1;
   translate: 0 0;
   scale: 1;
-  filter: none;
   transition-duration: var(--yours-in, 560ms);
   transition-delay: var(--yours-lag, 90ms);
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-yours-page], [data-yours-page][data-was="true"], [data-yours-page][data-shown="true"] { translate: none; scale: none; filter: none; transition-property: opacity; transition-delay: 0ms; }
+  [data-yours-page], [data-yours-page][data-was="true"], [data-yours-page][data-shown="true"] { translate: none; scale: none; transition-property: opacity; transition-delay: 0ms; }
   [data-yours-track] { display: none; }
 }
 
@@ -733,6 +735,7 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
    before stays solid under it, then goes once it's covered, so the two never show through
    each other. */
 [data-desk-app] { position: absolute; inset: 0; opacity: 0; translate: 0 22px; scale: 0.97; transition: opacity 90ms linear, translate 650ms cubic-bezier(0.22, 1, 0.36, 1), scale 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+[data-desk-app]:not([data-on="true"]):not([data-was="true"]) { visibility: hidden; }
 [data-desk-app][data-on="true"] { z-index: 1; opacity: 1; translate: 0 0; scale: 1; }
 @keyframes desk-out { 0%, 45% { opacity: 1; translate: 0 0; scale: 1; } 100% { opacity: 0; translate: 0 6px; scale: 0.985; } }
 [data-desk-app][data-was="true"] { animation: desk-out 340ms ease-in forwards; }
@@ -743,8 +746,7 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 [data-desk][data-at~="s6"] [data-on="true"] [data-desk-fixed], [data-desk-app][data-was="true"] [data-desk-fixed] { visibility: visible; }
 [data-desk][data-at~="s6"] [data-on="true"] [data-desk-draft], [data-desk-app][data-was="true"] [data-desk-draft] { visibility: hidden; }
 @keyframes desk-caret { 50% { opacity: 0; } }
-[data-desk-caret] { animation: desk-caret 1060ms steps(1) infinite; }
-[data-desk][data-at~="s1"] [data-desk-caret] { animation: none; }
+[data-desk]:not([data-paused]):not([data-at~="s1"]) [data-desk-app][data-on="true"] [data-desk-caret] { animation: desk-caret 1060ms steps(1) infinite; }
 /* Iris's flower: up from its foot as a bud, open a moment before its panel and through Done,
    where it folds back and sinks (Desk.tsx, DONE_CSS); gone once it has sunk. */
 [data-desk-bud] { --open: 0.12; scale: 0; opacity: 0; transition: scale 420ms cubic-bezier(0.4, 0, 1, 1), opacity 300ms ease 120ms, --open 380ms ease; }
@@ -889,8 +891,8 @@ span[data-enter] { display: inline-block; }
   from { opacity: 0; transform: translateY(var(--ey, 0px)); clip-path: inset(-0.35em -50vw 100% -50vw); }
   to { clip-path: inset(-0.35em -50vw -0.35em -50vw); }
 }
-/* Through the lens: out of focus and off to one side, coming into focus where it is. */
-@keyframes enter-focus { from { opacity: 0; filter: blur(var(--eb, 0px)); transform: translate(var(--ex, 0px), var(--ey, 0px)) scale(var(--es, 1)); } }
+/* Drifting softly into place (composited opacity + transform only; zero live blur on load). */
+@keyframes enter-focus { from { opacity: 0; transform: translate(var(--ex, 0px), var(--ey, 0px)) scale(var(--es, 1)); } }
 /* Written on with the brush, left to right. */
 @keyframes enter-write {
   from { clip-path: inset(-30% 100% -30% -5%); }

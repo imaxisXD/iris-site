@@ -439,15 +439,14 @@ const f = stylex.create({
     imageRendering: 'pixelated',
     opacity: 0.26,
   },
-  // Gentle night paper dimming toward rgb(232 228 220) so card isn't stark white at night (contrast >= 12:1)
+  // Gentle night paper dimming toward rgb(232 228 220) using pure alpha compositing (zero mix-blend-mode readback).
   cardNightPaper: {
     position: 'absolute',
     inset: 0,
     zIndex: 0,
     pointerEvents: 'none',
-    backgroundColor: 'rgb(218 212 200)',
-    mixBlendMode: 'multiply',
-    opacity: { default: `calc((1 - ${BEAT.nightLifts}) * 0.48)`, [STILL]: 0 },
+    backgroundColor: 'rgb(42 36 28)',
+    opacity: { default: `calc((1 - ${BEAT.nightLifts}) * 0.11)`, [STILL]: 0 },
   },
   cardNightGlow: {
     position: 'absolute',
@@ -831,52 +830,59 @@ function FootDofButterflies({ plane }: { plane: 'far' | 'near' }) {
       data-foot-ambient=""
       style={vars({ '--dof-day': BEAT.nightLifts })}
     >
-      {items.map((fl, i) => (
-        <span
-          key={i}
-          data-dof-fly
-          data-dof-dir={fl.dir}
-          style={vars({
-            '--dof-top': fl.top,
-            '--dof-bottom': fl.bottom,
-            '--dof-size': `${fl.size}px`,
-            '--dof-blur': `${fl.blur}px`,
-            '--dof-op': fl.opacity,
-            '--dof-dur': `${fl.durS}s`,
-            '--dof-delay': `${fl.delayS}s`,
-          })}
-        >
+      {items.map((fl, i) => {
+        // Bake optical lens blur into small WebP sprites at build time (no live per-frame CSS blur over flapping wings).
+        const outPx = fl.size > 50 ? 128 : 64;
+        const sigma = +(fl.blur * (outPx / fl.size)).toFixed(2);
+        const soft = `${sigma},0,${outPx}`;
+        return (
           <span
-            data-dof-bob
+            key={i}
+            data-dof-fly
+            data-dof-dir={fl.dir}
             style={vars({
-              '--dof-bob': `${fl.bobPx}px`,
-              '--dof-bob-s': `${fl.bobS}s`,
-              '--dof-tilt-a': fl.dir === 'lr' ? '-12deg' : '12deg',
-              '--dof-tilt-b': fl.dir === 'lr' ? '10deg' : '-10deg',
+              '--dof-top': fl.top,
+              '--dof-bottom': fl.bottom,
+              '--dof-size': `${fl.size}px`,
+              '--dof-op': fl.opacity,
+              '--dof-dur': `${fl.durS}s`,
+              '--dof-delay': `${fl.delayS}s`,
             })}
           >
-            <img
-              data-dof-wings
-              src={`/sprite/${fl.sprite}-wings.png`}
-              alt=""
-              width={216}
-              height={216}
-              loading="lazy"
-              decoding="async"
-              style={vars({ '--dof-flap': `${fl.flapMs}ms` })}
-            />
-            <img
-              src={`/sprite/${fl.sprite}-body.png`}
-              alt=""
-              width={216}
-              height={216}
-              loading="lazy"
-              decoding="async"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }}
-            />
+            <span
+              data-dof-bob
+              style={vars({
+                '--dof-bob': `${fl.bobPx}px`,
+                '--dof-bob-s': `${fl.bobS}s`,
+                '--dof-tilt-a': fl.dir === 'lr' ? '-12deg' : '12deg',
+                '--dof-tilt-b': fl.dir === 'lr' ? '10deg' : '-10deg',
+              })}
+            >
+              <img
+                data-dof-wings
+                src={`/sprite/${fl.sprite}-wings.png`}
+                data-soft-sprite={soft}
+                alt=""
+                width={outPx}
+                height={outPx}
+                loading="lazy"
+                decoding="async"
+                style={vars({ '--dof-flap': `${fl.flapMs}ms` })}
+              />
+              <img
+                src={`/sprite/${fl.sprite}-body.png`}
+                data-soft-sprite={soft}
+                alt=""
+                width={outPx}
+                height={outPx}
+                loading="lazy"
+                decoding="async"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+              />
+            </span>
           </span>
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -982,7 +988,7 @@ function CardIrisMark({ animated }: { animated: boolean }) {
 /** Shared colophon + shortcut keys inside the floating card's bottom section (no duplicate small Wordmark). */
 export function Credits() {
   return (
-    <div {...stylex.props(f.bottomRow)}>
+    <div {...stylex.props(f.bottomRow)} style={vars({ '--reveal': 1 })}>
       <div {...stylex.props(f.bottomContent)}>
         <div {...stylex.props(f.creditText)}>
           <span {...stylex.props(f.creditAuthor)}>Made by Abhishek</span>
@@ -1008,28 +1014,32 @@ function CardSun({ animated }: { animated: boolean }) {
       <span {...stylex.props(f.ringsWrap, animated ? f.ringsAnimated : f.ringsStatic)} data-foot-rings>
         {animated ? (
           rings.map((d, i) => (
-            <svg
+            <span
               key={i}
-              viewBox="-110 -110 220 220"
               data-ring-outer={i >= 4 ? '' : undefined}
               {...stylex.props(f.ringSvg, f.ringScale)}
               style={vars({ '--k': i / (rings.length - 1) })}
             >
-              <path
-                d={d}
+              <svg
+                viewBox="-110 -110 220 220"
                 data-ring=""
-                fill="none"
-                stroke={RINGS.ink}
-                strokeOpacity={0.65}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                {...stylex.props(f.ringSvg)}
                 style={vars({
                   '--k': i,
                   '--turn': `${RINGS.turnMs[i % 2] + i * 4000}ms`,
                   '--dir': i % 2 ? 'reverse' : 'normal',
                 })}
-              />
-            </svg>
+              >
+                <path
+                  d={d}
+                  fill="none"
+                  stroke={RINGS.ink}
+                  strokeOpacity={0.85}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           ))
         ) : (
           <svg
@@ -1092,11 +1102,11 @@ export function FootCard({
       <div {...stylex.props(f.cardWrap)}>
         {animated && <CardMoon />}
         <CardSun animated={animated} />
-        {animated && <span aria-hidden {...stylex.props(f.cardNightGlow)} />}
+        {animated && <span aria-hidden data-foot-fade {...stylex.props(f.cardNightGlow)} />}
         <div {...stylex.props(f.cardShell)} data-foot-card>
           <span aria-hidden {...stylex.props(f.cardGrain)} />
-          {animated && <span aria-hidden {...stylex.props(f.cardNightPaper)} />}
-          <div {...stylex.props(f.cardTop)} data-foot-top>
+          {animated && <span aria-hidden data-foot-fade {...stylex.props(f.cardNightPaper)} />}
+          <div {...stylex.props(f.cardTop)} data-foot-top style={vars({ '--reveal': 1 })}>
             <div {...stylex.props(f.upperGrid)}>
               <div {...stylex.props(f.brandCol)}>
                 <PageTitle id={titleId} lines={title} small xstyle={f.cardTitle} />
@@ -1151,7 +1161,7 @@ export function FootScene({ animated = false }: { animated?: boolean }) {
       <div aria-hidden data-foot-scene data-foot-bg {...stylex.props(f.sceneBg, animated && f.skyRise)}>
         <ScenePicture state="day" layer="bg" />
         {animated && (
-          <span {...stylex.props(f.nightLayer)}>
+          <span data-foot-fade {...stylex.props(f.nightLayer)}>
             <ScenePicture state="night" layer="bg" />
           </span>
         )}
@@ -1166,7 +1176,7 @@ export function FootScene({ animated = false }: { animated?: boolean }) {
         <div aria-hidden>
           <ScenePicture state="day" layer="fg" />
           {animated && (
-            <span {...stylex.props(f.nightLayer)}>
+            <span data-foot-fade {...stylex.props(f.nightLayer)}>
               <ScenePicture state="night" layer="fg" />
             </span>
           )}
@@ -1247,10 +1257,10 @@ const LANDING_GROUPS: FootLinkGroup[] = [
 
 export function Footer() {
   return (
-    <footer {...stylex.props(f.foot)} aria-labelledby="foot-title" data-foot data-play-at={REVEAL.playAt}>
+    <footer {...stylex.props(f.foot)} aria-labelledby="foot-title" data-foot data-foot-idle="" data-play-at={REVEAL.playAt}>
       <span aria-hidden {...stylex.props(f.skyDay)} data-foot-sky-day />
-      <span aria-hidden {...stylex.props(f.skyNight)} data-foot-sky-night />
-      <span aria-hidden {...stylex.props(f.dawnTint)} />
+      <span aria-hidden data-foot-fade {...stylex.props(f.skyNight)} data-foot-sky-night />
+      <span aria-hidden data-foot-fade {...stylex.props(f.dawnTint)} />
       {STARS.items.map((st, i) => (
         <span
           key={i}
@@ -1280,7 +1290,7 @@ export function Footer() {
       </div>
       {/* Meadow air: crisp 2×2 paper dust in open sky behind card (z:2); hidden under reduced motion. */}
       <div aria-hidden data-air="foot" data-air-sky style={{ zIndex: 2 }}>
-        <FootDust seed={41} count={20} />
+        <FootDust seed={41} count={12} />
       </div>
       {/* Butterflies released by clicking in the sky or meadow (client.ts). */}
       <div aria-hidden data-spawn-layer style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 5 }} />

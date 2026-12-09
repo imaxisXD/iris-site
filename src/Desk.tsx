@@ -13,7 +13,7 @@
 // the app on screen `data-on`; global.css turns those into motion.
 import * as stylex from '@stylexjs/stylex';
 import type React from 'react';
-import { DONE, flightBezier, flightOf, LANDS, NOTE_GONE, ReplacedNote, STAMP_BOX, StampFace, trailOf } from './Done';
+import { DONE, flightBezier, flightOf, LANDS, NOTE_GONE, ReplacedNote, STAMP_BOX, StampFace, trailChunks, trailOf } from './Done';
 import { flower, type FlowerPart } from './fableFlower';
 import { Marks, Panel, panel } from './Panel';
 import { KeyRow } from './parts';
@@ -110,7 +110,7 @@ const d = stylex.create({
   // ── The menu bar ──
   // On a phone, the canvas pans horizontally (--cx) to follow the text box; counter-shift the
   // menu bar so the app name and menus stay anchored at the left edge instead of slicing mid-word.
-  bar: { position: 'absolute', insetInline: 0, top: 0, height: 26, display: 'flex', alignItems: 'center', gap: 20, paddingLeft: 26, backgroundColor: 'rgb(246 244 242 / 0.72)', backdropFilter: 'blur(14px) saturate(1.4)', WebkitBackdropFilter: 'blur(14px) saturate(1.4)', fontSize: 13, color: 'rgb(0 0 0 / 0.85)', zIndex: 3, translate: 'calc(var(--cx, 0) * 1px) 0', transitionProperty: 'translate', transitionDuration: '700ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  bar: { position: 'absolute', insetInline: 0, top: 0, height: 26, display: 'flex', alignItems: 'center', gap: 20, paddingLeft: 26, backgroundColor: 'rgb(228 238 232 / 0.92)', borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: 'rgb(0 0 0 / 0.08)', fontSize: 13, color: 'rgb(0 0 0 / 0.85)', zIndex: 3, translate: 'calc(var(--cx, 0) * 1px) 0', transitionProperty: 'translate', transitionDuration: '700ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
   barName: { display: 'grid', fontWeight: 700 },
   barNameCell: { gridArea: '1 / 1' },
   // ── A window ──
@@ -226,18 +226,22 @@ export function Bud({ place = d.bud }: { place?: stylex.StyleXStyles }) {
 /* Done, in the bud's room: the front fall's flight and trail, and the stamp it lands as. */
 const FROM = [0, -flower.stem + DONE.fallBelowHead];
 const FLIGHT = flightOf(FROM, DONE.stampAt);
-const TRAIL = trailOf(FLIGHT);
+const TRAIL_CHUNKS = trailChunks(trailOf(FLIGHT), 6);
 const r1 = (v: number) => +v.toFixed(2);
 export function Flight({ place = d.bud }: { place?: stylex.StyleXStyles }) {
   const R = BUD.room, D = DONE;
   const at = ([x, y]: readonly number[]) => `${pct(x - R.left, R.width)} ${pct(y - R.top, R.height)}`;
   return (
     <div {...stylex.props(d.flight, place)} style={{ '--open': 1 } as React.CSSProperties}>
-      <svg viewBox={`${R.left} ${R.top} ${R.width} ${R.height}`} stroke="rgb(42 26 22)" strokeWidth={1.5} strokeLinecap="round" {...stylex.props(d.svg)}>
-        {TRAIL.map((t, i) => (
-          <line key={i} x1={r1(t.from[0])} y1={r1(t.from[1])} x2={r1(t.to[0])} y2={r1(t.to[1])} {...stylex.props(d.hidden)} data-dd="dot" style={{ '--at': `${Math.round(D.flyFrom + t.f * D.flyMs)}ms` } as React.CSSProperties} />
-        ))}
-      </svg>
+      {TRAIL_CHUNKS.map((chunk, i) => (
+        <div key={i} {...stylex.props(d.fill, d.hidden)} data-dd="dot" style={{ '--at': `${Math.round(D.flyFrom + chunk.f * D.flyMs)}ms` } as React.CSSProperties}>
+          <svg viewBox={`${R.left} ${R.top} ${R.width} ${R.height}`} stroke="rgb(42 26 22)" strokeWidth={1.5} strokeLinecap="round" {...stylex.props(d.svg)}>
+            {chunk.items.map((t, j) => (
+              <line key={j} x1={r1(t.from[0])} y1={r1(t.from[1])} x2={r1(t.to[0])} y2={r1(t.to[1])} />
+            ))}
+          </svg>
+        </div>
+      ))}
       <div {...stylex.props(d.fill)} data-dd="across" style={{ '--dx': pct(D.stampAt[0] - FROM[0], R.width) } as React.CSSProperties}>
         <div {...stylex.props(d.fill)} data-dd="arc" style={{ '--dy': pct(D.stampAt[1] - FROM[1], R.height) } as React.CSSProperties}>
           <div {...stylex.props(d.fill, d.hidden)} data-dd="spin" style={{ transformOrigin: at(FROM) }}>
@@ -250,7 +254,7 @@ export function Flight({ place = d.bud }: { place?: stylex.StyleXStyles }) {
         style={{ left: pct(D.stampAt[0] - STAMP_BOX / 2 - R.left, R.width), top: pct(D.stampAt[1] - STAMP_BOX / 2 - R.top, R.height), width: pct(STAMP_BOX, R.width), rotate: `${D.stamp.tilt}deg` }}
       >
         <div {...stylex.props(d.stamp)} data-dd="stamp">
-          <StampFace hooks={{ ringOut: { 'data-dd': 'ring' }, ringThin: { 'data-dd': 'thin' }, register: { 'data-dd': 'register' } }} />
+          <StampFace hooks={{ ringOut: { 'data-dd': 'ring' }, ringThin: { 'data-dd': 'thin', className: stylex.props(d.hidden).className }, register: { 'data-dd': 'register' } }} />
         </div>
       </div>
     </div>
@@ -284,7 +288,7 @@ export function doneCss({ on, layer, shut, paused }: { on: string; layer: string
     `@keyframes dd-dot{0%,99%{opacity:1}100%{opacity:0}}`,
     `@keyframes dd-stamp{0%{scale:${D.stamp.from};animation-timing-function:cubic-bezier(0.2,0.8,0.3,1)}${p(a, stampMs)}{scale:${D.stamp.over};animation-timing-function:ease-in-out}${p(a + b, stampMs)}{scale:${D.stamp.under};animation-timing-function:ease-in-out}${p(a + b + c, stampMs)},${p(D.stamp.holdMs, stampMs)}{scale:1;animation-timing-function:cubic-bezier(0.55,0,1,0.45)}100%{scale:0}}`,
     `@keyframes dd-ring{from{scale:1}to{scale:var(--grow)}}`,
-    `@keyframes dd-thin{from{stroke-width:var(--w)}to{stroke-width:0}}`,
+    `@keyframes dd-thin{from{opacity:1}to{opacity:0}}`,
     `@keyframes dd-register{from{translate:var(--rx) var(--ry)}to{translate:var(--gx) var(--gy)}}`,
     `@keyframes dd-note{0%{opacity:0}${p(D.note.inMs, noteMs)},${p(D.note.inMs + D.note.holdMs, noteMs)}{opacity:1}100%{opacity:0}}`,
     `${on} [data-dd="front"]{animation:dd-gone 1ms linear ${D.flyFrom}ms forwards}`,

@@ -368,7 +368,22 @@ const YOURS_TIMING = {
     const pages = $$<HTMLElement>('[data-yours-page]', win);
     for (const [k, v] of Object.entries(YOURS_TIMING)) win.style.setProperty(`--yours-${k}`, `${v}ms`);
 
-    let shown = 0, began = 0, held = false, seen = false, raf = 0;
+    let shown = 0, held = false, seen = false, barAnim: Animation | null = null;
+    const clearBars = () => {
+      barAnim?.cancel();
+      barAnim = null;
+      bars.forEach((b) => { b.style.transform = 'scaleX(0)'; });
+    };
+    const startBar = (i: number) => {
+      clearBars();
+      if (still) return;
+      const anim = bars[i].animate([{ transform: 'scaleX(0.001)' }, { transform: 'scaleX(1)' }], { duration: YOURS_TIMING.dwell, easing: 'linear', fill: 'forwards' });
+      barAnim = anim;
+      anim.onfinish = () => {
+        if (barAnim === anim && seen && !held) choose((shown + 1) % pages.length);
+      };
+      if (!seen || held) anim.pause();
+    };
     const show = (i: number) => {
       if (i !== shown) {
         pages[shown].dataset.was = 'true';
@@ -378,8 +393,7 @@ const YOURS_TIMING = {
       pages.forEach((p, k) => ((p.dataset.shown = String(k === i)), (p.inert = k !== i)));
       steps.forEach((st, k) => (st.dataset.active = String(k === i)));
       shown = i;
-      began = performance.now();
-      bars.forEach((b) => b.style.setProperty('--p', '0'));
+      startBar(i);
     };
     const choose = tabs($$<HTMLElement>('[role="tab"]', list), show);
     // The item's words pick it too, not only its name.
@@ -388,24 +402,16 @@ const YOURS_TIMING = {
     }));
 
     if (!still) {
-      const tick = (now: number) => {
-        if (held) began = now - (Number(bars[shown].style.getPropertyValue('--p')) || 0) * YOURS_TIMING.dwell;
-        const p = Math.min(1, (now - began) / YOURS_TIMING.dwell);
-        bars[shown].style.setProperty('--p', p.toFixed(3));
-        if (p >= 1) choose((shown + 1) % pages.length);
-        raf = requestAnimationFrame(tick);
-      };
-      const run = () => {
-        if (seen && !raf) {
-          began = performance.now() - (Number(bars[shown].style.getPropertyValue('--p')) || 0) * YOURS_TIMING.dwell;
-          raf = requestAnimationFrame(tick);
-        } else if (!seen && raf) (cancelAnimationFrame(raf), (raf = 0));
+      const sync = () => {
+        if (!barAnim) startBar(shown);
+        if (seen && !held) barAnim?.play();
+        else barAnim?.pause();
       };
       for (const el of [win, list]) {
-        el.addEventListener('pointerenter', () => (held = true));
-        el.addEventListener('pointerleave', () => (held = false));
+        el.addEventListener('pointerenter', () => ((held = true), sync()));
+        el.addEventListener('pointerleave', () => ((held = false), sync()));
       }
-      new IntersectionObserver(([e]) => ((seen = e.isIntersecting), run()), { threshold: 0.35 }).observe(win);
+      new IntersectionObserver(([e]) => ((seen = e.isIntersecting), sync()), { threshold: 0.35 }).observe(win);
     }
   }
 }
@@ -422,6 +428,8 @@ if (desk && chapterList) {
   const C = JSON.parse(desk.dataset.canvas!) as { width: number; height: number; phone: number };
   const beats = [T.press, T.bud, T.panel, T.enter, T.replace, T.land, T.wilt]; // s1 … s7
   const apps = $$<HTMLElement>('[data-desk-app]', desk);
+  const typedEls = apps.map((a) => a.querySelector<HTMLElement>('[data-desk-typed]'));
+  const typedFulls = typedEls.map((el) => el?.dataset.deskTyped ?? '');
   const names = $$<HTMLElement>('[data-desk-name]', desk);
   const screen = desk.closest<HTMLElement>('[data-desk-screen]')!;
   const toggle = document.querySelector<HTMLButtonElement>('[data-moment-toggle]');
@@ -429,6 +437,8 @@ if (desk && chapterList) {
   const steps = $$<HTMLElement>('[data-chapter]', chapterList);
   const bars = steps.map((st) => st.querySelector<HTMLElement>('[data-chapter-bar]')!);
   const phone = matchMedia('(max-width: 760px)');
+  // Sorted discrete time points within one app turn so the clock only wakes when a beat changes.
+  const milestones = [...new Set([...beats, ...starts, T.typeFrom, T.typeTo, T.next])].sort((a, b) => a - b);
 
   // The canvas, zoomed to the screen; on a phone, the part of it round the app's text box.
   const fit = () => {
@@ -453,20 +463,55 @@ if (desk && chapterList) {
   };
 
   let elapsed = still ? T.panel + 700 : 0; // ms into the loop of all the apps
-  let playing = !still, seen = false, last = 0, raf = 0, shownApp = -1, shownAt = '-', shownStep = -1;
-  const render = () => {
-    const n = Math.floor(elapsed / T.next) % apps.length, t = elapsed % T.next;
+  let playing = !still, seen = false, active = false, startedAt = 0, timer = 0, wasTimer = 0;
+  let shownApp = -1, shownAt = '-', shownStep = -1, barAnim: Animation | null = null, barStep = -1;
+
+  const currentElapsed = () => (active ? elapsed + (performance.now() - startedAt) : elapsed);
+
+  const syncBar = (stepIdx: number, t: number, force = false) => {
+    const until = starts[stepIdx + 1] ?? T.next;
+    const dur = Math.max(1, until - starts[stepIdx]);
+    const pos = Math.max(0, Math.min(dur, t - starts[stepIdx]));
+    if (force || stepIdx !== barStep || !barAnim) {
+      barAnim?.cancel();
+      barStep = stepIdx;
+      bars.forEach((b, k) => { b.style.transform = k < stepIdx ? 'scaleX(1)' : 'scaleX(0)'; });
+      if (still) {
+        bars[stepIdx].style.transform = `scaleX(${(pos / dur).toFixed(3)})`;
+        barAnim = null;
+        return;
+      }
+      barAnim = bars[stepIdx].animate([{ transform: 'scaleX(0.001)' }, { transform: 'scaleX(1)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
+      barAnim.currentTime = pos;
+      if (!active) barAnim.pause();
+    } else if (barAnim) {
+      if (active) barAnim.play();
+      else barAnim.pause();
+    }
+  };
+
+  const render = (cur: number, forceBar = false) => {
+    const n = Math.floor(cur / T.next) % apps.length, t = cur % T.next;
     if (n !== shownApp) {
-      apps.forEach((a, k) => ((a.dataset.on = String(k === n)), (a.dataset.was = String(k === shownApp))));
+      const prev = shownApp;
+      clearTimeout(wasTimer);
+      apps.forEach((a, k) => {
+        a.dataset.on = String(k === n);
+        a.dataset.was = String(k === prev);
+      });
+      if (prev >= 0) {
+        const leaving = apps[prev];
+        wasTimer = window.setTimeout(() => { leaving.dataset.was = 'false'; }, 380);
+      }
       names.forEach((a, k) => (a.dataset.on = String(k === n)));
       shownApp = n;
       follow();
     }
-    const at = beats.flatMap((b, i) => (t >= b ? [`s${i + 1}`] : [])).join(' ');
-    // The reply's last letters, typed in before the shortcut (all of it under Reduce Motion).
-    const typed = apps[n].querySelector<HTMLElement>('[data-desk-typed]');
+    let at = '';
+    for (let b = 0; b < beats.length; b++) if (t >= beats[b]) at += (at ? ' s' : 's') + (b + 1);
+    const typed = typedEls[n];
     if (typed) {
-      const full = typed.dataset.deskTyped!, from = full.length - Math.min(T.typed, full.length);
+      const full = typedFulls[n], from = full.length - Math.min(T.typed, full.length);
       const k = still || t >= T.typeTo ? full.length : t < T.typeFrom ? from : from + Math.round(((t - T.typeFrom) / (T.typeTo - T.typeFrom)) * (full.length - from));
       if (typed.textContent!.length !== k) typed.textContent = full.slice(0, k);
     }
@@ -477,25 +522,46 @@ if (desk && chapterList) {
       shownStep = i;
       steps.forEach((st, k) => st.setAttribute('data-active', String(k === i)));
     }
-    const until = starts[i + 1] ?? T.next;
-    bars.forEach((b, k) => b.style.setProperty('--p', k < i ? '1' : k > i ? '0' : Math.min(1, (t - starts[i]) / (until - starts[i])).toFixed(3)));
+    syncBar(i, t, forceBar);
+    return t;
   };
-  const tick = (now: number) => {
-    if (last) elapsed += Math.min(now - last, 100);
-    last = now;
-    render();
-    raf = requestAnimationFrame(tick);
+
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!active) return;
+    const cur = currentElapsed();
+    const t = render(cur);
+    let wait = T.next - t;
+    if (t >= T.typeFrom && t < T.typeTo) {
+      const n = Math.floor(cur / T.next) % apps.length;
+      const chars = Math.max(1, Math.min(T.typed, typedFulls[n].length));
+      const stepMs = (T.typeTo - T.typeFrom) / chars;
+      wait = Math.min(wait, Math.max(18, Math.ceil(stepMs)));
+    }
+    for (const m of milestones) {
+      if (m > t + 1) {
+        wait = Math.min(wait, m - t);
+        break;
+      }
+    }
+    timer = window.setTimeout(schedule, Math.max(8, Math.ceil(wait)));
   };
+
   const run = () => {
-    if (playing && seen && !raf) {
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    } else if ((!playing || !seen) && raf) {
-      cancelAnimationFrame(raf);
-      raf = 0;
+    const shouldRun = playing && seen;
+    if (shouldRun && !active) {
+      active = true;
+      startedAt = performance.now();
+      render(elapsed, true);
+      schedule();
+    } else if (!shouldRun && active) {
+      elapsed = currentElapsed();
+      active = false;
+      clearTimeout(timer);
+      barAnim?.pause();
     }
     // Done's parts run as CSS animations from the beat; they hold when the clock does.
-    desk.toggleAttribute('data-paused', !playing || !seen);
+    desk.toggleAttribute('data-paused', !shouldRun);
     if (toggle) toggle.textContent = playing ? 'Pause' : 'Play';
   };
   toggle?.addEventListener('click', () => {
@@ -505,7 +571,9 @@ if (desk && chapterList) {
   steps.forEach((st, k) =>
     st.querySelector('button')!.addEventListener('click', () => {
       elapsed = Math.max(0, shownApp) * T.next + starts[k] + (k ? 1 : 0);
-      render();
+      if (active) startedAt = performance.now();
+      render(elapsed, true);
+      if (active) schedule();
     }),
   );
   new IntersectionObserver(([e]) => {
@@ -514,7 +582,7 @@ if (desk && chapterList) {
   }, { threshold: 0.25 }).observe(screen);
   new ResizeObserver(fit).observe(screen);
   phone.addEventListener('change', fit);
-  render();
+  render(elapsed, true);
   fit();
   run();
 }
@@ -540,7 +608,10 @@ if (note) {
   };
   measure();
   document.fonts?.ready.then(measure);
-  addEventListener('resize', measure);
+  let resizeRaf = 0;
+  addEventListener('resize', () => {
+    if (!resizeRaf) resizeRaf = requestAnimationFrame(() => ((resizeRaf = 0), measure()));
+  }, { passive: true });
 }
 // The cover's entry (Entry.ts) is CSS, once, on load: the garden's own animations are told
 // apart from it by name.
@@ -594,17 +665,38 @@ if (note && !still && 'getAnimations' in note) {
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     apply();
-  }).observe(note);
-  // On a fine pointer the scene's planes follow it a little, each by its own depth (the
-  // amounts are Garden.tsx's DEPTH; this only says where the pointer is over the cover).
+  }, { threshold: 0.08 }).observe(note);
+  // On a fine pointer the 3 moving scene planes follow it directly via `translate` (no inherited
+  // --mx/--my CSS variable mutation across 150+ descendants, and zero layout reads on pointermove).
   if (matchMedia('(pointer: fine)').matches) {
     const cover = note.closest('header')!;
-    const look = (x: number, y: number) => (note.style.setProperty('--mx', x.toFixed(3)), note.style.setProperty('--my', y.toFixed(3)));
-    cover.addEventListener('pointermove', (e) => {
-      const r = cover.getBoundingClientRect();
-      look(1 - ((e.clientX - r.left) / r.width) * 2, 1 - ((e.clientY - r.top) / r.height) * 2);
+    const planes = $$<HTMLElement>('[data-look]', note).map((el) => {
+      const [lx, ly] = el.dataset.look!.split(',').map(Number);
+      return { el, lx, ly };
     });
-    cover.addEventListener('pointerleave', () => look(0, 0));
+    let rect: DOMRect | null = null, px = 0, py = 0, lookRaf = 0;
+    const refreshRect = () => { rect = cover.getBoundingClientRect(); };
+    const applyLook = (x: number, y: number) => {
+      for (const p of planes) p.el.style.translate = x || y ? `${(x * p.lx).toFixed(1)}px ${(y * p.ly).toFixed(1)}px` : '';
+    };
+    const flushLook = () => {
+      lookRaf = 0;
+      if (!rect || !rect.width || !rect.height) return;
+      applyLook(1 - ((px - rect.left) / rect.width) * 2, 1 - ((py - rect.top) / rect.height) * 2);
+    };
+    cover.addEventListener('pointerenter', refreshRect, { passive: true });
+    cover.addEventListener('pointermove', (e) => {
+      if (!rect) refreshRect();
+      px = e.clientX;
+      py = e.clientY;
+      if (!lookRaf) lookRaf = requestAnimationFrame(flushLook);
+    }, { passive: true });
+    cover.addEventListener('pointerleave', () => {
+      if (lookRaf) (cancelAnimationFrame(lookRaf), (lookRaf = 0));
+      applyLook(0, 0);
+    }, { passive: true });
+    addEventListener('resize', () => { rect = null; }, { passive: true });
+    addEventListener('scroll', () => { rect = null; }, { passive: true });
   }
   setTimeout(start, Number(note.dataset.wake) || 0);
 }
@@ -618,22 +710,29 @@ const footEl = document.querySelector<HTMLElement>('[data-foot]');
 let footShown = 0;
 const footPlayAt = Number(footEl?.dataset.playAt ?? 0.5);
 if (sheet && footEl) {
-  // Conditional sticky: a bottom:0 sticky footer taller than the viewport hides its top, so
-  // only stick when the visible footer height (excluding its top tuck behind the torn sheet)
-  // fits cleanly inside innerHeight.
-  const syncSticky = () => {
+  // Conditional sticky: only measure footer geometry on init & resize (never inside scroll frames!).
+  let footVisibleH = 1;
+  let stickyFits: boolean | null = null;
+  let footIdle = true;
+  const syncMetrics = () => {
     const overlap = Math.max(0, -parseFloat(getComputedStyle(footEl).marginTop));
-    const fits = footEl.offsetHeight - overlap <= innerHeight;
-    if (fits) footEl.dataset.footFits = '';
-    else delete footEl.dataset.footFits;
+    footVisibleH = Math.max(1, footEl.offsetHeight - overlap);
+    const fits = footVisibleH <= innerHeight;
+    if (fits !== stickyFits) {
+      stickyFits = fits;
+      if (fits) footEl.dataset.footFits = '';
+      else delete footEl.dataset.footFits;
+    }
   };
   let queued = false;
   const measure = () => {
     queued = false;
-    syncSticky();
-    const overlap = Math.max(0, -parseFloat(getComputedStyle(footEl).marginTop));
-    const h = Math.max(1, footEl.offsetHeight - overlap);
-    const shown = Math.max(0, Math.min(1, (innerHeight - sheet.getBoundingClientRect().bottom) / Math.min(h, innerHeight)));
+    const shown = Math.max(0, Math.min(1, (innerHeight - sheet.getBoundingClientRect().bottom) / Math.min(footVisibleH, innerHeight)));
+    const nextIdle = shown <= 0.02;
+    if (nextIdle !== footIdle) {
+      footIdle = nextIdle;
+      footEl.toggleAttribute('data-foot-idle', nextIdle);
+    }
     if (Math.abs(shown - footShown) < 0.002) return;
     footShown = shown;
     footEl.style.setProperty('--reveal', shown.toFixed(3));
@@ -642,11 +741,16 @@ if (sheet && footEl) {
   const queue = () => {
     if (!queued) (queued = true), requestAnimationFrame(measure);
   };
-  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(footEl);
+  const onResize = () => {
+    syncMetrics();
+    queue();
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(footEl);
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
+  addEventListener('resize', onResize, { passive: true });
   footEl.style.setProperty('--reveal', '0');
-  syncSticky();
+  footEl.setAttribute('data-foot-idle', '');
+  syncMetrics();
   queue();
 }
 
@@ -747,6 +851,7 @@ if (reveal && !still && 'getAnimations' in reveal) {
   let wandering = true;
   let nightOn = false;
   let ambientOn = false;
+  let stageActive = false;
   addEventListener('foot-shown', (e) => {
     const d = (e as CustomEvent<number>).detail;
     // Ambient L→R clouds & depth-of-field flowing butterflies run while footer is uncovered, pause offscreen.
@@ -772,11 +877,25 @@ if (reveal && !still && 'getAnimations' in reveal) {
     const shown = d >= footPlayAt;
     if (!played && shown) {
       played = true;
+      stageActive = true;
       play(true);
-    } else if (played && shown !== wandering) {
-      // Covered again by the page: the butterflies stop; uncovered, they wander on.
-      wandering = shown;
-      wander(shown);
+    } else if (played) {
+      // Pause/resume WAAPI-played infinite animations (sun rays, rings, resting wings) when covered/uncovered
+      // because calling animation.play() overrides CSS `animation-play-state: paused`.
+      const alive = d > 0.02;
+      if (alive !== stageActive) {
+        stageActive = alive;
+        for (const a of reveal.getAnimations({ subtree: true })) {
+          if (isAmbientAnim(a) || a.playState === 'finished') continue;
+          if (alive) a.play();
+          else a.pause();
+        }
+      }
+      if (shown !== wandering) {
+        // Covered again by the page: the butterflies stop; uncovered, they wander on.
+        wandering = shown;
+        wander(shown);
+      }
     }
   });
   replayFoot = () => {
@@ -792,9 +911,11 @@ const spawnLayer = foot?.querySelector<HTMLElement>('[data-spawn-layer]');
 if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const wings = cursorFly.querySelector<HTMLElement>('[data-cursor-wings]')!;
   foot.dataset.flyCursor = '';
-  let x = 0, y = 0, tx = 0, ty = 0, tilt = 0, raf = 0, inside = false, last = 0;
+  let x = 0, y = 0, tx = 0, ty = 0, tilt = 0, raf = 0, inside = false, last = 0, lastOp = '';
   let pulseUntil = 0, pulsePeak = 1.18;
+  // Keep paused while hidden (display: none) so Chromium never runs 60fps main-thread ticks offscreen.
   const flapping = wings.animate([{ scale: '1 1' }, { scale: '0.3 1' }], { duration: 140, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+  flapping.pause();
   const tick = (t: number) => {
     const dt = Math.min(48, t - (last || t));
     last = t;
@@ -813,7 +934,7 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
       const p = 1 - (pulseUntil - t) / 240;
       pop = 1 + Math.sin(p * Math.PI) * (pulsePeak - 1);
     }
-    cursorFly.style.transform = `translate(${x - 17}px, ${y - 17 + bob}px) rotate(${tilt}deg) scale(${pop.toFixed(3)})`;
+    cursorFly.style.transform = `translate3d(${(x - 17).toFixed(1)}px, ${(y - 17 + bob).toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${pop.toFixed(3)})`;
     raf = inside ? requestAnimationFrame(tick) : 0;
   };
   foot.addEventListener('pointermove', (e) => {
@@ -822,20 +943,29 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
     // Over the floating card the normal pointer returns; over links outside it fades softly.
     const onCard = !!(e.target as HTMLElement).closest('[data-foot-card]');
     const onControl = onCard || !!(e.target as HTMLElement).closest('a, button');
-    cursorFly.style.opacity = onCard ? '0' : onControl ? '0.55' : '1';
+    const nextOp = onCard ? '0' : onControl ? '0.55' : '1';
+    if (nextOp !== lastOp) {
+      lastOp = nextOp;
+      cursorFly.style.opacity = nextOp;
+      if (onCard) flapping.pause();
+      else if (inside) flapping.play();
+    }
     if (!inside) {
       inside = true;
       x = tx;
       y = ty;
       cursorFly.hidden = false;
+      if (!onCard) flapping.play();
       last = 0;
       raf = requestAnimationFrame(tick);
     }
-  });
+  }, { passive: true });
   foot.addEventListener('pointerleave', () => {
     inside = false;
     cursorFly.hidden = true;
+    flapping.pause();
     cancelAnimationFrame(raf);
+    raf = 0;
   });
 
   // ── Click in the foot's sky to release a butterfly (spam-proof) ─────────────────────
@@ -1153,8 +1283,6 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
       el.style.width = `${size}px`;
       el.style.height = `${size}px`;
       const targetOp = depthPlane === 'near' ? 0.84 : depthPlane === 'far' ? 0.76 : 1;
-      if (depthPlane === 'near') el.style.filter = 'blur(2.4px)';
-      else if (depthPlane === 'far') el.style.filter = 'blur(1.5px)';
 
       const wImg = document.createElement('img');
       wImg.src = tintedWings(sp, palIdx, flipped);
@@ -1755,17 +1883,18 @@ for (const send of document.querySelectorAll<HTMLAnchorElement>('[data-send-to-m
       if (shown) spy();
     }, { threshold: 0.05 }).observe(cover);
 
+    const mobile = matchMedia('(max-width: 760px)');
     let spyQueued = false;
     const spy = () => {
       spyQueued = false;
-      if (!shown || !sections.length) return;
+      if (!shown || !mobile.matches || !sections.length) return;
       const pivot = innerHeight * 0.34;
       let pick = sections[0].id;
       for (const sec of sections) if (sec.getBoundingClientRect().top <= pivot) pick = sec.id;
       setActive(pick);
     };
     addEventListener('scroll', () => {
-      if (!spyQueued) (spyQueued = true), requestAnimationFrame(spy);
+      if (mobile.matches && shown && !spyQueued) (spyQueued = true), requestAnimationFrame(spy);
     }, { passive: true });
 
     for (const btn of $$<HTMLButtonElement>('[data-jump]', bar)) {
@@ -1842,33 +1971,54 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
   thumb.setAttribute('data-scrollbar-thumb', '');
   bar.append(thumb);
 
-  let mounted = false, raf = 0, idleTimer = 0;
+  let mounted = false, raf = 0, idleTimer = 0, isIdle = true, isHidden = false;
   let dragging = false, hovering = false, dragStartY = 0, dragStartScroll = 0;
-  let trackH = 0, thumbH = 44, maxScroll = 0, maxTravel = 0;
+  let trackH = 0, thumbH = 0, maxScroll = 0, maxTravel = 0, lastY = -1;
 
-  const paint = () => {
+  const move = () => {
     raf = 0;
-    const docH = document.documentElement.scrollHeight;
-    maxScroll = Math.max(0, docH - innerHeight);
-    if (maxScroll < 2) return bar.setAttribute('data-hidden', '');
-    bar.removeAttribute('data-hidden');
-    trackH = bar.clientHeight;
-    thumbH = Math.max(44, Math.min(trackH, Math.round((innerHeight / docH) * trackH)));
-    maxTravel = Math.max(1, trackH - thumbH);
+    if (isHidden || !maxScroll) return;
     const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
     const y = Math.round(ratio * maxTravel);
-    thumb.style.height = `${thumbH}px`;
-    thumb.style.translate = `0 ${y}px`;
+    if (y !== lastY) {
+      lastY = y;
+      thumb.style.translate = `0 ${y}px`;
+    }
+  };
+
+  // Layout metrics only change on resize / document height changes, never during normal scrolling.
+  const measure = () => {
+    if (!desktop.matches || !mounted) return;
+    const docH = document.documentElement.scrollHeight;
+    maxScroll = Math.max(0, docH - innerHeight);
+    const hide = maxScroll < 2;
+    if (hide !== isHidden) {
+      isHidden = hide;
+      bar.toggleAttribute('data-hidden', hide);
+    }
+    if (hide) return;
+    trackH = bar.clientHeight;
+    const nextThumbH = Math.max(44, Math.min(trackH, Math.round((innerHeight / docH) * trackH)));
+    if (nextThumbH !== thumbH) {
+      thumbH = nextThumbH;
+      thumb.style.height = `${thumbH}px`;
+    }
+    maxTravel = Math.max(1, trackH - thumbH);
+    lastY = -1;
+    move();
   };
 
   const schedule = () => {
-    if (!raf) raf = requestAnimationFrame(paint);
+    if (!raf) raf = requestAnimationFrame(move);
   };
 
   const wake = (ms = 1100) => {
-    bar.dataset.idle = 'false';
+    if (isIdle) {
+      isIdle = false;
+      bar.dataset.idle = 'false';
+    }
     clearTimeout(idleTimer);
-    if (!dragging && !hovering) idleTimer = window.setTimeout(() => (bar.dataset.idle = 'true'), ms);
+    if (!dragging && !hovering) idleTimer = window.setTimeout(() => ((isIdle = true), (bar.dataset.idle = 'true')), ms);
   };
 
   const syncMode = () => {
@@ -1878,7 +2028,7 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
         mounted = true;
       }
       document.documentElement.setAttribute('data-custom-scroll', '');
-      paint();
+      measure();
       if (still || scrollY > 0) wake(1400);
     } else {
       document.documentElement.removeAttribute('data-custom-scroll');
@@ -1891,8 +2041,8 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
     schedule();
     wake();
   }, { passive: true });
-  addEventListener('resize', () => desktop.matches && schedule(), { passive: true });
-  new ResizeObserver(() => desktop.matches && schedule()).observe(document.documentElement);
+  addEventListener('resize', measure, { passive: true });
+  new ResizeObserver(measure).observe(document.documentElement);
   desktop.addEventListener('change', syncMode);
 
   bar.addEventListener('pointerenter', () => {

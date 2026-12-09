@@ -66,7 +66,8 @@ const s = stylex.create({
 
   // Layout
   wrap: { width: '100%', maxWidth: 1280, marginInline: 'auto', paddingInline: 'clamp(20px, 5vw, 72px)', position: 'relative' },
-  spread: { position: 'relative', paddingBlock: { default: 'clamp(56px, 7vw, 96px)', [MOBILE]: 44 }, scrollMarginTop: { default: 0, [MOBILE]: 52 }, overflow: 'clip' },
+  spread: { position: 'relative', paddingBlock: { default: 'clamp(56px, 7vw, 96px)', [MOBILE]: 44 }, scrollMarginTop: { default: 0, [MOBILE]: 52 }, overflow: 'clip', contain: 'layout style' },
+  paperBody: { backgroundColor: ink.paper, backgroundImage: tex.paper, backgroundSize: '64px 64px' },
   spreadGap72: { gap: { default: 'clamp(40px, 6vw, 72px)', [MOBILE]: 26 } },
   spreadGap64: { gap: { default: 'clamp(40px, 6vw, 64px)', [MOBILE]: 26 } },
   menuIntro: { gridArea: 'intro', gap: { default: 30, [MOBILE]: 20 } },
@@ -94,7 +95,7 @@ const s = stylex.create({
   masthead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, position: 'relative', zIndex: 2 },
   nav: { display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2.4vw, 32px)', fontSize: 13, [MOBILE]: { display: 'none' } },
   navLink: { color: ink.i12, textDecoration: 'none', paddingBlock: 6, backgroundImage: 'linear-gradient(rgb(42 26 22 / 0.0), rgb(42 26 22 / 0.0))', textDecorationLine: { default: 'none', [HOVER]: { default: 'none', ':hover': 'underline' } }, textDecorationThickness: '1.5px', textUnderlineOffset: '5px' },
-  coverBody: { paddingTop: { default: 'clamp(48px, 7vw, 104px)', [MOBILE]: 22 }, display: 'flex', flexDirection: 'column', gap: { default: 28, [MOBILE]: 16 }, position: 'relative', zIndex: 2, maxWidth: 'min(1000px, 72%)', [NARROW]: { maxWidth: '100%' } },
+  coverBody: { paddingTop: { default: 'clamp(48px, 7vw, 104px)', [MOBILE]: 22 }, display: 'flex', flexDirection: 'column', gap: { default: 28, [MOBILE]: 16 }, position: 'relative', zIndex: 2, isolation: 'isolate', maxWidth: 'min(1000px, 72%)', [NARROW]: { maxWidth: '100%' } },
   coverTitle: {
     fontSize: { default: 'clamp(40px, 5.5vw, 92px)', [MOBILE]: 'clamp(26px, 7.6vw, 38px)' },
     whiteSpace: { default: 'nowrap', [MOBILE]: 'normal' },
@@ -117,7 +118,7 @@ const s = stylex.create({
   keysWords: { fontFamily: font.brush, fontSize: { default: 22, [MOBILE]: 18 }, lineHeight: 1, color: ink.i12, paddingBottom: { default: 6, [MOBILE]: 0 } },
   // Butterflies may loop past the plate's right edge: cut them there, never widen the page.
   // Only sideways, so the garden still stands below the plate.
-  coverClip: { overflowX: 'clip' },
+  coverClip: { position: 'relative', zIndex: 2, overflowX: 'clip' },
   // The cover's pause button: About's paper disc, in the plate's bottom left corner, a 32px target.
   airPause: {
     position: 'absolute',
@@ -148,7 +149,7 @@ const s = stylex.create({
   stepButton: { display: 'block', padding: '2px 0', margin: 0, borderWidth: 0, backgroundColor: 'transparent', textAlign: 'start', cursor: 'pointer', color: 'inherit', font: 'inherit' },
   // A thin pen track under each step; the playing step's fills as the video goes.
   stepTrack: { position: 'relative', display: 'block', height: 2, maxWidth: { default: 260, [MOBILE]: '100%' }, backgroundColor: 'rgb(42 26 22 / 0.14)', overflow: 'hidden' },
-  stepBar: { position: 'absolute', inset: 0, backgroundColor: ink.pinkText, transformOrigin: '0 50%', scale: 'var(--p, 0) 1' },
+  stepBar: { position: 'absolute', inset: 0, backgroundColor: ink.pinkText, transformOrigin: '0 50%', transform: 'scaleX(0)' },
   stepTitle: { fontFamily: font.brush, fontSize: { default: 28, [MOBILE]: 23 }, lineHeight: 1, color: ink.i12, display: 'flex', alignItems: 'center', gap: { default: 12, [MOBILE]: 8 }, flexWrap: 'wrap' },
   stepText: { fontSize: { default: 14, [MOBILE]: 13.5 }, lineHeight: { default: 1.65, [MOBILE]: 1.55 }, color: ink.i11, margin: 0, maxWidth: { default: '44ch', [MOBILE]: 'none' } },
   caption: { fontSize: { default: 12, [MOBILE]: 11.5 }, color: ink.i10, marginTop: { default: 18, [MOBILE]: 12 }, display: 'flex', gap: 10, alignItems: { default: 'baseline', [MOBILE]: 'center' } },
@@ -574,11 +575,9 @@ const s = stylex.create({
     right: 0,
     zIndex: 25,
     flexDirection: 'column',
-    backgroundColor: 'rgb(255 252 249 / 0.96)',
+    backgroundColor: 'rgb(255 252 249 / 0.98)',
     backgroundImage: tex.paper,
     backgroundSize: '64px 64px',
-    backdropFilter: 'blur(8px)',
-    WebkitBackdropFilter: 'blur(8px)',
     boxShadow: '0 8px 20px -14px rgb(42 26 22 / 0.45)',
     paddingTop: 'max(6px, env(safe-area-inset-top))',
   },
@@ -698,7 +697,7 @@ function Cover() {
             <span data-cover-cloud {...withEnter(ENTER.cloudBank, coverCloud('bank', 'right', 'bottom', -31, 'var(--sink)'))}>
               <CoverCloud name="bank" />
             </span>
-            <Dust seed={21} count={30} area={[38, 100, 12, 92]} />
+            <Dust seed={21} count={16} area={[38, 100, 12, 92]} />
             <Petals seed={33} count={5} band={[16, 64]} />
           </div>
           {/* Before sunrise: the night over the sky, lifting as the cover comes in (Entry.ts). */}
@@ -780,8 +779,8 @@ function Cover() {
             <span {...withEnter(ENTER.closeFly, { position: 'absolute', inset: 0 })}>
               {FLUTTER.map((f, i) => (
                 <span key={i} data-close-box data-air-wide={f.wide ? undefined : ''} data-air-full={f.wide ? '' : undefined} style={f.box}>
-                  <span data-close-path data-flutter style={{ width: f.size, ['--round' as string]: `${f.round}s`, ['--from' as string]: `${f.from}s`, ['--way' as string]: f.back ? 'reverse' : 'normal', ['--flap' as string]: `${f.flap}ms`, ['--hue' as string]: `${f.hue ?? 0}deg` }}>
-                    <CloseButterfly sprite={f.sprite} />
+                  <span data-close-path data-flutter style={{ width: f.size, ['--round' as string]: `${f.round}s`, ['--from' as string]: `${f.from}s`, ['--way' as string]: f.back ? 'reverse' : 'normal', ['--flap' as string]: `${f.flap}ms` }}>
+                    <CloseButterfly sprite={f.sprite} hue={f.hue ?? 0} />
                   </span>
                 </span>
               ))}
@@ -2067,7 +2066,7 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
 
 function Questions() {
   return (
-    <section id="questions" aria-labelledby="questions-title" {...stylex.props(s.spread, qa.plate)} data-sway-field>
+    <section id="questions" aria-labelledby="questions-title" {...stylex.props(s.spread, qa.plate, tornEdge.tornClip)} data-sway-field>
       <BranchLayer depth="far" />
       <div {...stylex.props(s.wrap, s.stack, qa.above)} style={{ gap: 'clamp(32px, 5vw, 56px)' }}>
         <RunningHead seed={91} cols={['Questions']} />
@@ -2182,17 +2181,19 @@ export function Page() {
         <div aria-hidden {...stylex.props(tornEdge.shadow)}>
           <div {...stylex.props(tornEdge.fill, tornEdge.green)} />
         </div>
-        <div {...stylex.props(tornEdge.sheet)} data-sheet>
+        <div {...stylex.props(tornEdge.sheetPlain)} data-sheet>
           <Cover />
           <main>
-            <Moment />
-            <Tones />
-            <Private />
-            <Yours />
-            <MenuBar />
-            <Install />
-            {/* What's new (the shelf of versions) is off for now; WhatsNew above still builds it. */}
-            {/* <WhatsNew /> */}
+            <div {...stylex.props(s.paperBody)}>
+              <Moment />
+              <Tones />
+              <Private />
+              <Yours />
+              <MenuBar />
+              <Install />
+              {/* What's new (the shelf of versions) is off for now; WhatsNew above still builds it. */}
+              {/* <WhatsNew /> */}
+            </div>
             <Questions />
           </main>
         </div>

@@ -73,6 +73,15 @@ export const tornEdge = stylex.create({
     backgroundSize: '64px 64px',
     clipPath: { default: TORN_FOOT_DESKTOP, [MOBILE]: TORN_FOOT_MOBILE },
   },
+  // Landing sheet wrapper: omits full-page clip-path so only #questions carries the 14px torn
+  // bottom polygon instead of forcing a 9400px clip-mask render pass over the entire document.
+  sheetPlain: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  tornClip: {
+    clipPath: { default: TORN_FOOT_DESKTOP, [MOBILE]: TORN_FOOT_MOBILE },
+  },
   clip: { overflow: 'clip' },
 });
 
