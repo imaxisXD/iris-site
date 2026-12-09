@@ -481,12 +481,14 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 [data-foot-card] [data-penlink] { font-size: inherit !important; }
 
 /* Card bottom-left `IRIS` wordmark & perched butterflies: aligned flush with the card's left
-   margin and tucked ~38% behind the overlapping green left hill (`z:3` behind `fg` `z:4`). */
+   margin and tucked ~48% behind the overlapping green left hill (`z:3` behind `fg` `z:4`).
+   Tracks `(scene-rise - card-rise)` during scroll parallax so it stays rooted behind the hill
+   crest through dawn and night if scrolled back up, never floating detached over paper. */
 [data-foot-iris],
 [data-foot-flies] {
   left: 44px;
   bottom: calc(var(--scene-overlap) + var(--card-skirt, 0px) - 0.36em);
-  translate: 0 0;
+  translate: 0 calc((1 - var(--reveal, 1)) * (var(--scene-rise, 0px) - var(--card-rise, 0px)));
   font-size: 98px;
 }
 /* Remove unclipped tex.screen rectangle on hollow R & S ::before shadows so zero pale box shows over meadow/night grass. */
