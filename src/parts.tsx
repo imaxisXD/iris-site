@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import assets from './assets.json';
 import { links, windows } from './content';
-import { HandRect, PenArrow, PenRule, Printed, markerMask, printed, ribbonMask, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
+import { HandRect, PenArrow, PenRule, Printed, markerMask, penLinkStrokeBg, printed, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
 import { font, ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -463,38 +463,68 @@ export function Marked({ children, seed, color = 'pink' }: { children: ReactNode
 
 const pl = stylex.create({
   link: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 6,
+    display: 'inline',
     color: ink.i12,
     textDecoration: 'none',
     fontSize: 14,
-    transitionProperty: 'transform',
-    transitionDuration: '150ms',
-    ':active': { transform: 'scale(0.98)' },
+    lineHeight: 1.5,
   },
-  // Its own layer, so the ribbon can swell behind the words on hover (global.css).
-  words: { position: 'relative', paddingBottom: 4, isolation: 'isolate' },
-  ribbon: { position: 'absolute', zIndex: -1, left: 0, right: 0, bottom: -3, height: 6 },
-  arrow: { display: 'inline-flex', transform: 'translateY(-2px)' },
+  // Inline with box-decoration-break: clone so if a link wraps across lines, every wrapped line
+  // gets its own crisp dip-pen underline and the trailing ↗ stays glued to the final word.
+  words: {
+    position: 'relative',
+    display: 'inline',
+    paddingBottom: 4,
+    backgroundRepeat: 'no-repeat',
+    boxDecorationBreak: 'clone',
+    WebkitBoxDecorationBreak: 'clone',
+  },
+  tail: { whiteSpace: 'nowrap' },
+  arrow: { display: 'inline-flex', verticalAlign: '-0.12em', marginLeft: 4 },
 });
-/** Words with a printed pink pen stroke under them, and the turned-up arrow when they leave.
- *  On a pink plate the stroke is printed in another ink (`ribbon`), or it would vanish. */
+/** Words with a hand-drawn dip-pen underline that deepens and swells on hover, and the turned-up
+ *  arrow when they leave. On colored plates the stroke prints in another ink (`ribbon`). */
 export function PenLink({ href, children, out = true, ribbon = 'pink', seed }: { href: string; children: ReactNode; out?: boolean; ribbon?: InkName; seed?: number }) {
   const s = seed ?? seedOf(typeof children === 'string' ? children : href);
+  let lead: ReactNode = children;
+  let last: string | null = null;
+  if (out && typeof children === 'string') {
+    const idx = children.lastIndexOf(' ');
+    if (idx > 0) {
+      lead = children.slice(0, idx + 1);
+      last = children.slice(idx + 1);
+    }
+  }
+  const arrowEl = out ? (
+    <span data-penlink-arrow {...stylex.props(pl.arrow)}>
+      <PenArrow up size={15} />
+    </span>
+  ) : null;
   return (
-    <a href={href} {...stylex.props(pl.link)} {...(out ? { rel: 'noopener' } : {})} data-penlink>
-      <span {...stylex.props(pl.words)}>
-        {children}
-        <span aria-hidden data-penlink-ribbon {...stylex.props(pl.ribbon)}>
-          <Printed mask={ribbonMask(s)} color={ribbon} />
-        </span>
+    <a href={href} {...stylex.props(pl.link)} {...(out ? { rel: 'noopener' } : {})} data-penlink data-penlink-ribbon-color={ribbon}>
+      <span
+        data-penlink-words=""
+        {...stylex.props(pl.words)}
+        style={{
+          ['--pl-rest' as string]: penLinkStrokeBg(s, ribbon, 'rest'),
+          ['--pl-hover' as string]: penLinkStrokeBg(s, ribbon, 'hover'),
+        }}
+      >
+        {last ? (
+          <>
+            {lead}
+            <span {...stylex.props(pl.tail)}>
+              {last}
+              {arrowEl}
+            </span>
+          </>
+        ) : (
+          <>
+            {children}
+            {arrowEl}
+          </>
+        )}
       </span>
-      {out && (
-        <span data-penlink-arrow {...stylex.props(pl.arrow)}>
-          <PenArrow up size={16} />
-        </span>
-      )}
     </a>
   );
 }

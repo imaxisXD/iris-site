@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { links } from './content';
 import { roughRings, Stub } from './Footer';
 import { GetIris, PageTitle, PenLink, Platforms, Wordmark } from './parts';
-import { markerMask, Printed, seedOf } from './pen';
+import { blotMask, dipPenStyle, Printed, ribbonMask, seedOf } from './pen';
 import { ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -89,7 +89,7 @@ export const tornEdge = stylex.create({
 const c = stylex.create({
   wrap: { position: 'relative', width: '100%', maxWidth: 1280, marginInline: 'auto', paddingInline: 'clamp(20px, 5vw, 72px)' },
 
-  // ── Masthead: stays clean on paper, single row on phones, active marker swipe on current page.
+  // ── Masthead: stays clean on paper, single row on phones, Nib & Pool dip-pen link states.
   masthead: {
     display: 'flex',
     alignItems: 'center',
@@ -108,35 +108,33 @@ const c = stylex.create({
   },
   nav: {
     display: 'flex',
-    alignItems: 'center',
+    alignItems: 'baseline',
     gap: { default: 'clamp(14px, 2.4vw, 28px)', [MOBILE]: 14 },
-    fontSize: { default: null, [MOBILE]: 12.5 },
+    fontSize: { default: 14, [MOBILE]: 12.5 },
   },
-  navItem: { whiteSpace: 'nowrap', flex: 'none' },
-  desktopOnly: { display: { default: 'inline-flex', [MOBILE]: 'none' }, whiteSpace: 'nowrap', flex: 'none' },
-  labelDesktop: { display: { default: 'inline', [MOBILE]: 'none' } },
-  labelMobile: { display: { default: 'none', [MOBILE]: 'inline' } },
-  current: {
+  navItem: {
     position: 'relative',
-    display: 'inline-flex',
-    alignItems: 'center',
+    display: 'inline-block',
     isolation: 'isolate',
-    whiteSpace: 'nowrap',
-    fontSize: 14,
+    lineHeight: '20px',
+    paddingBlock: '4px 6px',
+    fontWeight: 450,
     color: ink.i12,
     textDecoration: 'none',
-    paddingBottom: 4,
-    ':focus-visible': { outline: `2px solid ${ink.pinkText}`, outlineOffset: 3, borderRadius: 2 },
+    whiteSpace: 'nowrap',
+    flex: 'none',
   },
-  currentMark: {
-    position: 'absolute',
-    left: '-0.12em',
-    right: 0,
-    bottom: 2,
-    height: '55%',
-    zIndex: -1,
-    pointerEvents: 'none',
-  },
+  desktopOnly: { display: { default: 'inline-block', [MOBILE]: 'none' } },
+  navActive: { fontWeight: 560 },
+  navLabel: { position: 'relative', zIndex: 1 },
+  labelDesktop: { display: { default: 'inline', [MOBILE]: 'none' } },
+  labelMobile: { display: { default: 'none', [MOBILE]: 'inline' } },
+  // Positioned from the measured 19px Martian Mono baseline inside the 30px nav box (both 14px & 12.5px).
+  nlThin: { position: 'absolute', left: 0, right: 0, top: 22, height: 3, zIndex: -1, pointerEvents: 'none' },
+  nlThick: { position: 'absolute', left: 0, right: 0, top: 21, height: 4, zIndex: -1, pointerEvents: 'none' },
+  nlHoverBlot: { position: 'absolute', right: -2, top: 21, width: 4.5, height: 4, zIndex: -1, pointerEvents: 'none' },
+  nlActive: { position: 'absolute', left: -1, right: -1, top: 21, height: 4.5, zIndex: -1, pointerEvents: 'none' },
+  nlActiveBlot: { position: 'absolute', right: -2.5, top: 20.5, width: 6.5, height: 5.5, zIndex: -1, pointerEvents: 'none' },
 
   // ── Static back-cover footer: riso sky plate, calm static composition, zero animation.
   foot: {
@@ -230,7 +228,69 @@ export function ContentSheet({ edge, children }: { edge: SheetEdge; children: Re
   );
 }
 
-/** Shared masthead across all 20 content pages: single-row on mobile, active marker swipe. */
+function NavItem({
+  href,
+  label,
+  seed,
+  active,
+  desktopOnly = false,
+}: {
+  href?: string;
+  label: ReactNode;
+  seed: number;
+  active?: 'page' | 'true';
+  desktopOnly?: boolean;
+}) {
+  const marks = active ? (
+    <>
+      <span aria-hidden data-nl-act="" {...stylex.props(c.nlActive)}>
+        <Printed mask="" color="pinkText" style={dipPenStyle(seed)} />
+      </span>
+      <span aria-hidden data-nl-ablot="" {...stylex.props(c.nlActiveBlot)}>
+        <Printed mask={blotMask} color="pinkText" />
+      </span>
+    </>
+  ) : (
+    <>
+      <span aria-hidden data-nl-thin="" {...stylex.props(c.nlThin)}>
+        <Printed mask={ribbonMask(seed, 1)} color="pink" />
+      </span>
+      <span aria-hidden data-nl-thick="" {...stylex.props(c.nlThick)}>
+        <Printed mask={ribbonMask(seed, 1.35)} color="pink" />
+      </span>
+      <span aria-hidden data-nl-hblot="" {...stylex.props(c.nlHoverBlot)}>
+        <Printed mask={blotMask} color="pink" />
+      </span>
+    </>
+  );
+
+  const inner = (
+    <>
+      {marks}
+      <span {...stylex.props(c.navLabel)}>{label}</span>
+    </>
+  );
+
+  if (active === 'page' || !href) {
+    return (
+      <span aria-current="page" data-navlink="active" {...stylex.props(c.navItem, c.navActive, desktopOnly && c.desktopOnly)}>
+        {inner}
+      </span>
+    );
+  }
+  return (
+    <a
+      href={href}
+      aria-current={active}
+      data-navlink={active ? 'active' : ''}
+      {...stylex.props(c.navItem, active && c.navActive, desktopOnly && c.desktopOnly)}
+    >
+      {inner}
+    </a>
+  );
+}
+
+/** Shared masthead across all 20 content pages: single-row on mobile, baseline-locked Nib & Pool states. */
 export function ContentHeader({ current }: { current: ContentPageKind }) {
   const privacyLabel = (
     <>
@@ -244,51 +304,20 @@ export function ContentHeader({ current }: { current: ContentPageKind }) {
         <Wordmark size="1em" />
       </a>
       <nav aria-label="Iris" {...stylex.props(c.nav)}>
-        <span {...stylex.props(c.desktopOnly)}>
-          <PenLink href="/#moment" out={false}>
-            How it works
-          </PenLink>
-        </span>
-        <span {...stylex.props(c.navItem)}>
-          <PenLink href="/#install" out={false}>
-            Install
-          </PenLink>
-        </span>
-        {current === 'hub' ? (
-          <span aria-current="page" {...stylex.props(c.current)}>
-            <span aria-hidden {...stylex.props(c.currentMark)}>
-              <Printed mask={markerMask(seedOf('Guides'))} color="pink" />
-            </span>
-            Guides
-          </span>
-        ) : current === 'guide' ? (
-          <a href="/guides/" aria-current="true" {...stylex.props(c.current)}>
-            <span aria-hidden {...stylex.props(c.currentMark)}>
-              <Printed mask={markerMask(seedOf('Guides'))} color="pink" />
-            </span>
-            Guides
-          </a>
-        ) : (
-          <span {...stylex.props(c.navItem)}>
-            <PenLink href="/guides/" out={false}>
-              Guides
-            </PenLink>
-          </span>
-        )}
-        {current === 'tool' ? (
-          <span aria-current="page" {...stylex.props(c.current)}>
-            <span aria-hidden {...stylex.props(c.currentMark)}>
-              <Printed mask={markerMask(seedOf('Privacy check'))} color="pink" />
-            </span>
-            {privacyLabel}
-          </span>
-        ) : (
-          <span {...stylex.props(c.navItem)}>
-            <PenLink href="/tools/grammar-privacy-checker/" out={false} seed={seedOf('Privacy check')}>
-              {privacyLabel}
-            </PenLink>
-          </span>
-        )}
+        <NavItem href="/#moment" label="How it works" seed={seedOf('How it works')} desktopOnly />
+        <NavItem href="/#install" label="Install" seed={seedOf('Install')} />
+        <NavItem
+          href={current === 'hub' ? undefined : '/guides/'}
+          label="Guides"
+          seed={seedOf('Guides')}
+          active={current === 'hub' ? 'page' : current === 'guide' ? 'true' : undefined}
+        />
+        <NavItem
+          href={current === 'tool' ? undefined : '/tools/grammar-privacy-checker/'}
+          label={privacyLabel}
+          seed={seedOf('Privacy check')}
+          active={current === 'tool' ? 'page' : undefined}
+        />
       </nav>
     </header>
   );

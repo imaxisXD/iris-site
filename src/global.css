@@ -602,21 +602,46 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 [data-phone-panel][data-zoomed] [role="tablist"] { column-gap: 10px; flex-wrap: nowrap; }
 [data-phone-panel][data-zoomed] [data-panel] p { font-size: 16px; }
 
-/* A pen link (parts.tsx, PenLink) under the pointer or the keyboard: its brush ribbon swells up
-   behind the words like a marker swipe (its stroke fills the middle 40% of its box, so the box
-   runs past the words), and a link off the site nudges its ↗ up and out. */
-/* The brush stretches to its box (its mask would keep its own 20:1 shape), so it can swell. */
-[data-penlink-ribbon] > span { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-[data-penlink-ribbon] { transition: height 220ms cubic-bezier(0.23, 1, 0.32, 1), bottom 220ms cubic-bezier(0.23, 1, 0.32, 1); }
-[data-penlink-arrow] { transition: translate 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+/* Masthead navigation links (ContentChrome.tsx — Nib & Pool):
+   Rest shows a quiet 3px pink ribbon; hover swells nib pressure (4px pink + lift blot);
+   active settles into a full-bodied berry dip-pen stroke + 6×5px ink pool (8.13:1). */
+[data-navlink]:focus-visible { outline: 2px solid rgb(142 36 83); outline-offset: 4px; border-radius: 2px; }
+[data-nl-thin] { opacity: 0.68; transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-nl-thick] { opacity: 0; transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-nl-hblot] { opacity: 0; transform: translate(-2px, 0); transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-nl-ablot] { opacity: 0.85; transition: opacity 120ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (hover: hover) {
-  [data-penlink]:hover [data-penlink-ribbon] { height: 1.5em; bottom: -0.15em; }
+  [data-navlink=""]:hover [data-nl-thin] { opacity: 0; }
+  [data-navlink=""]:hover [data-nl-thick] { opacity: 0.85; }
+  [data-navlink=""]:hover [data-nl-hblot] { opacity: 0.85; transform: translate(0, 0); }
+  a[data-navlink="active"]:hover [data-nl-ablot] { opacity: 1; transform: translateX(1.5px); }
+}
+[data-navlink=""]:focus-visible [data-nl-thin] { opacity: 0; }
+[data-navlink=""]:focus-visible [data-nl-thick] { opacity: 0.85; }
+[data-navlink=""]:focus-visible [data-nl-hblot] { opacity: 0.85; transform: translate(0, 0); }
+a[data-navlink="active"]:focus-visible [data-nl-ablot] { opacity: 1; transform: translateX(1.5px); }
+
+/* Inline pen links (parts.tsx, PenLink — Nib & Pool prose):
+   Baked SVG fills repeat cleanly across wrapped lines via box-decoration-break: clone,
+   deepening and swelling from 4px pink to 5px berry (or paper on colored plates) on hover,
+   while outbound links nudge their ↗ up and out. */
+[data-penlink-words] {
+  background-image: var(--pl-rest);
+  background-size: 100% 4px;
+  background-position: 0 calc(100% - 1px);
+  transition: background-size 160ms cubic-bezier(0.23, 1, 0.32, 1), background-position 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-penlink-arrow] { transition: translate 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) {
+  [data-penlink]:hover [data-penlink-words] { background-image: var(--pl-hover); background-size: 100% 5px; background-position: 0 100%; }
   [data-penlink]:hover [data-penlink-arrow] { translate: 2px -2px; }
 }
-[data-penlink]:focus-visible [data-penlink-ribbon] { height: 1.5em; bottom: -0.15em; }
+[data-penlink]:focus-visible [data-penlink-words] { background-image: var(--pl-hover); background-size: 100% 5px; background-position: 0 100%; }
 [data-penlink]:focus-visible [data-penlink-arrow] { translate: 2px -2px; }
 @media (prefers-reduced-motion: reduce) {
-  [data-penlink-ribbon], [data-penlink-arrow] { transition: none; }
+  [data-nl-thin], [data-nl-thick], [data-nl-hblot], [data-nl-ablot] { transition: opacity 100ms ease; }
+  [data-nl-hblot], a[data-navlink="active"]:hover [data-nl-ablot], a[data-navlink="active"]:focus-visible [data-nl-ablot] { transform: none; }
+  [data-penlink-words], [data-penlink-arrow] { transition: none; }
 }
 
 /* ── The cover's entry (Entry.ts: its storyboard, TIMING and springs) ─────────────────────

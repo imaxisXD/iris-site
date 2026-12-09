@@ -67,6 +67,7 @@ export const printed = stylex.create({
   ink: { backgroundColor: ink.i12, backgroundImage: tex.inkDark },
   espresso: { backgroundColor: ink.espresso, backgroundImage: tex.inkDark },
   pink: { backgroundColor: ink.pink },
+  pinkText: { backgroundColor: ink.pinkText, backgroundImage: tex.inkDark },
   platePink: { backgroundColor: ink.platePink },
   rose: { backgroundColor: ink.rose },
   red: { backgroundColor: ink.red },
@@ -152,13 +153,74 @@ export function markerMask(seed: number) {
   return svgUrl('0 0 200 42', `<path fill-rule='evenodd' d='${d}${holes}'/>`);
 }
 
-/** A tapering pen stroke with body, for a link's underline. */
-export function ribbonMask(seed: number) {
+/** A tapering dip-pen stroke with body, for a link's underline (`swell > 1` adds nib pressure). */
+export function ribbonMask(seed: number, swell = 1) {
   const r = rng(Math.abs(seed) % 12);
-  const mid = drift(r, 0, 200, 5, 2.4, 25);
-  const upper = mid.map(([x, y], i) => [x, y - 0.6 - 1.8 * Math.sin((Math.PI * i) / (mid.length - 1))] as [number, number]);
-  const lower = mid.map(([x, y], i) => [x, y + 0.6 + 1.4 * Math.sin((Math.PI * i) / (mid.length - 1))] as [number, number]).reverse();
+  const mid = drift(r, 0, 200, 5, 2.2, 25);
+  const upper = mid.map(([x, y], i) => [x, y - (0.55 + 1.55 * swell * Math.sin((Math.PI * i) / (mid.length - 1)))] as [number, number]);
+  const lower = mid.map(([x, y], i) => [x, y + (0.55 + 1.25 * swell * Math.sin((Math.PI * i) / (mid.length - 1)))] as [number, number]).reverse();
   return svgUrl('0 0 200 10', `<path d='${smooth(upper)}${line(lower).replace('M', 'L')}Z'/>`);
+}
+
+/** An organic ink drop pooled where the dip-pen nib lifts off the paper. */
+export const blotMask = svgUrl(
+  '0 0 16 14',
+  `<path d='M1.0,6.8C0.8,2.9 4.4,0.6 8.5,0.8C12.7,1.0 15.4,4.0 15.0,7.7C14.6,11.2 11.2,13.5 6.9,13.2C2.9,12.8 1.2,10.2 1.0,6.8Z'/>`,
+);
+
+/** Three-part non-stretching dip-pen stroke for active masthead items: 1px tapered hairline entry,
+ *  full-pressure middle filling ~80% of its height, and a rounded lift end that joins `blotMask`. */
+export function dipPenStyle(seed: number): CSSProperties {
+  const r = rng((Math.abs(seed) % 12) + 109);
+  const mid = drift(r, 0, 200, 5.0, 0.7, 25);
+  const upper = mid.map(([x, y]) => [x, Math.max(0.5, y - 3.9)] as [number, number]);
+  const lower = mid.map(([x, y]) => [x, Math.min(9.5, y + 3.9)] as [number, number]).reverse();
+  const ym0 = mid[0][1];
+  const ym1 = mid[mid.length - 1][1];
+  const left = svgUrl(
+    '0 0 14 10',
+    `<path d='M0,${f(ym0 - 0.6)}Q6,${f(ym0 - 2.6)} 14,${f(ym0 - 3.9)}L14,${f(ym0 + 3.9)}Q6,${f(ym0 + 2.6)} 0,${f(ym0 + 1.0)}Z'/>`,
+  );
+  const middle = svgUrl('0 0 200 10', `<path d='${smooth(upper)}${line(lower).replace('M', 'L')}Z'/>`);
+  const right = svgUrl(
+    '0 0 10 10',
+    `<path d='M0,${f(ym1 - 3.9)}Q6,${f(ym1 - 3.9)} 9.5,${f(ym1 - 0.5)}Q9.5,${f(ym1 + 3.9)} 0,${f(ym1 + 3.9)}Z'/>`,
+  );
+  const lw = 10;
+  const rw = 6;
+  const image = `${left}, ${middle}, ${right}`;
+  const size = `${lw}px 100%, calc(100% - ${lw + rw - 2}px) 100%, ${rw}px 100%`;
+  const position = `0 0, ${lw - 1}px 0, 100% 0`;
+  return { ['--pm' as string]: image, maskSize: size, WebkitMaskSize: size, maskPosition: position, WebkitMaskPosition: position, maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' } as CSSProperties;
+}
+
+const PEN_INK_RGB: Record<InkName, { rest: string; hover: string }> = {
+  ink: { rest: 'rgb(42 26 22 / 0.62)', hover: 'rgb(42 26 22)' },
+  espresso: { rest: 'rgb(100 56 46 / 0.68)', hover: 'rgb(100 56 46)' },
+  pink: { rest: 'rgb(240 134 176 / 0.72)', hover: 'rgb(142 36 83)' },
+  pinkText: { rest: 'rgb(142 36 83 / 0.78)', hover: 'rgb(142 36 83)' },
+  platePink: { rest: 'rgb(236 110 176 / 0.72)', hover: 'rgb(142 36 83)' },
+  rose: { rest: 'rgb(170 102 124 / 0.72)', hover: 'rgb(142 36 83)' },
+  red: { rest: 'rgb(217 67 46 / 0.72)', hover: 'rgb(217 67 46)' },
+  sky: { rest: 'rgb(120 162 220 / 0.75)', hover: 'rgb(120 162 220)' },
+  tan: { rest: 'rgb(196 157 122 / 0.78)', hover: 'rgb(100 56 46)' },
+  crema: { rest: 'rgb(226 200 185 / 0.85)', hover: 'rgb(255 252 249)' },
+  paper: { rest: 'rgb(255 252 249 / 0.78)', hover: 'rgb(255 252 249)' },
+  tape: { rest: 'rgb(224 209 187 / 0.85)', hover: 'rgb(255 252 249)' },
+  green: { rest: 'rgb(30 140 85 / 0.75)', hover: 'rgb(30 140 85)' },
+};
+
+/** Baked-fill dip-pen underline for wrapping inline `PenLink` prose (repeats cleanly on every wrapped line via `box-decoration-break: clone`). */
+export function penLinkStrokeBg(seed: number, ribbon: InkName, state: 'rest' | 'hover') {
+  const r = rng(Math.abs(seed) % 12);
+  const swell = state === 'hover' ? 1.55 : 0.95;
+  const mid = drift(r, 0, 200, 5, 2.0, 25);
+  const upper = mid.map(([x, y], i) => [x, Math.max(0.5, y - (0.55 + 1.45 * swell * Math.sin((Math.PI * i) / (mid.length - 1))))] as [number, number]);
+  const lower = mid
+    .map(([x, y], i) => [x, Math.min(9.5, y + (0.55 + 1.2 * swell * Math.sin((Math.PI * i) / (mid.length - 1))))] as [number, number])
+    .reverse();
+  const fill = PEN_INK_RGB[ribbon][state];
+  return svgUrl('0 0 200 10', `<path fill='${fill}' d='${smooth(upper)}${line(lower).replace('M', 'L')}Z'/>`);
 }
 
 /** A loop of dry brush round something chosen. */
