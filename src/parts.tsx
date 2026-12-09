@@ -21,7 +21,7 @@ const hw = stylex.create({
     display: 'inline-block',
     isolation: 'isolate',
     fontFamily: font.fat,
-    color: ink.i12,
+    color: 'var(--wm-ink, rgb(42 26 22))',
     marginRight: '-0.03em',
   },
   fat: {},
@@ -30,14 +30,14 @@ const hw = stylex.create({
   small: {},
   hollow: {
     color: 'transparent',
-    WebkitTextStroke: 'var(--pen, 0.045em) rgb(42 26 22)',
+    WebkitTextStroke: 'var(--pen, 0.045em) var(--wm-ink, rgb(42 26 22))',
     '::before': {
       content: 'attr(data-l)',
       position: 'absolute',
       left: 0,
       top: 0,
       zIndex: -1,
-      color: ink.pink,
+      color: 'var(--wm-pink, rgb(240 134 176))',
       WebkitTextStroke: '0',
       transform: 'translate(0.05em, 0.04em)',
       backgroundImage: tex.screen,
@@ -71,7 +71,23 @@ const turns: Hand[] = ['sketched', 'fat', 'hollow', 'scribbled'];
 
 /** Every letter drawn its own way, like the zine's GRiND: a big fat first cap, then the
  *  letters take turns; any i is a small lowercase i. Decoration: screen readers skip it. */
-export function HandWord({ word, size, pattern, seed, pen, label }: { word: string; size: string; pattern?: Hand[]; seed?: number; pen?: string; label?: string }) {
+export function HandWord({
+  word,
+  size,
+  pattern,
+  seed,
+  pen,
+  label,
+  letterOffset,
+}: {
+  word: string;
+  size: string;
+  pattern?: Hand[];
+  seed?: number;
+  pen?: string;
+  label?: string;
+  letterOffset?: number;
+}) {
   const r = rng(seed ?? seedOf(word));
   const letters = [...word];
   let turn = 0;
@@ -98,6 +114,7 @@ export function HandWord({ word, size, pattern, seed, pen, label }: { word: stri
           <span
             key={i}
             data-l={shown}
+            data-wm-letter={letterOffset !== undefined ? letterOffset + i : undefined}
             aria-hidden
             {...stylex.props(hw.letter, hw[hand], i === 0 && !pattern && hw.first)}
             style={{ transform: `translateY(${drop.toFixed(3)}em) rotate(${tilt.toFixed(1)}deg)${upright}` }}
@@ -112,26 +129,46 @@ export function HandWord({ word, size, pattern, seed, pen, label }: { word: stri
 
 const wm = stylex.create({
   // As the app's IrisLogo: the doodle I, a little room, then RIS.
-  mark: { display: 'inline-flex', alignItems: 'baseline', gap: '0.01em', lineHeight: 1, color: ink.i12, textDecoration: 'none' },
+  mark: { display: 'inline-flex', alignItems: 'baseline', gap: '0.01em', lineHeight: 1, color: 'var(--wm-ink, rgb(42 26 22))', textDecoration: 'none' },
   // The doodle I with its outline drawn solid, the shadow's hatching closed up, as it prints in the app.
   // The doodle I as the app prints it: a hollow box in a heavy pen, its shadow thickening the
   // left side. Drawn, not set, so it reads the same at every size.
+  iWrap: { display: 'inline-block', lineHeight: 0 },
   i: { display: 'inline-block', height: '0.84em', width: 'auto', overflow: 'visible', alignSelf: 'baseline', translate: '0 0.12em' },
 });
 /** The wordmark: the doodle I, a little room, a hollow R, a small i and a hollow S. */
-export function Wordmark({ size = '40px' }: { size?: string }) {
+export function Wordmark({
+  size = '40px',
+  indexed = false,
+  decorative = false,
+}: {
+  size?: string;
+  indexed?: boolean;
+  decorative?: boolean;
+}) {
   return (
-    <span role="img" aria-label="Iris" {...stylex.props(wm.mark)} style={{ fontSize: size }}>
-      <svg aria-hidden viewBox="0 0 52 100" {...stylex.props(wm.i)}>
-        {/* The doodle I as the app draws it: a wide box in a heavy pen, its shadow a dark strip
-            down the left with the hatching just showing at its edge. */}
-        <path d="M3.4,8 C3,36 3.8,66 3.2,96 L13,96.4 L13.6,7.4 Z" fill="rgb(42 26 22)" />
-        <g stroke="rgb(42 26 22)" strokeWidth={1.8} strokeLinecap="round">
-          {[16, 30, 44, 58, 72, 86].map((y) => <path key={y} d={`M0.8,${y} L4.6,${y + 0.4}`} />)}
-        </g>
-        <path d="M13.4,5.4 C23.6,4.2 37,4.4 47.6,5.2 C48.4,34 47.8,66 48.2,94.8 C37.6,95.6 24.4,95.2 13.8,95.4 C13,66 14,34 13.4,5.4 Z" fill="none" stroke="rgb(42 26 22)" strokeWidth={7.6} strokeLinejoin="round" />
-      </svg>
-      <HandWord word="RIS" size="0.9em" pattern={['hollow', 'small', 'hollow']} seed={4} pen="0.075em" />
+    <span
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : 'Iris'}
+      aria-hidden={decorative ? true : undefined}
+      {...stylex.props(wm.mark)}
+      style={{ fontSize: size }}
+    >
+      <span data-wm-letter={indexed ? 0 : undefined} {...stylex.props(wm.iWrap)}>
+        <svg aria-hidden viewBox="0 0 52 100" {...stylex.props(wm.i)}>
+          {/* The doodle I as the app draws it: a wide box in a heavy pen, its shadow a dark strip
+              down the left with the hatching just showing at its edge. */}
+          <path d="M3.4,8 C3,36 3.8,66 3.2,96 L13,96.4 L13.6,7.4 Z" fill="var(--wm-ink, rgb(42 26 22))" />
+          <path
+            d="M0.8,16L4.6,16.4M0.8,30L4.6,30.4M0.8,44L4.6,44.4M0.8,58L4.6,58.4M0.8,72L4.6,72.4M0.8,86L4.6,86.4"
+            stroke="var(--wm-ink, rgb(42 26 22))"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+          />
+          <path d="M13.4,5.4 C23.6,4.2 37,4.4 47.6,5.2 C48.4,34 47.8,66 48.2,94.8 C37.6,95.6 24.4,95.2 13.8,95.4 C13,66 14,34 13.4,5.4 Z" fill="none" stroke="var(--wm-ink, rgb(42 26 22))" strokeWidth={7.6} strokeLinejoin="round" />
+        </svg>
+      </span>
+      <HandWord word="RIS" size="0.9em" pattern={['hollow', 'small', 'hollow']} seed={4} pen="0.075em" letterOffset={indexed ? 1 : undefined} />
     </span>
   );
 }
@@ -725,7 +762,16 @@ export function Platforms({ showPrice = true, compact = false }: { showPrice?: b
       {showPrice && <span {...stylex.props(pf.line)}>Free forever</span>}
       <a href={links.download} download {...stylex.props(pf.os, pf.link)}>
         <OsIcon os="mac" size={size} />
-        <span {...stylex.props(pf.words)}>{compact ? 'Mac M1+ (macOS 15+)' : 'For Mac (M1 or newer · macOS 15+)'}</span>
+        <span {...stylex.props(pf.words)}>
+          {compact ? (
+            'Mac M1+ (macOS 15+)'
+          ) : (
+            <>
+              <span style={{ whiteSpace: 'nowrap' }}>For Mac (M1 or newer ·</span>{' '}
+              <span style={{ whiteSpace: 'nowrap' }}>macOS 15+)</span>
+            </>
+          )}
+        </span>
       </a>
       <a href={links.downloadWindows} download {...stylex.props(pf.os, pf.link)}>
         <OsIcon os="windows" size={size} />

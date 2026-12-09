@@ -618,9 +618,19 @@ const footEl = document.querySelector<HTMLElement>('[data-foot]');
 let footShown = 0;
 const footPlayAt = Number(footEl?.dataset.playAt ?? 0.5);
 if (sheet && footEl) {
+  // Conditional sticky: a bottom:0 sticky footer taller than the viewport hides its top, so
+  // only stick when the visible footer height (excluding its top tuck behind the torn sheet)
+  // fits cleanly inside innerHeight.
+  const syncSticky = () => {
+    const overlap = Math.max(0, -parseFloat(getComputedStyle(footEl).marginTop));
+    const fits = footEl.offsetHeight - overlap <= innerHeight;
+    if (fits) footEl.dataset.footFits = '';
+    else delete footEl.dataset.footFits;
+  };
   let queued = false;
   const measure = () => {
     queued = false;
+    syncSticky();
     const overlap = Math.max(0, -parseFloat(getComputedStyle(footEl).marginTop));
     const h = Math.max(1, footEl.offsetHeight - overlap);
     const shown = Math.max(0, Math.min(1, (innerHeight - sheet.getBoundingClientRect().bottom) / Math.min(h, innerHeight)));
@@ -632,24 +642,29 @@ if (sheet && footEl) {
   const queue = () => {
     if (!queued) (queued = true), requestAnimationFrame(measure);
   };
+  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(footEl);
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
   footEl.style.setProperty('--reveal', '0');
+  syncSticky();
   queue();
 }
 
-// ── The foot's reveal, and the pointer as a butterfly (Footer.tsx, its storyboard) ───────
-// The sun and the butterflies are CSS animations, held at their start until the foot is on
-// screen, then played; ⌃ ⌥ G at the foot plays them again. As each butterfly lands, its
-// letter dips. Over the foot, on a fine pointer, the pointer is a butterfly.
+// ── The foot's reveal, `IRIS` letter dips, and pointer butterfly (Footer.tsx) ──────────
+// The sun, rings and three `IRIS` butterflies hold at start until the foot is in view, then play;
+// ⌃ ⌥ G at the foot replays them. As each butterfly lands on I, R or S, that letter dips 0.05em
+// into the grass. Over the sky & meadow on a fine pointer, the pointer is a butterfly (restored
+// to a normal pointer over the floating card).
 const reveal = document.querySelector<HTMLElement>('[data-reveal]');
 let replayFoot: (() => boolean) | null = null;
 if (reveal && !still && 'getAnimations' in reveal) {
-  const letters = $$<HTMLElement>('[data-foot-mark] span', reveal).filter((l) => l.children.length === 0 && l.textContent!.trim().length === 1);
-  const landings = reveal.dataset.landings!.split(',').map((x) => x.split(':').map(Number));
-  const [dipBy, dipMs] = reveal.dataset.dip!.split(',');
+  const landings = (reveal.dataset.landings ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((x) => x.split(':').map(Number));
+  const [dipBy, dipMs] = (reveal.dataset.dip ?? '0.05em,420').split(',');
   let dips: number[] = [];
-  // Once landed, each butterfly wanders: a random spot every so often, the move left to CSS.
+  // Once landed, each butterfly wanders in whole-pixel hops strictly below the floating card.
   const box = JSON.parse(reveal.dataset.wanderBox!) as { x: number[]; y: number[]; hopMs: number[]; pause: number; tiltDeg: number };
   const flyers = $$<HTMLElement>('[data-wander]', reveal);
   const between = ([a, b]: number[]) => a + Math.random() * (b - a);
@@ -661,12 +676,14 @@ if (reveal && !still && 'getAnimations' in reveal) {
       hops.set(el, window.setTimeout(() => hop(el), ms * 0.6));
       return;
     }
-    const x = between(box.x), y = between(box.y);
+    const mobileScale = innerWidth <= 760 ? 0.45 : 1;
+    const x = Math.round(between(box.x) * mobileScale);
+    const y = Math.round(between(box.y) * mobileScale);
     const was = Number(el.dataset.x ?? 0);
     el.dataset.x = String(x);
     el.style.setProperty('--d', `${Math.round(ms)}ms`);
-    el.style.translate = `${x.toFixed(0)}% ${y.toFixed(0)}%`;
-    el.style.rotate = `${Math.max(-1, Math.min(1, (x - was) / 300)) * box.tiltDeg}deg`;
+    el.style.translate = `${x}px ${y}px`;
+    el.style.rotate = `${Math.max(-1, Math.min(1, (x - was) / 90)) * box.tiltDeg}deg`;
     hops.set(el, window.setTimeout(() => hop(el), ms));
   };
   const wander = (go: boolean) => {
@@ -675,10 +692,25 @@ if (reveal && !still && 'getAnimations' in reveal) {
     flutter.forEach((a) => a.cancel());
     flutter = [];
     if (!go) return flyers.forEach((el) => { el.style.translate = ''; el.style.rotate = ''; el.dataset.x = '0'; });
-    flutter = flyers.map((el) => el.querySelector('[data-wander-wings]')!.animate([{ scale: '1 1' }, { scale: '0.3 1' }], { duration: 150, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
+    flutter = flyers
+      .map((el) => el.querySelector<HTMLElement>('[data-bf-closed]'))
+      .filter((n): n is HTMLElement => Boolean(n))
+      .map((closed) =>
+        closed.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], {
+          duration: 160,
+          iterations: Infinity,
+          easing: 'steps(1, end)',
+        }),
+      );
     flyers.forEach((el, i) => hops.set(el, window.setTimeout(() => hop(el), 300 + i * 400)));
   };
-  const landed = Math.max(...landings.map(([, at]) => at));
+  const landed = landings.length ? Math.max(...landings.map(([, at]) => at)) : 1600;
+  const fireflyWrap = reveal.querySelector<HTMLElement>('[data-foot-fireflies]');
+  const ambientEls = $$<HTMLElement>('[data-foot-ambient]', reveal);
+  const isAmbientAnim = (a: Animation) => {
+    const t = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+    return t instanceof Element && Boolean(t.closest('[data-foot-ambient], [data-foot-fireflies]'));
+  };
   let wanderAt = 0;
   const play = (go: boolean) => {
     dips.forEach(clearTimeout);
@@ -687,19 +719,57 @@ if (reveal && !still && 'getAnimations' in reveal) {
     wander(false);
     if (go) wanderAt = window.setTimeout(() => wander(footShown >= footPlayAt), landed + 500);
     for (const a of reveal.getAnimations({ subtree: true })) {
+      if (isAmbientAnim(a)) {
+        if (!go && footShown <= 0.05) {
+          a.currentTime = 0;
+          a.pause();
+        }
+        continue;
+      }
       a.currentTime = 0;
       go ? a.play() : a.pause();
     }
-    if (go)
+    if (go) {
       dips = landings.map(([letter, at]) =>
-        window.setTimeout(() => letters[letter]?.animate([{ translate: '0 0' }, { translate: `0 ${dipBy}`, offset: 0.35 }, { translate: '0 0' }], { duration: Number(dipMs), easing: 'cubic-bezier(.3,.7,.4,1)', composite: 'add' }), at),
+        window.setTimeout(() => {
+          $$<HTMLElement>(`[data-foot-mark] [data-wm-letter="${letter}"]`, reveal).forEach((el) => {
+            el.animate(
+              [{ translate: '0 0' }, { translate: `0 ${dipBy}`, offset: 0.35 }, { translate: '0 0' }],
+              { duration: Number(dipMs), easing: 'cubic-bezier(.3,.7,.4,1)', composite: 'add' },
+            );
+          });
+        }, at),
       );
+    }
   };
   play(false);
   let played = false;
   let wandering = true;
+  let nightOn = false;
+  let ambientOn = false;
   addEventListener('foot-shown', (e) => {
-    const shown = (e as CustomEvent<number>).detail >= footPlayAt;
+    const d = (e as CustomEvent<number>).detail;
+    // Ambient L→R clouds & depth-of-field flowing butterflies run while footer is uncovered, pause offscreen.
+    const showAmbient = d > 0.05;
+    if (showAmbient !== ambientOn) {
+      ambientOn = showAmbient;
+      for (const el of ambientEls) {
+        for (const a of el.getAnimations({ subtree: true })) {
+          if (showAmbient) a.play();
+          else {
+            a.currentTime = 0;
+            a.pause();
+          }
+        }
+      }
+    }
+    // Twinkle night fireflies only while the night meadow is actually uncovered on screen
+    const showNight = d > 0.05 && d < footPlayAt;
+    if (fireflyWrap && showNight !== nightOn) {
+      nightOn = showNight;
+      for (const a of fireflyWrap.getAnimations({ subtree: true })) showNight ? a.play() : a.pause();
+    }
+    const shown = d >= footPlayAt;
     if (!played && shown) {
       played = true;
       play(true);
@@ -749,9 +819,10 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
   foot.addEventListener('pointermove', (e) => {
     tx = e.clientX;
     ty = e.clientY;
-    // Over a link or button the real pointer shows, and the butterfly waits beside it.
-    const onControl = !!(e.target as HTMLElement).closest('a, button');
-    cursorFly.style.opacity = onControl ? '0.55' : '1';
+    // Over the floating card the normal pointer returns; over links outside it fades softly.
+    const onCard = !!(e.target as HTMLElement).closest('[data-foot-card]');
+    const onControl = onCard || !!(e.target as HTMLElement).closest('a, button');
+    cursorFly.style.opacity = onCard ? '0' : onControl ? '0.55' : '1';
     if (!inside) {
       inside = true;
       x = tx;
@@ -1070,13 +1141,20 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
       const palIdx = pickPalette();
       const pal = PALETTES[palIdx];
       const flipped = !!pal.swap && Math.random() < 0.35;
-      const size = Math.round(rand(25, 34));
+      // Optical depth-of-field plane mix: 18% near lens-blur, 20% far soft-focus, 62% crisp focal plane
+      const depthRoll = Math.random();
+      const depthPlane = depthRoll < 0.18 ? 'near' : depthRoll < 0.38 ? 'far' : 'mid';
+      const baseSize = rand(25, 34);
+      const size = Math.round(baseSize * (depthPlane === 'near' ? 1.4 : depthPlane === 'far' ? 0.76 : 1));
       const el = document.createElement('span');
       el.setAttribute('data-spawn-fly', '');
       el.dataset.sprite = sp.name;
       el.dataset.palette = String(palIdx);
       el.style.width = `${size}px`;
       el.style.height = `${size}px`;
+      const targetOp = depthPlane === 'near' ? 0.84 : depthPlane === 'far' ? 0.76 : 1;
+      if (depthPlane === 'near') el.style.filter = 'blur(2.4px)';
+      else if (depthPlane === 'far') el.style.filter = 'blur(1.5px)';
 
       const wImg = document.createElement('img');
       wImg.src = tintedWings(sp, palIdx, flipped);
@@ -1113,8 +1191,8 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
       const launch = el.animate(
         [
           { transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0) rotate(${-deg * 0.4}deg) scale(0.38)`, opacity: 0 },
-          { transform: `translate3d(${(cx + nx) / 2 - size / 2}px, ${(cy + ny) / 2 - 18 - size / 2}px, 0) rotate(${deg}deg) scale(1.06)`, opacity: 1, offset: 0.45 },
-          { transform: `translate3d(${nx - size / 2}px, ${ny - size / 2}px, 0) rotate(${deg * 0.3}deg) scale(1)`, opacity: 1 },
+          { transform: `translate3d(${(cx + nx) / 2 - size / 2}px, ${(cy + ny) / 2 - 18 - size / 2}px, 0) rotate(${deg}deg) scale(1.06)`, opacity: targetOp, offset: 0.45 },
+          { transform: `translate3d(${nx - size / 2}px, ${ny - size / 2}px, 0) rotate(${deg * 0.3}deg) scale(1)`, opacity: targetOp },
         ],
         { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
       );
@@ -1124,12 +1202,15 @@ if (foot && cursorFly && !still && matchMedia('(hover: hover) and (pointer: fine
       puff(cx, cy, flipped ? pal.hind : pal.fore);
     };
 
+    foot.addEventListener('mousedown', (e) => {
+      if (e.detail > 1 && !(e.target as HTMLElement).closest('a, button, input, textarea')) e.preventDefault();
+    });
     foot.addEventListener('pointerdown', (e) => {
       downAt = e.button === 0 ? [e.clientX, e.clientY] : null;
     });
     foot.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if ((e.target as HTMLElement).closest('a, button, summary, input, textarea, [role="button"]')) return;
+      if ((e.target as HTMLElement).closest('a, button, summary, input, textarea, [role="button"], [data-foot-card]')) return;
       if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) >= SPAWN.dragPx) return;
       if (window.getSelection()?.toString().trim()) return;
       if (footShown < 0.5) return;

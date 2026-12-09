@@ -746,7 +746,7 @@ export const moreGuides: Guide[] = [
     short: 'Is Grammarly safe?',
     cover: { art: { kind: 'stickers', look: 'pink' }, ghost: ['SAFE', 'PRIVACY'], tone: 'pink' },
     answer: [
-      'Grammarly is a legitimate, widely used cloud service, not malware—but every sentence you check is uploaded to its cloud servers and personal accounts allow AI model training unless you turn the control off in settings.',
+      'Grammarly is a legitimate, widely used cloud service, not malware, but every sentence you check is uploaded to its cloud servers and personal accounts allow AI model training unless you turn the control off in settings.',
       'For everyday emails that may be acceptable; for NDAs, legal drafts, medical notes or strict workplace AI policies, an offline grammar app like Iris keeps your writing strictly on your computer.',
     ],
     sections: [
@@ -775,7 +775,7 @@ export const moreGuides: Guide[] = [
                 [
                   'Auditability',
                   'Closed-source cloud service and desktop/browser clients.',
-                  'Open source under the MIT license—anyone can read the code on GitHub.',
+                  'Open source under the MIT license: anyone can read the code on GitHub.',
                 ],
               ],
             },
@@ -786,12 +786,12 @@ export const moreGuides: Guide[] = [
         ],
       },
       {
-        heading: 'When cloud grammar checking is fine—and when it isn’t',
+        heading: 'When cloud grammar checking is fine, and when it isn’t',
         plate: 'pink',
         blocks: [
           {
             list: [
-              'Fine for many people: public blog drafts, casual emails and non-confidential notes—especially if you switch off the AI training control in your Grammarly account settings.',
+              'Fine for many people: public blog drafts, casual emails and non-confidential notes, especially if you switch off the AI training control in your Grammarly account settings.',
               'Risky or prohibited: client NDAs, unreleased product specs, legal memos, healthcare/HIPAA notes, HR reviews, source code comments or regulated corporate laptops where third-party cloud AI tools are blocked.',
               'If you work with confidential text, read our dedicated [confidential work grammar guide](/grammar-checker-for-confidential-work/) or full [Iris vs Grammarly breakdown](/iris-vs-grammarly/).',
             ],
@@ -807,7 +807,7 @@ export const moreGuides: Guide[] = [
           },
           {
             list: [
-              'Reads the active text box only when you press the shortcut—never watches every keystroke continuously.',
+              'Reads the active text box only when you press the shortcut, never watching every keystroke continuously.',
               'Automatically ignores password fields and password managers.',
               'Works with Wi-Fi turned completely off after a one-time local model download.',
             ],
@@ -845,7 +845,7 @@ export const moreGuides: Guide[] = [
     published: '2026-12-10',
     title: 'How to check grammar offline on Mac and Windows (2026) · Iris',
     description:
-      'Step-by-step ways to check spelling, grammar and tone completely offline on Mac and Windows—from built-in OS tools and Harper to the free Iris offline grammar app.',
+      'Step-by-step ways to check spelling, grammar and tone completely offline on Mac and Windows, from built-in OS tools and Harper to the free Iris offline grammar app.',
     h1: ['How to check', 'grammar offline'],
     short: 'Check grammar offline',
     cover: { art: { kind: 'stickers', look: 'offline' }, ghost: ['HOW', 'OFFLINE'], tone: 'tan' },
@@ -863,22 +863,22 @@ export const moreGuides: Guide[] = [
               rows: [
                 [
                   'Iris grammar app (Mac MLX & Windows GGUF)',
-                  'Yes—100% local after a one-time setup download.',
+                  'Yes, 100% local after a one-time setup download.',
                   'Full grammar, spelling, punctuation, tone rewrites (Professional, Friendly, Shorter, Clearer) and Hinglish/Spanish to English in any app.',
                 ],
                 [
                   'Harper (open-source Rust linter)',
-                  'Yes—always local, zero model download.',
+                  'Yes, always local with zero model download.',
                   'Fast rule-based grammar and spelling catches in code editors, Obsidian and browsers; no AI tone rewrites.',
                 ],
                 [
                   'Apple Writing Tools (macOS 15.1+)',
-                  'Partial—simple requests run on-device, complex requests can route to Apple Private Cloud Compute.',
+                  'Partial: simple requests run on-device, while complex requests can route to Apple Private Cloud Compute.',
                   'Proofread and Rewrite inside native Mac apps; Apple Silicon Mac only (no Windows).',
                 ],
                 [
                   'Built-in OS spellcheck / LibreOffice',
-                  'Yes—runs offline natively.',
+                  'Yes, runs offline natively.',
                   'Basic spelling and simple punctuation; misses phrasing, context-dependent errors and tone.',
                 ],
               ],
@@ -897,7 +897,7 @@ export const moreGuides: Guide[] = [
             list: [
               '1. Install Iris: download the free Mac build ([Mac setup guide](/grammar-checker-for-mac/)) or Windows installer ([Windows setup guide](/grammar-checker-for-windows/)). No account or sign-up required.',
               '2. Complete the one-time local model download during setup (Tiny 471 MB for 4 GB PCs, Fast 1.2 GB for 8 GB+ laptops, or Best quality 4.6 GB for 16 GB+ machines).',
-              '3. Turn Wi-Fi off if you like—Iris now runs completely locally on your computer.',
+              '3. Turn Wi-Fi off if you like. Iris now runs completely locally on your computer.',
               '4. Place your cursor in any text box (Slack, Outlook, Mail, Word, Notes, Chrome or Safari) and press {⌃ ⌥ G}. Review the word-level diff, press Tab to switch tones, and press Return to apply (or {⌘ Z} to undo).',
             ],
           },

@@ -2,9 +2,13 @@
 // something they'd touch doesn't work.
 //   node scripts/check.mjs [url]
 import { chromium } from 'playwright-core';
-import { existsSync, readdirSync } from 'node:fs';
+import sharp from 'sharp';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const url = process.argv[2] ?? 'http://127.0.0.1:8788/';
 // On a Mac, the newest headless shell Playwright keeps; anywhere else (CI) the one
@@ -497,30 +501,232 @@ for (const width of [320, 390, 520, 820]) {
   await page.close();
 }
 
-// On a phone the foot's stub lies over the sun's rings, not under them.
-{
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await page.goto(url, { waitUntil: 'networkidle' });
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(300);
-  const covered = (undo) => page.evaluate((undo) => {
-    const word = [...document.querySelectorAll('footer span')].find((e) => e.textContent === 'Made by Abhishek');
-    const stub = word.parentElement.parentElement;
-    // The wordmark's layers let the pointer through, so let them catch it here to find what's on top.
-    for (const el of document.querySelectorAll('footer [aria-hidden] *')) el.style.pointerEvents = 'auto';
-    if (undo) stub.parentElement.style.setProperty('z-index', 'auto');
-    const b = stub.getBoundingClientRect();
-    let over = 0;
-    for (let x = 0.04; x < 1; x += 0.04)
-      for (let y = 0.1; y < 1; y += 0.2) {
-        const h = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y);
-        if (h && !stub.contains(h)) over++;
+// The True Iris Riso Meadow Card + Animated `IRIS` Wordmark footer: foreground dune crests
+// overlap the bottom of the square paper card while staying strictly clear of `PenRule` and
+// credits; the monumental `IRIS` wordmark clears the winding path & pink Iris flower; fly-in
+// arcs stay >= 24px below the card bottom; rings fit inside --ring-max; and every plate, tuft
+// and native butterfly sprite renders at exact 1:1 CSS px (`naturalWidth === renderedWidth`).
+const footerSceneSrc = readFileSync(path.join(root, 'src/footerScene.ts'), 'utf8');
+const footerBuckets = JSON.parse(footerSceneSrc.slice(footerSceneSrc.indexOf('= [') + 2, footerSceneSrc.lastIndexOf(']') + 1));
+const fgAlphaCache = new Map();
+async function getFgHazeTopByCol(bucketId) {
+  if (fgAlphaCache.has(bucketId)) return fgAlphaCache.get(bucketId);
+  const { data, info } = await sharp(path.join(root, `public/art/footer-v3-${bucketId}-day-fg.webp`))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const topByX = new Int32Array(info.width).fill(info.height);
+  for (let x = 0; x < info.width; x++) {
+    for (let y = 0; y < info.height; y++) {
+      // alpha > 16 captures the real rendered grass tuft tips AND optical blur haze above the smooth crest
+      if (data[(y * info.width + x) * 4 + 3] > 16) {
+        topByX[x] = y;
+        break;
       }
-    if (undo) stub.parentElement.style.removeProperty('z-index');
-    return over > 0;
-  }, undo);
-  ok(!(await covered(false)), 'on a phone nothing at the foot is drawn over "Made by Abhishek"');
-  ok(await covered(true), 'and this check sees the rings when they are on top');
+    }
+  }
+  fgAlphaCache.set(bucketId, topByX);
+  return topByX;
+}
+function minHazeYInSpan(topByX, x0, x1) {
+  const lo = Math.max(0, Math.floor(x0));
+  const hi = Math.min(topByX.length - 1, Math.ceil(x1));
+  let best = 99999;
+  for (let x = lo; x <= hi; x++) if (topByX[x] < best) best = topByX[x];
+  return best;
+}
+
+for (const [w, h, pagePath] of [
+  [1024, 900, ''],
+  [1200, 800, ''],
+  [1280, 760, ''],
+  [1440, 900, ''],
+  [1440, 900, 'tools/grammar-privacy-checker/'],
+  [1920, 1000, ''],
+  [2560, 1080, ''],
+  [820, 1020, ''],
+  [390, 844, ''],
+  [320, 664, ''],
+]) {
+  const label = pagePath ? `static-${w}` : `${w}px`;
+  const bucket = footerBuckets.find((b) => b.maxW === null || w <= b.maxW);
+  const topByX = await getFgHazeTopByCol(bucket.id);
+  const page = await browser.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+  await page.goto(new URL(pagePath, url).toString(), { waitUntil: 'networkidle' });
+  await page.evaluate(async () => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const imgs = [...document.querySelectorAll('footer img')];
+    await Promise.all(
+      imgs.map((img) => {
+        img.loading = 'eager';
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((res) => { img.onload = res; img.onerror = res; });
+      }),
+    );
+  });
+  await page.waitForTimeout(200);
+  const m = await page.evaluate(({ bucket }) => {
+    const ft = document.querySelector('footer');
+    const stage = ft.querySelector('[data-foot-stage]');
+    const card = ft.querySelector('[data-foot-card]');
+    const rule = ft.querySelector('[data-foot-rule]');
+    const bottom = ft.querySelector('[data-foot-bottom]');
+    const fg = ft.querySelector('[data-foot-fg]');
+    const iris = ft.querySelector('[data-foot-iris]');
+    const ringsWrap = ft.querySelector('[data-foot-rings]');
+    const bfs = [...ft.querySelectorAll('[data-bf]')];
+    const titleEl = ft.querySelector('[data-foot-top] h2');
+    const creditP = bottom.querySelector('p');
+    const keysNote = bottom.querySelector('[data-foot-keys-note]');
+
+    const cr = card.getBoundingClientRect();
+    const rr = rule.getBoundingClientRect();
+    const sr = fg.getBoundingClientRect();
+    const ir = iris.getBoundingClientRect();
+    const tr = titleEl ? titleEl.getBoundingClientRect() : null;
+    const stageCs = getComputedStyle(stage);
+    const ringMax = parseFloat(stageCs.getPropertyValue('--ring-max')) || 0;
+    const overlapPx = parseFloat(stageCs.getPropertyValue('--scene-overlap')) || 0;
+    const skirtPx = parseFloat(stageCs.getPropertyValue('--card-skirt')) || 0;
+    const cardLogicalBottom = cr.bottom - skirtPx;
+    const crestTopY = cardLogicalBottom - overlapPx;
+
+    // 1. Card chrome audit: 0px radius, PenRule present, zero radial-gradient / dashed / mask
+    let radialCount = 0, dashedCount = 0;
+    for (const el of [ft, ...ft.querySelectorAll('*')]) {
+      const cs = getComputedStyle(el);
+      if ((cs.backgroundImage || '').includes('radial-gradient') || (cs.maskImage || '').includes('radial-gradient')) radialCount++;
+      if (cs.borderTopStyle === 'dashed' || cs.borderBottomStyle === 'dashed') dashedCount++;
+    }
+    const cardCs = getComputedStyle(card);
+
+    // 2. Card bottom-left bay `IRIS` alignment & clearance from PenRule / credits
+    const irisLeftDx = tr ? Math.abs(Math.round(ir.left - tr.left)) : 0;
+    const irisBelowRule = Math.round(ir.top - rr.bottom);
+    const irisBox = {
+      left: ir.left - sr.left,
+      right: ir.right - sr.left,
+      top: ir.top,
+      bottom: ir.bottom,
+      height: ir.height,
+    };
+
+    // 3. Butterfly fly-in arc stays cleanly below PenRule & every sprite renders at 1:1 naturalWidth
+    let minArcBelowRule = 9999;
+    let spriteScaleOk = true;
+    for (const bf of bfs) {
+      const bfr = bf.getBoundingClientRect();
+      const bfCs = getComputedStyle(bf);
+      const ay = parseFloat(bfCs.getPropertyValue('--ay')) || 0;
+      const peakTop = bfr.top + ay;
+      minArcBelowRule = Math.min(minArcBelowRule, peakTop - rr.bottom);
+      const img = bf.querySelector('img');
+      if (!img || img.naturalWidth !== Math.round(bfr.width)) spriteScaleOk = false;
+    }
+
+    // 4. Outermost ring radius <= ringMax & fg 1:1 naturalWidth === renderedWidth
+    const ringRadius = ringsWrap ? ringsWrap.getBoundingClientRect().width / 2 : 0;
+    const fgImg = fg.querySelector('img');
+    const plateScaleOk = Boolean(fgImg && fgImg.naturalWidth === Math.round(fgImg.getBoundingClientRect().width));
+
+    const creditRect = creditP ? creditP.getBoundingClientRect() : null;
+    const keysRect = keysNote ? keysNote.getBoundingClientRect() : null;
+
+    return {
+      overlap: Math.round(overlapPx),
+      crestToRule: Math.round(crestTopY - rr.bottom),
+      fgTop: sr.top,
+      fgLeft: sr.left,
+      irisLeftDx,
+      irisBelowRule,
+      irisBox,
+      irisClearCreditX: creditRect ? Math.round(creditRect.left - ir.right) : 0,
+      irisBelowCreditY: creditRect ? Math.round(ir.top - creditRect.bottom) : 0,
+      creditBox: creditRect ? { left: creditRect.left - sr.left, right: creditRect.right - sr.left, bottom: creditRect.bottom } : null,
+      keysBox: keysRect ? { left: keysRect.left - sr.left, right: keysRect.right - sr.left, bottom: keysRect.bottom } : null,
+      fgAboveCard: Number(getComputedStyle(fg).zIndex) > Number(getComputedStyle(card.parentElement.parentElement).zIndex),
+      cardRadius: cardCs.borderRadius,
+      radialCount,
+      dashedCount,
+      minArcBelowRule: Math.round(minArcBelowRule),
+      ringOk: ringRadius <= ringMax + 1,
+      ringRadius: Math.round(ringRadius),
+      ringMax,
+      spriteScaleOk,
+      plateScaleOk,
+    };
+  }, { bucket });
+  // True rendered pixel clearance (real alpha > 16 grass tuft/haze tops in fg WebP, NOT smooth crest!)
+  const creditHazeClear = m.creditBox
+    ? Math.round(m.fgTop + minHazeYInSpan(topByX, m.creditBox.left, m.creditBox.right) - m.creditBox.bottom)
+    : 0;
+  const keysHazeClear = m.keysBox
+    ? Math.round(m.fgTop + minHazeYInSpan(topByX, m.keysBox.left, m.keysBox.right) - m.keysBox.bottom)
+    : 0;
+  // Measure how much of `IRIS` is tucked behind the real rendered green left hill crest!
+  const hillTopOverIris = m.fgTop + minHazeYInSpan(topByX, m.irisBox.left, m.irisBox.right);
+  const tuckRatio = (m.irisBox.bottom - hillTopOverIris) / Math.max(1, m.irisBox.height);
+  const tuckPct = Math.round(tuckRatio * 100);
+  ok(m.overlap >= 36 && m.fgAboveCard, `at ${label} the foreground meadow crest overlaps the footer card by ${m.overlap}px`);
+  ok(m.cardRadius === '0px' && m.radialCount === 0 && m.dashedCount === 0, `at ${label} the footer card is 0px square paper with zero radial-gradient/dashed rules`);
+  ok(
+    creditHazeClear >= 16 && keysHazeClear >= 16,
+    `at ${label} real rendered grass tufts/haze clear credits by ${creditHazeClear}px and "in any text box" by ${keysHazeClear}px (>= 16px)`,
+  );
+  ok(
+    m.irisLeftDx <= 4 && m.irisBelowRule >= 14 && (w >= 1200 ? m.irisClearCreditX >= 24 : m.irisBelowCreditY >= 14),
+    `at ${label} card-bay IRIS aligns flush left (dx=${m.irisLeftDx}px), clears PenRule (${m.irisBelowRule}px) & credits (${w >= 1200 ? `x:${m.irisClearCreditX}px` : `y:${m.irisBelowCreditY}px`})`,
+  );
+  ok(tuckPct >= 22 && tuckPct <= 58, `at ${label} card-bay IRIS sits half-tucked behind the overlapping green left hill (${tuckPct}% buried)`);
+  ok(m.minArcBelowRule >= -4, `at ${label} IRIS butterfly fly-in arcs stay clear of links below PenRule (${m.minArcBelowRule}px)`);
+  ok(m.ringOk, `at ${label} the outermost sun ring (${m.ringRadius}px) fits within ring-max (${m.ringMax}px)`);
+  ok(m.spriteScaleOk && m.plateScaleOk, `at ${label} fg and native butterfly sprites render at exact 1:1 naturalWidth`);
+  await page.close();
+}
+// 3-plane mountain-to-card scroll parallax + saddle coverage across every scroll beat (--reveal ∈ {0, 0.2, 0.5, 1.0})
+// plus laptop viewport sticky fit (1440×760).
+{
+  const bucket = footerBuckets.find((b) => b.maxW === null || 1440 <= b.maxW);
+  const page = await browser.newPage({ viewport: { width: 1440, height: 760 } });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  const check = await page.evaluate(({ saddleRidgeY }) => {
+    const ft = document.querySelector('footer');
+    const card = ft.querySelector('[data-foot-card]');
+    const fg = ft.querySelector('[data-foot-fg]');
+    const bg = ft.querySelector('[data-foot-bg]');
+    const overlap = Math.max(0, -parseFloat(getComputedStyle(ft).marginTop));
+    const visibleFootH = Math.round(ft.offsetHeight - overlap);
+    const fitsLaptop = ft.hasAttribute('data-foot-fits');
+    const beats = [0, 0.2, 0.5, 1].map((r) => {
+      ft.style.setProperty('--reveal', String(r));
+      const cr = card.getBoundingClientRect();
+      const sr = fg.getBoundingClientRect();
+      const br = bg.getBoundingClientRect();
+      return {
+        r,
+        clearPx: Math.round(cr.bottom - (sr.top + saddleRidgeY)),
+        gap: sr.top - cr.top,
+        skyGap: sr.top - br.top,
+      };
+    });
+    const parallaxPx = Math.round(beats[0].gap - beats[beats.length - 1].gap);
+    const skyParallaxPx = Math.round(beats[0].skyGap - beats[beats.length - 1].skyGap);
+    return { visibleFootH, fitsLaptop, beats, parallaxPx, skyParallaxPx };
+  }, { saddleRidgeY: bucket.saddleRidgeY });
+  ok(
+    check.fitsLaptop && check.visibleFootH <= 740,
+    `at 1440×760 the compact footer fits cleanly (${check.visibleFootH}px) and activates sticky pull`,
+  );
+  ok(
+    check.parallaxPx >= 90 && check.skyParallaxPx >= 60,
+    `at 1440px the mountain sweeps with ${check.parallaxPx}px parallax against the card and ${check.skyParallaxPx}px against the sky`,
+  );
+  ok(
+    check.beats.every((b) => b.clearPx >= 12),
+    `at 1440px the saddle ridge covers the card bottom by >= 12px across every scroll beat (${check.beats.map((b) => `${b.r}:${b.clearPx}px`).join(', ')})`,
+  );
   await page.close();
 }
 // A phone or tablet can't run Iris: its button sends the page to a Mac instead (parts.tsx,

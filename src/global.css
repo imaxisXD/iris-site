@@ -12,7 +12,7 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; background-color: rgb(120 162 220); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; overscroll-behavior: none; background-color: rgb(120 162 220); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
     margin: 0;
@@ -27,6 +27,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+    overscroll-behavior: none;
   }
   h1, h2, h3, p, ol, ul, figure { margin: 0; }
   img, video, svg { max-width: 100%; }
@@ -195,9 +196,11 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
   }
 }
 
-/* Over the foot the pointer is a butterfly (client.ts sets this only on fine pointers, and not
-   under Reduce Motion); links and buttons keep the real pointer. */
+/* Over the foot's sky & meadow the pointer is a butterfly (client.ts sets this only on fine
+   pointers, and not under Reduce Motion); over the floating card the normal pointer returns so
+   links and buttons stay crisp. */
 [data-fly-cursor] { cursor: none; }
+[data-fly-cursor] [data-foot-card] { cursor: auto; }
 [data-fly-cursor] a, [data-fly-cursor] button { cursor: pointer; }
 /* Butterflies spawned by clicking in the foot's sky: GPU transforms & opacity only. */
 [data-spawn-fly] {
@@ -431,42 +434,256 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 @keyframes air-depth-far { from { translate: 0 0; } to { translate: 0 90px; } }
 @keyframes air-depth-near { from { translate: 0 0; } to { translate: 0 -160px; } }
 
-/* The foot's: following the scroll, night to day (Footer.tsx's storyboard). The beams come out
-   once the sun has cleared the S, the dust rises through them, the petals are carried across, the butterfly drifts in, and the leaves in front
-   rise with the foot, faster than it, as nearer things do. */
-[data-foot] { --air-r: var(--reveal, 1); }
-[data-air="foot"] { --day: clamp(0, (var(--air-r) - 0.35) / 0.55, 1); }
-[data-air="foot"][data-air-sky] { opacity: var(--day); }
-[data-air="foot"] [data-dust] { opacity: 0.72; }
-[data-air="foot"] [data-close-path] { opacity: var(--day); }
-[data-air="foot"] [data-close-fly] { filter: none; }
+/* The foot: True Iris Riso Print Meadow Card + Animated `IRIS` Wordmark layout, conditional
+   sticky, derived crest clearance, and 1:1 fixed-dot-pitch bucket geometry (src/footerBuckets.css). */
+[data-foot][data-foot-fits] { position: sticky; bottom: 0; }
+/* Prevent double-click text/image highlight across the footer scene while keeping card links 100% clickable. */
+[data-foot], [data-static-foot] { user-select: none; -webkit-user-select: none; }
+[data-foot] img, [data-static-foot] img { -webkit-user-drag: none; }
+[data-foot-stage] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  container-type: inline-size;
+  --card-skirt: 0px;
+  --iris-g: 40px;
+  --iris-c: 32px;
+  --iris-drop: 14%;
+}
+/* 3-plane mountain-to-card scroll parallax + seamless behind-the-hills paper skirt (zero net height!) */
+[data-foot-stage][data-reveal] {
+  --sky-rise: 12px;
+  --card-rise: -20px;
+  --scene-rise: 92px;
+  --card-skirt: 124px;
+}
+[data-foot-card-slot] {
+  margin-bottom: calc(-1 * var(--card-skirt, 0px));
+}
+[data-foot-scene] {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+  position: relative;
+  width: var(--scene-w);
+  height: var(--scene-h);
+  margin-top: calc(-1 * var(--scene-pull));
+  pointer-events: none;
+}
+[data-foot-bottom] {
+  /* Derived from measured crest overlap + behind-the-hills parallax skirt: gives room for the
+     half-tucked `IRIS` wordmark in the bottom-left bay AND >= 24px grass clearance under credits! */
+  min-height: calc(max(148px, var(--scene-overlap) + 84px) + var(--card-skirt, 0px));
+  padding-bottom: calc(28px + var(--card-skirt, 0px)) !important;
+}
+/* Footer card links inherit their responsive column item font size cleanly. */
+[data-foot-card] [data-penlink] { font-size: inherit !important; }
+
+/* Card bottom-left `IRIS` wordmark & perched butterflies: aligned flush with the card's left
+   margin and tucked ~38% behind the overlapping green left hill (`z:3` behind `fg` `z:4`). */
+[data-foot-iris],
+[data-foot-flies] {
+  left: 44px;
+  bottom: calc(var(--scene-overlap) + var(--card-skirt, 0px) - 0.36em);
+  translate: 0 0;
+  font-size: 98px;
+}
+/* Remove unclipped tex.screen rectangle on hollow R & S ::before shadows so zero pale box shows over meadow/night grass. */
+[data-foot-iris] [data-l]::before {
+  background-image: none !important;
+}
+
+/* Drifting Bayer riso clouds: continuously gliding left → right behind the floating card (z:1). */
+[data-foot-clouds] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+}
+[data-foot-cloud] {
+  position: absolute;
+  left: var(--rest-x, 0%);
+  top: var(--cloud-top, 120px);
+  opacity: var(--cloud-op, 1);
+  pointer-events: none;
+}
+[data-foot-cloud] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* The foot's meadow air: dust specks rise and twinkle, petals tumble across the sky,
-     matching the cover once the sun is up. */
+  [data-foot-cloud][data-cloud-drift] {
+    left: 0;
+    animation: foot-cloud-lr var(--cloud-dur, 90s) linear var(--cloud-delay, 0s) infinite;
+  }
+}
+@keyframes foot-cloud-lr {
+  from { translate: calc(-100% - 40px) 0; }
+  to   { translate: calc(100cqw + 40px) 0; }
+}
+
+/* Botanical root-pop spring bounce for `IRIS` letters: waits tucked inside the grass until card
+   reveal finishes (--reveal >= 0.90), then sprouts sequentially I → R → i → S with spring overshoot! */
+[data-foot-mark][data-sprout] [data-wm-letter] {
+  transform-origin: 50% 96%;
+  animation: iris-root-sprout 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--sprout-at, 120ms) both;
+}
+[data-foot-mark][data-sprout] [data-wm-letter="0"] { --sprout-at: 120ms; --sprout-tilt: -5deg; }
+[data-foot-mark][data-sprout] [data-wm-letter="1"] { --sprout-at: 220ms; --sprout-tilt: 4deg; }
+[data-foot-mark][data-sprout] [data-wm-letter="2"] { --sprout-at: 320ms; --sprout-tilt: -6deg; }
+[data-foot-mark][data-sprout] [data-wm-letter="3"] { --sprout-at: 420ms; --sprout-tilt: 5deg; }
+@keyframes iris-root-sprout {
+  0%   { translate: 0 76%;   scale: 0.72 0.14; rotate: var(--sprout-tilt); opacity: 0; }
+  16%  { opacity: 1; }
+  44%  { translate: 0 -11%;  scale: 0.93 1.12; rotate: calc(var(--sprout-tilt) * -0.45); opacity: 1; }
+  66%  { translate: 0 3.8%;  scale: 1.05 0.94; rotate: calc(var(--sprout-tilt) * 0.22);  opacity: 1; }
+  84%  { translate: 0 -1.6%; scale: 0.99 1.02; rotate: 0deg; opacity: 1; }
+  100% { translate: 0 0;     scale: 1 1;       rotate: 0deg; opacity: 1; }
+}
+
+/* Optical depth-of-field butterflies flowing across the footer: far (z:2 behind card) & near (z:6 front-of-lens bokeh). */
+[data-foot-dof] {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  opacity: var(--dof-day, 1);
+}
+[data-foot-dof="far"]  { z-index: 2; }
+[data-foot-dof="near"] { z-index: 6; }
+[data-dof-fly] {
+  position: absolute;
+  left: 0;
+  top: var(--dof-top, auto);
+  bottom: var(--dof-bottom, auto);
+  width: var(--dof-size, 24px);
+  height: var(--dof-size, 24px);
+  opacity: var(--dof-op, 0.86);
+  filter: blur(var(--dof-blur, 2px));
+  overflow: visible;
+  pointer-events: none;
+}
+[data-dof-bob] { position: absolute; inset: 0; overflow: visible; }
+[data-dof-wings] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-dof-fly][data-dof-dir="lr"] { animation: dof-fly-lr var(--dof-dur, 24s) linear var(--dof-delay, 0s) infinite; }
+  [data-dof-fly][data-dof-dir="rl"] { animation: dof-fly-rl var(--dof-dur, 24s) linear var(--dof-delay, 0s) infinite; }
+  [data-dof-bob] { animation: dof-bob var(--dof-bob-s, 4s) ease-in-out var(--dof-delay, 0s) infinite alternate; }
+  [data-dof-wings] { animation: dof-flap var(--dof-flap, 300ms) ease-in-out infinite alternate; }
+}
+@keyframes dof-flap { from { scale: 1 1; } to { scale: 0.78 1; } }
+@keyframes dof-fly-lr {
+  from { translate: calc(-100% - 40px) 0; }
+  to   { translate: calc(100cqw + 40px) 0; }
+}
+@keyframes dof-fly-rl {
+  from { translate: calc(100cqw + 40px) 0; }
+  to   { translate: calc(-100% - 40px) 0; }
+}
+@keyframes dof-bob {
+  from { translate: 0 calc(var(--dof-bob, 20px) * -1); rotate: var(--dof-tilt-a, -12deg); }
+  to   { translate: 0 var(--dof-bob, 20px); rotate: var(--dof-tilt-b, 10deg); }
+}
+
+/* Native fixed-tier riso butterfly sizes (exact 1:1 naturalWidth === renderedWidth!) & flight arcs. */
+[data-bf] {
+  --fx: var(--fx-d);
+  --fy: var(--fy-d);
+  --ax: var(--ax-d);
+  --ay: var(--ay-d);
+}
+[data-bf="monarch"] { width: 28px; height: 28px; }
+[data-bf="rose"] { width: 24px; height: 24px; }
+[data-bf="white"] { width: 22px; height: 22px; }
+
+/* Rough hand-drawn sun rings: stroke width 2.5px desktop, 2px mobile, alternating rotation & glow wave. */
+[data-foot-rings] path { stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+
+@media (max-width: 1199px) {
+  [data-foot-bottom] {
+    /* On tablet (761-1199px), Made by Abhishek sits compactly above the half-tucked `IRIS` bay. */
+    min-height: calc(max(180px, var(--scene-overlap) + 124px) + var(--card-skirt, 0px));
+  }
+  [data-foot-iris],
+  [data-foot-flies] {
+    left: 30px;
+    font-size: 86px;
+  }
+  [data-bf="monarch"] { width: 24px; height: 24px; }
+  [data-bf="rose"] { width: 22px; height: 22px; }
+  [data-bf="white"] { width: 20px; height: 20px; }
+}
+
+@media (max-width: 760px) {
+  [data-foot-stage][data-reveal] {
+    --sky-rise: 8px;
+    --card-rise: -14px;
+    --scene-rise: 58px;
+    --card-skirt: 84px;
+  }
+  [data-foot-bottom] {
+    min-height: 0;
+    /* Crisp warm paper between credits and half-tucked `IRIS` above the left hill crest. */
+    padding-bottom: calc(var(--scene-overlap) + 76px + var(--card-skirt, 0px)) !important;
+  }
+  [data-foot-iris],
+  [data-foot-flies] {
+    left: 18px;
+    font-size: 74px;
+  }
+  [data-bf] {
+    --fx: var(--fx-m);
+    --fy: var(--fy-m);
+    --ax: var(--ax-m);
+    --ay: var(--ay-m);
+  }
+  [data-bf="monarch"] { width: 22px; height: 22px; }
+  [data-bf="rose"] { width: 20px; height: 20px; }
+  [data-bf="white"] { width: 18px; height: 18px; }
+  [data-foot-rings] path { stroke-width: 2px; }
+  [data-foot-rings] [data-ring-outer] { display: none; }
+  [data-foot-dof="near"] [data-dof-fly] { scale: 0.72; }
+}
+@media (max-width: 360px) {
+  [data-foot-iris],
+  [data-foot-flies] {
+    font-size: 66px;
+  }
+}
+
+/* The foot's atmosphere & rough sun rings: following scroll, night to day. */
+[data-foot] { --air-r: var(--reveal, 1); }
+[data-air="foot"] { --day: clamp(0, (var(--air-r) - 0.30) / 0.55, 1); }
+[data-air="foot"][data-air-sky] { opacity: var(--day); }
+[data-air="foot"] [data-dust] { border-radius: 0; opacity: 0.85; }
+@media (prefers-reduced-motion: no-preference) {
   [data-air="foot"] [data-dust] { animation: air-dust var(--dur) linear var(--delay) infinite; }
   [data-air="foot"] [data-petal] { left: 0; animation: air-petal var(--dur) linear var(--delay) infinite; }
   [data-air="foot"] [data-petal-turn] { animation: air-petal-turn var(--bob) ease-in-out calc(var(--k) * -0.7s) infinite alternate; }
-  /* The foot's butterfly flits about the open sky over the rings, wings beating. */
-  [data-air="foot"] [data-close-path] { animation: air-flit 14s ease-in-out infinite; }
-  [data-air="foot"] [data-close-wings] { animation: air-flap 180ms ease-in-out infinite alternate; }
-  /* The rings, once out: each turns slowly, alternate ones the other way, and a glow runs out
-     through them, inner to outer (Footer.tsx, RINGS). */
-  [data-ring] { transform-box: fill-box; transform-origin: center; animation: ring-turn var(--turn) linear infinite var(--dir), ring-glow 6s ease-in-out calc(var(--k) * 0.5s) infinite; }
-}
-@keyframes air-flit {
-  0% { translate: 10cqw 60cqh; rotate: -12deg; }
-  18% { translate: 46cqw 10cqh; rotate: 16deg; }
-  34% { translate: 80cqw 44cqh; rotate: -8deg; }
-  52% { translate: 58cqw 84cqh; rotate: 20deg; }
-  70% { translate: 24cqw 30cqh; rotate: -18deg; }
-  86% { translate: 4cqw 74cqh; rotate: 8deg; }
-  100% { translate: 10cqw 60cqh; rotate: -12deg; }
+  [data-ring] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ring-turn var(--turn) linear infinite var(--dir), ring-glow 6s ease-in-out calc(var(--k) * 0.5s) infinite;
+  }
 }
 @keyframes ring-turn { to { rotate: 360deg; } }
-@keyframes ring-glow { 0%, 100% { stroke-opacity: 0.8; } 12% { stroke-opacity: 1; } 30% { stroke-opacity: 0.8; } }
-[data-air="foot"] [data-lens] { translate: 0 calc((1 - var(--air-r)) * 160px); }
-[data-foot] [data-sun-beams] { opacity: clamp(0, (var(--air-r) - 0.72) / 0.18, 1); }
-@media (prefers-reduced-motion: reduce) { [data-foot] { --air-r: 1; } }
+@keyframes ring-glow { 0%, 100% { stroke-opacity: 0.45; } 14% { stroke-opacity: 0.85; } 34% { stroke-opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-foot] { --air-r: 1; }
+  [data-foot-stage][data-reveal] {
+    --sky-rise: 0px;
+    --card-rise: 0px;
+    --scene-rise: 0px;
+    --card-skirt: 0px;
+  }
+  [data-foot-mark][data-sprout] [data-wm-letter] { animation: none; }
+  [data-foot-dof] { display: none; }
+  [data-air="foot"] { display: none; }
+}
 
 /* How it works: the steps not playing step back (client.ts sets data-active), still easy to
    read: dimmer than the one playing, never faint. */

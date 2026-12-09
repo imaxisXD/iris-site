@@ -460,7 +460,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
           </section>
         </main>
       </ContentSheet>
-      <StaticFooter title={['Go write', 'something']} current="guide" slug={guide.slug} />
+      <StaticFooter title={['Write with', 'Iris']} current="guide" slug={guide.slug} />
     </>
   );
 }
@@ -568,7 +568,7 @@ export function GuidesHubPage() {
           })}
         </main>
       </ContentSheet>
-      <StaticFooter title={['Go write', 'something']} current="hub" />
+      <StaticFooter title={['Write with', 'Iris']} current="hub" />
     </>
   );
 }

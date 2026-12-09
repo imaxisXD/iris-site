@@ -102,6 +102,7 @@ const s = stylex.create({
     maxWidth: { default: 'none', [MOBILE]: '100%' },
   },
   lede: { fontSize: { default: 'clamp(14.5px, 1.3vw, 16px)', [MOBILE]: 13 }, lineHeight: { default: 1.5, [MOBILE]: 1.45 }, color: ink.i12, margin: 0, marginTop: { default: -4, [MOBILE]: -2 } },
+  coverSub: { fontSize: { default: 13.5, [MOBILE]: 12.5 }, lineHeight: 1.55, color: ink.i11, margin: 0, marginTop: { default: -10, [MOBILE]: -4 }, maxWidth: '64ch' },
   promiseRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { default: '6px 10px', [MOBILE]: '5px 8px' } },
   promiseItem: { display: 'inline-flex', alignItems: 'center', gap: { default: 7, [MOBILE]: 5 }, whiteSpace: 'nowrap' },
   promiseIcon: { display: 'block', flex: 'none', width: { default: 24, [MOBILE]: 19 }, height: { default: 24, [MOBILE]: 19 }, imageRendering: 'pixelated' },
@@ -739,6 +740,9 @@ function Cover() {
                 <span {...stylex.props(s.promisePlain)}>No cloud, works offline</span>
               </span>
             </p>
+            <p {...stylex.props(s.coverSub)} {...ENTER.lede}>
+              Iris is a free, open-source offline grammar app for Mac and Windows: a private Grammarly alternative powered by local AI.
+            </p>
             <div {...stylex.props(s.cta)}>
               <div {...stylex.props(s.ctaStamp)} {...ENTER.cta}>
                 <GetIris />
@@ -1206,7 +1210,7 @@ function Private() {
         <div {...stylex.props(s.privateBody)}>
           <div {...stylex.props(s.stack)} style={{ gap: 20 }}>
             <p {...stylex.props(s.pinkBody)} data-tones="private">
-              Iris runs its AI directly on your computer. No cloud, no account, and no tracking. After a one-time download during setup, nothing you type ever leaves your computer, and it works without Wi-Fi.
+              The Iris offline grammar checker runs its AI directly on your computer. No cloud, no account, and no tracking. After a one-time download during setup, nothing you type ever leaves your computer, and it works without Wi-Fi.
             </p>
             <p {...stylex.props(s.pinkBody)} style={{ fontSize: '0.84375rem' }}>
               Automatically ignores password fields and password managers.{' '}
@@ -1469,9 +1473,14 @@ function Install() {
   return (
     <section id="install" aria-labelledby="install-title" {...stylex.props(s.spread)}>
       <div {...stylex.props(s.wrap, s.stack, s.installWrap)}>
-        <RunningHead seed={81} cols={['Install', '3 quick steps']} />
+        <RunningHead seed={81} cols={['Install', 'Offline grammar app', '3 quick steps']} />
         <div {...stylex.props(s.installHead)}>
-          <PageTitle id="install-title" lines={['Get', 'Iris']} small />
+          <div {...stylex.props(s.stack)} style={{ gap: 12 }}>
+            <PageTitle id="install-title" lines={['Get', 'Iris']} small />
+            <p {...stylex.props(s.body)}>
+              Free, open-source offline grammar checker for Apple Silicon Mac and Windows 10 or 11. No account needed.
+            </p>
+          </div>
           <div {...stylex.props(s.cta)}>
             <GetIris />
           </div>

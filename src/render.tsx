@@ -8,13 +8,13 @@ import { PRIVACY_TOOL_FAQS, PrivacyToolPage } from './PrivacyTool';
 
 export { guides };
 
-const title = 'Iris Grammar App — Free Offline Grammar Checker (Mac & Windows)';
+const title = 'Iris Grammar App: Free Offline Grammar Checker (Mac & Windows)';
 // Which computer this is, on <html data-os="mac|windows|other"> before anything draws (global.css
 // swaps the words and the download on it). ?os=mac|windows|other overrides it, to look at each.
 // An iPhone or iPad says Mac; the page's touch rules take those over.
 const OS_SCRIPT = `(function(){var d=document.documentElement,q=/[?&]os=(mac|windows|other)\\b/.exec(location.search),o=q&&q[1];if(!o){var n=navigator,p=((n.userAgentData&&n.userAgentData.platform)||n.platform||'')+' '+(n.userAgent||'');o=/Win/.test(p)?'windows':/Mac|iPhone|iPad/.test(p)?'mac':'other'}d.setAttribute('data-os',o)})()`;
 const description =
-  'Iris is a free offline grammar app and Grammarly alternative for Mac & Windows. Fix grammar and tone in any app with one shortcut — local AI, no account.';
+  'Iris is a free offline grammar app and Grammarly alternative for Mac & Windows. Fix grammar and tone in any app with one shortcut. Local AI, no account.';
 // What the share card shows, for people who can't see it.
 const cardAlt =
   'Iris grammar app: fix your grammar, change your tone. Iris’s panel fixes “cant”, “tmrw” and “their” in a note, under a sun and butterflies.';

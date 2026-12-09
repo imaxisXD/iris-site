@@ -6,8 +6,9 @@ import * as stylex from '@stylexjs/stylex';
 import type React from 'react';
 import type { ReactNode } from 'react';
 import { links } from './content';
-import { roughRings, Stub } from './Footer';
-import { GetIris, PageTitle, PenLink, Platforms, Wordmark } from './parts';
+import { FootCard, FootScene, GUIDE_FEATURED_SLUGS, TOOL_FEATURED_SLUGS, type FootLinkGroup } from './Footer';
+import { guides } from './guides';
+import { Wordmark } from './parts';
 import { blotMask, dipPenStyle, Printed, ribbonMask, seedOf } from './pen';
 import { ink, tex } from './tokens.stylex';
 
@@ -24,31 +25,20 @@ export const TORN_FOOT_MOBILE =
 export type SheetEdge = 'paper' | 'green' | 'pink';
 export type ContentPageKind = 'hub' | 'guide' | 'tool';
 
-const MARK = { w: 155, h: 100, crop: 0.26 };
-const SUN = { x: 143, y: -6, size: 34 };
-const RING_COUNT = 3;
-const RING_OUTER = 30 + (RING_COUNT - 1) * 17 + 2.4 + 5.5; // radii 30, 47, 64 + wobble + stroke
-const BUTTERFLIES = [
-  { sprite: 'monarch', x: 18, y: 7, size: 13, tilt: -10, restScale: null },
-  { sprite: 'rose', x: 64, y: 9, size: 11, tilt: 12, restScale: '0.82 1' },
-  { sprite: 'white', x: 119, y: 9, size: 10, tilt: -4, restScale: null },
-] as const;
+const guideMeta = (slug: string) => {
+  const g = guides.find((item) => item.slug === slug);
+  return g ? { key: g.slug, href: `/${g.slug}/`, label: g.short } : null;
+};
 
 const GUIDE_LINKS = [
   { key: 'hub', href: '/guides/', label: 'All guides' },
-  { key: 'tool', href: '/tools/grammar-privacy-checker/', label: 'Privacy checker' },
-  { key: 'free-grammarly-alternative', href: '/free-grammarly-alternative/', label: 'Free Grammarly alternative' },
-  { key: 'offline-grammar-checker', href: '/offline-grammar-checker/', label: 'Offline grammar checker' },
-  { key: 'iris-vs-grammarly', href: '/iris-vs-grammarly/', label: 'Iris vs Grammarly' },
-] as const;
+  ...GUIDE_FEATURED_SLUGS.map(guideMeta).filter((x): x is { key: string; href: string; label: string } => Boolean(x)),
+];
 
-const pct = (v: number, of: number) => `${+((v / of) * 100).toFixed(3)}%`;
-const atMark = (x: number, y: number, size: number): React.CSSProperties => ({
-  left: pct(x - size / 2, MARK.w),
-  top: pct(y - size / 2, MARK.h),
-  width: pct(size, MARK.w),
-  aspectRatio: '1',
-});
+const TOOL_LINKS = [
+  { key: 'tool', href: '/tools/grammar-privacy-checker/', label: 'Privacy checker' },
+  ...TOOL_FEATURED_SLUGS.map(guideMeta).filter((x): x is { key: string; href: string; label: string } => Boolean(x)),
+];
 
 export const tornEdge = stylex.create({
   wrap: { position: 'relative', zIndex: 1 },
@@ -136,7 +126,7 @@ const c = stylex.create({
   nlActive: { position: 'absolute', left: -1, right: -1, top: 21, height: 4.5, zIndex: -1, pointerEvents: 'none' },
   nlActiveBlot: { position: 'absolute', right: -2.5, top: 20.5, width: 6.5, height: 5.5, zIndex: -1, pointerEvents: 'none' },
 
-  // ── Static back-cover footer: riso sky plate, calm static composition, zero animation.
+  // ── Static back-cover footer: shared True Iris Riso sky + square paper card + overlapping dunes.
   foot: {
     position: 'relative',
     zIndex: 0,
@@ -144,76 +134,23 @@ const c = stylex.create({
     marginTop: -16,
     paddingTop: 16,
     paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+    backgroundColor: 'rgb(48 146 88)',
+    color: ink.i12,
+  },
+  skyDay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 80,
+    zIndex: 0,
+    pointerEvents: 'none',
     backgroundColor: ink.sky,
-    backgroundImage: `${tex.screen}, ${tex.streaks}`,
-    backgroundSize: '96px 96px, 128px 128px',
-    color: ink.i12,
+    backgroundImage: 'url(/art/footer-sky-day.png)',
+    backgroundSize: '210px 210px',
+    backgroundPosition: '0 0',
+    imageRendering: 'pixelated',
   },
-  footWrap: {
-    position: 'relative',
-    width: '100%',
-    maxWidth: 1280,
-    marginInline: 'auto',
-    paddingInline: 'clamp(20px, 5vw, 72px)',
-    paddingTop: { default: 'clamp(40px, 4.5vw, 60px)', [MOBILE]: 32 },
-    display: 'grid',
-    gridTemplateColumns: { default: 'minmax(0, 1fr) auto', [MOBILE]: 'minmax(0, 1fr)' },
-    gridTemplateAreas: { default: '"title title" "call mark"', [MOBILE]: '"title" "call" "mark"' },
-    gap: { default: '22px clamp(24px, 4vw, 56px)', [MOBILE]: '18px' },
-    alignItems: 'end',
-  },
-  titleArea: { gridArea: 'title', position: 'relative', zIndex: 3 },
-  call: {
-    gridArea: 'call',
-    position: 'relative',
-    zIndex: 3,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: { default: 22, [MOBILE]: 18 },
-    paddingBottom: { default: 'clamp(24px, 2.6vw, 36px)', [MOBILE]: 16 },
-  },
-  cta: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: { default: 'center', [MOBILE]: 'flex-start' },
-    flexDirection: { default: 'row', [MOBILE]: 'column' },
-    gap: { default: '14px 22px', [MOBILE]: 10 },
-  },
-  ctaMeta: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 3,
-    fontSize: { default: 12.5, [MOBILE]: 11.5 },
-    lineHeight: { default: 1.5, [MOBILE]: 1.45 },
-    color: ink.i12,
-  },
-  navStack: { display: 'flex', flexDirection: 'column', gap: 14 },
-  links: { display: 'flex', flexWrap: 'wrap', gap: { default: '10px 24px', [MOBILE]: '10px 18px' }, alignItems: 'center' },
-
-  // ── StillMark: the landing footer's finished day frame held completely still.
-  markCell: {
-    gridArea: 'mark',
-    position: 'relative',
-    justifySelf: { default: 'end', [MOBILE]: 'center' },
-    alignSelf: 'end',
-    maxWidth: '100%',
-  },
-  mark: {
-    position: 'relative',
-    display: 'block',
-    lineHeight: 0,
-    fontSize: { default: 'clamp(132px, 19vw, 280px)', [MOBILE]: 112 },
-    marginBottom: { default: 'calc(-0.26 * clamp(132px, 19vw, 280px))', [MOBILE]: 'calc(-0.26 * 112px)' },
-  },
-  letters: { display: 'block', position: 'relative', zIndex: 1 },
-  layer: { position: 'absolute', inset: 0, pointerEvents: 'none' },
-  behind: { zIndex: 0 },
-  front: { zIndex: 2 },
-  ringsSvg: { position: 'absolute', overflow: 'visible', height: 'auto' },
-  sun: { position: 'absolute' },
-  fly: { position: 'absolute' },
-  sprite: { position: 'absolute', inset: 0, width: '100%', height: '100%' },
 });
 
 /** Paper sheet with the landing page's hand-torn bottom edge and two-layer cast shadow. */
@@ -323,99 +260,44 @@ export function ContentHeader({ current }: { current: ContentPageKind }) {
   );
 }
 
-/** Static, zero-animation version of the landing footer's finished day composition. */
-function StillMark() {
-  const rings = roughRings(RING_COUNT, 24, 1);
-  return (
-    <span {...stylex.props(c.mark)}>
-      <span aria-hidden {...stylex.props(c.layer, c.behind)}>
-        <svg
-          viewBox={`${-RING_OUTER} ${-RING_OUTER} ${RING_OUTER * 2} ${RING_OUTER * 2}`}
-          {...stylex.props(c.ringsSvg)}
-          style={atMark(SUN.x, SUN.y, RING_OUTER * 2)}
-        >
-          {rings.map((d, i) => (
-            <path key={i} d={d} fill="none" stroke="rgb(150 184 230)" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
-          ))}
-        </svg>
-        <span {...stylex.props(c.sun)} style={atMark(SUN.x, SUN.y, SUN.size)}>
-          <img src="/sprite/sun-rays.png" alt="" loading="lazy" decoding="async" {...stylex.props(c.sprite)} style={{ rotate: '8deg' }} />
-          <img src="/sprite/sun-glints.png" alt="" loading="lazy" decoding="async" {...stylex.props(c.sprite)} />
-          <img src="/sprite/sun-face.png" alt="" loading="lazy" decoding="async" {...stylex.props(c.sprite)} />
-        </span>
-      </span>
-      <span {...stylex.props(c.letters)}>
-        <Wordmark size="1em" />
-      </span>
-      <span aria-hidden {...stylex.props(c.layer, c.front)}>
-        {BUTTERFLIES.map((b) => (
-          <span key={b.sprite} {...stylex.props(c.fly)} style={{ ...atMark(b.x, b.y, b.size), rotate: `${b.tilt}deg` }}>
-            <img
-              src={`/sprite/${b.sprite}-wings.png`}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              {...stylex.props(c.sprite)}
-              style={b.restScale ? { scale: b.restScale } : undefined}
-            />
-            <img src={`/sprite/${b.sprite}-body.png`} alt="" loading="lazy" decoding="async" {...stylex.props(c.sprite)} />
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}
-
-/** Shared static back-cover footer across all 20 content pages: riso sky plate, two nav rows,
- *  torn back-cover stub, and the static cropped IRIS wordmark with sun, 3 rings and 3 butterflies. */
+/** Shared static Meadow Card footer across all 20 content pages: zero JS, matches the
+ *  landing footer's finished day frame pixel for pixel apart from its filtered link sets. */
 export function StaticFooter({ title, current, slug }: { title: [string, string]; current: ContentPageKind; slug?: string }) {
-  const guideNav = GUIDE_LINKS.filter((item) => {
-    if (current === 'hub' && item.key === 'hub') return false;
-    if (current === 'tool' && item.key === 'tool') return false;
-    if (slug && item.key === slug) return false;
+  const keep = (key: string) => {
+    if (current === 'hub' && key === 'hub') return false;
+    if (current === 'tool' && key === 'tool') return false;
+    if (slug && key === slug) return false;
     return true;
-  });
+  };
+  const groups: FootLinkGroup[] = [
+    {
+      heading: 'Iris',
+      items: [
+        { label: 'Home', href: '/' },
+        { label: 'Install', href: '/#install' },
+        { label: 'Source code', href: links.code, out: true },
+        { label: 'Report a problem', href: links.problem, out: true },
+      ],
+    },
+    {
+      heading: 'Guides',
+      items: GUIDE_LINKS.filter((item) => keep(item.key))
+        .slice(0, 3)
+        .map((item) => ({ label: item.label, href: item.href })),
+    },
+    {
+      heading: 'Tools & more',
+      items: TOOL_LINKS.filter((item) => keep(item.key))
+        .slice(0, 4)
+        .map((item) => ({ label: item.label, href: item.href })),
+    },
+  ].filter((g) => g.items.length > 0);
   return (
-    <footer {...stylex.props(c.foot)} aria-labelledby="static-foot-title">
-      <div {...stylex.props(c.footWrap)}>
-        <div {...stylex.props(c.titleArea)}>
-          <PageTitle id="static-foot-title" lines={title} small />
-        </div>
-        <div {...stylex.props(c.call)}>
-          <div {...stylex.props(c.cta)}>
-            <GetIris ribbon="paper" />
-            <span {...stylex.props(c.ctaMeta)}>
-              <Platforms />
-            </span>
-          </div>
-          <div {...stylex.props(c.navStack)}>
-            <nav aria-label="Iris" {...stylex.props(c.links)}>
-              <PenLink ribbon="paper" out={false} href="/">
-                Home
-              </PenLink>
-              <PenLink ribbon="paper" out={false} href="/#install">
-                Install
-              </PenLink>
-              <PenLink ribbon="paper" href={links.code}>
-                Source code
-              </PenLink>
-              <PenLink ribbon="paper" href={links.problem}>
-                Report a problem
-              </PenLink>
-            </nav>
-            <nav aria-label="Guides" {...stylex.props(c.links)}>
-              {guideNav.map((item) => (
-                <PenLink key={item.key} ribbon="paper" out={false} href={item.href}>
-                  {item.label}
-                </PenLink>
-              ))}
-            </nav>
-          </div>
-          <Stub />
-        </div>
-        <div {...stylex.props(c.markCell)}>
-          <StillMark />
-        </div>
+    <footer {...stylex.props(c.foot)} aria-labelledby="static-foot-title" data-static-foot>
+      <span aria-hidden {...stylex.props(c.skyDay)} data-foot-sky-day />
+      <div data-foot-stage>
+        <FootCard titleId="static-foot-title" title={title} groups={groups} />
+        <FootScene />
       </div>
     </footer>
   );

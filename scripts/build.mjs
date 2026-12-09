@@ -136,7 +136,14 @@ const maskCss = maskVars.size
   : '';
 const css = minifyCss({
   filename: 'page.css',
-  code: Buffer.from(readFileSync(path.join(root, 'src/global.css'), 'utf8') + '\n' + readFileSync(stylexCss, 'utf8') + maskCss),
+  code: Buffer.from(
+    readFileSync(path.join(root, 'src/global.css'), 'utf8') +
+      '\n' +
+      readFileSync(path.join(root, 'src/footerBuckets.css'), 'utf8') +
+      '\n' +
+      readFileSync(stylexCss, 'utf8') +
+      maskCss,
+  ),
   minify: true,
   targets: { safari: 16 << 16, chrome: 111 << 16, firefox: 113 << 16 },
 }).code.toString();

@@ -13,6 +13,7 @@
     "garden": "node scripts/garden.mjs",
     "sprites": "node scripts/sprites.mjs",
     "clouds": "node scripts/clouds.mjs",
+    "footer-art": "node scripts/footer-art.mjs",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/build.mjs && wrangler deploy"
   },
