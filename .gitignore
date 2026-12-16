@@ -5,3 +5,6 @@ dist/
 .dev.vars
 .DS_Store
 __pycache__
+
+# Review screenshots from local UI review runs
+.ui-review/
