@@ -103,7 +103,7 @@ const s = stylex.create({
     maxWidth: { default: 'none', [MOBILE]: '100%' },
   },
   lede: { fontSize: { default: 'clamp(14.5px, 1.3vw, 16px)', [MOBILE]: 13 }, lineHeight: { default: 1.5, [MOBILE]: 1.45 }, color: ink.i12, margin: 0, marginTop: { default: -4, [MOBILE]: -2 } },
-  coverSub: { fontSize: { default: 13.5, [MOBILE]: 12.5 }, lineHeight: 1.55, color: ink.i11, margin: 0, marginTop: { default: -10, [MOBILE]: -4 }, maxWidth: '64ch' },
+  coverSub: { fontSize: { default: 13.5, [MOBILE]: 12.5 }, lineHeight: 1.55, color: ink.i12, margin: 0, marginTop: { default: -10, [MOBILE]: -4 }, maxWidth: '64ch' },
   promiseRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { default: '6px 10px', [MOBILE]: '5px 8px' } },
   promiseItem: { display: 'inline-flex', alignItems: 'center', gap: { default: 7, [MOBILE]: 5 }, whiteSpace: 'nowrap' },
   promiseIcon: { display: 'block', flex: 'none', width: { default: 24, [MOBILE]: 19 }, height: { default: 24, [MOBILE]: 19 }, imageRendering: 'pixelated' },

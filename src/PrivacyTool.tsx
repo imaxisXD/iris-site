@@ -439,6 +439,7 @@ export function PrivacyToolPage() {
                           type="button"
                           role="radio"
                           aria-checked={i === 0 ? 'true' : 'false'}
+                          tabIndex={i === 0 ? 0 : -1}
                           data-pick-tool={tool.id}
                           {...stylex.props(t.pickBtn)}
                         >
@@ -456,6 +457,7 @@ export function PrivacyToolPage() {
                           type="button"
                           role="radio"
                           aria-checked={i === 0 ? 'true' : 'false'}
+                          tabIndex={i === 0 ? 0 : -1}
                           data-pick-use={u.id}
                           {...stylex.props(t.pickBtn)}
                         >

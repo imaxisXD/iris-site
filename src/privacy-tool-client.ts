@@ -39,8 +39,17 @@ if (root && raw) {
 
   const render = (syncUrl: boolean) => {
     const item = byId.get(activeTool) ?? tools[0];
-    for (const b of toolBtns) b.setAttribute('aria-checked', String(b.dataset.pickTool === item.id));
-    for (const b of useBtns) b.setAttribute('aria-checked', String(b.dataset.pickUse === activeUse));
+    // One Tab stop per group, on the checked radio (the ARIA radio group pattern).
+    for (const b of toolBtns) {
+      const on = b.dataset.pickTool === item.id;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    for (const b of useBtns) {
+      const on = b.dataset.pickUse === activeUse;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
 
     setText('[data-audit-name]', item.name);
     const tierEl = root.querySelector<HTMLElement>('[data-audit-tier]');
@@ -92,6 +101,28 @@ if (root && raw) {
       render(true);
     });
   }
+  // Arrow keys move the choice within a group, as a radio group promises; Home and End jump to
+  // its ends. Each move checks the radio it lands on, so the card follows the focus.
+  const arrows = (btns: HTMLButtonElement[]) => {
+    btns.forEach((b, i) => {
+      b.addEventListener('keydown', (e) => {
+        const n = btns.length;
+        const to =
+          e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % n
+          : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + n) % n
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? n - 1
+          : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        btns[to].click();
+        btns[to].focus();
+      });
+    });
+  };
+  arrows(toolBtns);
+  arrows(useBtns);
+
   copyBtn?.addEventListener('click', async () => {
     const shareUrl = `${location.origin}${location.pathname}?tool=${encodeURIComponent(activeTool)}&use=${encodeURIComponent(activeUse)}`;
     try {
