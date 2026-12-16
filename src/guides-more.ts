@@ -108,15 +108,16 @@ export const moreGuides: Guide[] = [
     slug: 'iris-vs-wordtune',
     category: 'comparison',
     published: '2026-12-07',
+    checked: { iso: '2026-12-16', words: '16 December 2026' },
     title: 'Free Wordtune alternative: Iris vs Wordtune compared · Iris',
     description:
-      'Wordtune’s free plan caps daily rewrites and runs in the cloud via browser extensions. Iris runs 100% locally in every Mac and Windows app with unlimited free tone rewrites.',
+      'Is Wordtune free? Its Basic plan allows 10 rewrites a day, and changing tone or length needs a paid plan. Iris rewrites in any tone, unlimited and free, in every Mac and Windows app, offline.',
     h1: ['Iris vs', 'Wordtune'],
     short: 'Iris vs Wordtune',
     cover: { art: { kind: 'Leaves things alone', look: 'tan' }, ghost: ['VS', 'TONE'], tone: 'tan' },
     answer: [
-      'Wordtune runs in the cloud through browser extensions and a web editor, limiting its free Basic plan to roughly 10 rewrites a day; Iris runs 100% locally across every Mac and Windows desktop app with unlimited free rewrites and no account.',
-      'Press {⌃ ⌥ G} in Slack, Mail, Outlook, Word or any browser to fix mistakes or switch tone without copying text into a web editor.',
+      'Wordtune’s free Basic plan allows 10 rewrites and AI suggestions a day, and changing tone (casual or formal) or length needs a paid plan, from $6.99 a month billed annually. Iris rewrites in any tone with no limit, free, in every Mac and Windows app.',
+      'Wordtune runs in the cloud through browser extensions, its web editor and an iOS keyboard; Iris runs on your computer, works offline and needs no account. Press {⌃ ⌥ G} in Slack, Mail, Outlook, Word or any browser.',
     ],
     sections: [
       {
@@ -126,37 +127,32 @@ export const moreGuides: Guide[] = [
             compare: {
               head: ['', 'Iris', 'Wordtune'],
               rows: [
-                [
-                  'Where your writing is processed',
-                  '100% on your computer. No cloud upload, no account, no tracking.',
-                  'Cloud servers (AI21 Labs). Text is sent online for rewriting and suggestions.',
-                ],
-                [
-                  'Free daily rewrites',
-                  'Unlimited. Free forever on Mac and Windows, including custom tones.',
-                  'Free Basic tier caps daily rewrites (around 10/day) and monthly summaries; paid tiers raise or remove limits.',
-                ],
-                [
-                  'Where it works',
-                  'Any Mac or Windows app with a text box (Slack, Mail, Messages, Outlook, Word, Notes, browsers) — no extension required.',
-                  'Browser extensions (Chrome, Edge, Firefox, Brave), Wordtune web editor, Microsoft Word add-in and iOS app.',
-                ],
-                [
-                  'Without internet',
-                  'Works offline after a one-time setup model download.',
-                  'Requires an active internet connection.',
-                ],
-                [
-                  'Source code & account',
-                  'Open source (MIT), zero account required.',
-                  'Closed source, account required.',
-                ],
+                ['Free plan', 'Everything, unlimited. There is no paid plan.', 'Basic: 10 rewrites and AI suggestions a day, 3 AI summaries a month, unlimited spelling and grammar checks.'],
+                ['Changing tone and length', 'Professional, Friendly, Shorter, Clearer, Funny and tones you write yourself, all free.', 'Casual or formal, shorter or longer: paid plans only. Advanced is $6.99 a month billed annually ($13.99 monthly); Unlimited $9.99 ($19.99).'],
+                ['Where your writing is processed', 'On your computer. No cloud upload, no account, no tracking.', 'Wordtune’s servers; its data is stored on Google Cloud in the US.'],
+                ['What it may do with your text', 'Nothing: it never leaves your computer.', 'Its terms give Wordtune a perpetual licence to use your content to improve its algorithms. You can ask it to stop aggregating your data by emailing privacy@wordtune.com.'],
+                ['Where it works', 'Any Mac or Windows app with a text box (Slack, Mail, Messages, Outlook, Word, Notes, browsers). No extension.', 'Browser extensions (Chrome, Edge, Firefox, Arc), the Wordtune web editor and an iOS keyboard. Its listed integrations are web apps: Gmail, Google Docs, Slack, Outlook on the web.'],
+                ['Without internet', 'Works offline after a one-time model download.', 'Needs a connection: text is sent to its servers.'],
+                ['Source and account', 'Open source (MIT), no account.', 'Proprietary models; an account for most use.'],
               ],
             },
           },
           {
-            p: 'Wordtune’s details come from [wordtune.com](https://www.wordtune.com/), its [plans page](https://www.wordtune.com/plans) and its [privacy policy](https://www.wordtune.com/privacy-policy), checked on 7 December 2026.',
+            p: 'Wordtune’s details come from its [plans](https://www.wordtune.com/plans), [FAQ](https://www.wordtune.com/faq), [terms](https://www.wordtune.com/terms-of-use) and [privacy policy](https://www.wordtune.com/privacy-policy), read on 16 December 2026.',
           },
+        ],
+      },
+      {
+        heading: 'The same sentence, in each tone',
+        art: { kind: 'Learns your words', look: 'khaki' },
+        blocks: [
+          {
+            example: {
+              from: 'sorry i missed ur call, was in a meeting. can we talk tmrw morning instead?',
+              to: 'Apologies for missing your call; I was in a meeting. Could we speak tomorrow morning instead?',
+            },
+          },
+          { p: 'That’s Professional. Tab again for Friendly, Shorter, Clearer or Funny, or a tone you write in plain English in Settings › Tones. On Wordtune’s free plan, switching between casual and formal is the part that needs a subscription; in Iris every tone is free, as often as you like.' },
         ],
       },
       {
@@ -165,10 +161,10 @@ export const moreGuides: Guide[] = [
         blocks: [
           {
             list: [
-              'You hit Wordtune’s daily rewrite limit and want unlimited tone switching for free.',
-              'You write inside native desktop apps like Apple Mail, Messages, Outlook, Slack or Notes where browser extensions cannot reach.',
-              'You want confidential work emails and drafts checked completely offline without creating an account.',
-              'You want Fix to preserve your casual voice rather than rewriting whole sentences unnecessarily.',
+              'You hit Wordtune’s 10-a-day limit, or want tone changes without a subscription.',
+              'You write in desktop apps like Apple Mail, Messages, Outlook, Slack or Notes, which a browser extension can’t reach.',
+              'You’d rather your drafts weren’t licensed to improve someone else’s algorithms: Iris checks them on your computer, with no account.',
+              'You want Fix to keep your own voice rather than rewrite whole sentences.',
             ],
           },
         ],
@@ -178,25 +174,38 @@ export const moreGuides: Guide[] = [
         blocks: [
           {
             cons: [
-              'You need an iOS mobile keyboard or a cloud-synced web document editor across devices — Wordtune offers those.',
-              'You want long-article or PDF summarization inside your browser.',
+              'You need an iPhone keyboard, or a web editor you can open on any computer: Wordtune has both.',
+              'You want to summarize articles, PDFs or YouTube videos: Wordtune’s Summarizer and Wordtune Read do that.',
+              'You want Wordtune’s Spices (examples, counterarguments and the like), which it offers in Google Docs and its editor.',
             ],
           },
+        ],
+      },
+      {
+        heading: 'Comparing more than two?',
+        blocks: [
+          { p: 'People weighing Wordtune often look at Grammarly and QuillBot too: see [Iris vs Grammarly](/iris-vs-grammarly/) and [Iris vs QuillBot](/iris-vs-quillbot/), or every local option in [Best offline grammar checkers](/best-offline-grammar-checkers/).' },
         ],
       },
       { heading: 'What your computer needs for Iris', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Does Iris limit how many sentences I can rewrite per day?', a: 'No. Because the AI model runs directly on your Mac or Windows PC, there are no server costs, no daily rewrite caps and no subscription tiers.' },
-      { q: 'Does Iris need a Chrome or Edge extension like Wordtune?', a: 'No. Iris runs at the desktop level so {⌃ ⌥ G} works identically in browsers and native desktop apps without installing browser extensions.' },
-      { q: 'Can I make my own tones in Iris?', a: 'Yes. Beyond Fix, Professional, Friendly, Shorter, Clearer and Funny, you can write plain-English tone rules in Settings › Tones and set default tones per app.' },
+      { q: 'Is Wordtune free?', a: 'Partly. Its Basic plan is free, with 10 rewrites and AI suggestions a day and 3 AI summaries a month; changing tone or length needs Advanced or Unlimited. Iris has no paid plan: every tone is free and unlimited.' },
+      { q: 'Does Wordtune have a desktop app?', a: 'Wordtune’s own pages list browser extensions, a web editor and an iOS app; we found no Mac or Windows desktop app there. Iris is a desktop app, so it works in native apps like Apple Mail, Outlook and the Slack app.' },
+      { q: 'Does Wordtune use my writing to train its AI?', a: 'Its terms give Wordtune a licence to use your content to improve its algorithms, and its privacy policy says you can opt out of future aggregation by emailing privacy@wordtune.com. Iris never sends your text anywhere.' },
+      { q: 'Does Iris limit how many sentences I can rewrite per day?', a: 'No. The model runs on your Mac or Windows PC, so there are no server costs, no daily caps and no subscription tiers.' },
+      { q: 'Does Iris need a Chrome or Edge extension like Wordtune?', a: 'No. Iris runs at the desktop level, so {⌃ ⌥ G} works the same in browsers and desktop apps without a browser extension.' },
+      { q: 'Can I make my own tones in Iris?', a: 'Yes. Beyond Fix, Professional, Friendly, Shorter, Clearer and Funny, you can write plain-English tone rules in Settings › Tones and set a default tone for each app.' },
     ],
     sources: [
       site,
       readmeSource,
-      { label: 'Wordtune website (read 7 December 2026)', href: 'https://www.wordtune.com/' },
-      { label: 'Wordtune plans (read 7 December 2026)', href: 'https://www.wordtune.com/plans' },
-      { label: 'Wordtune privacy policy (read 7 December 2026)', href: 'https://www.wordtune.com/privacy-policy' },
+      { label: 'Wordtune plans (read 16 December 2026)', href: 'https://www.wordtune.com/plans' },
+      { label: 'Wordtune FAQ (read 16 December 2026)', href: 'https://www.wordtune.com/faq' },
+      { label: 'Wordtune terms of use, updated 16 November 2026 (read 16 December 2026)', href: 'https://www.wordtune.com/terms-of-use' },
+      { label: 'Wordtune privacy policy (read 16 December 2026)', href: 'https://www.wordtune.com/privacy-policy' },
+      { label: 'Wordtune Read FAQ (read 16 December 2026)', href: 'https://www.wordtune.com/wordtune-read-faq' },
+      { label: 'Wordtune browser extension (read 16 December 2026)', href: 'https://www.wordtune.com/extension' },
     ],
   },
 
@@ -383,15 +392,16 @@ export const moreGuides: Guide[] = [
     slug: 'grammar-checker-for-slack',
     category: 'workflow',
     published: '2026-12-07',
+    checked: { iso: '2026-12-16', words: '16 December 2026' },
     title: 'Grammar checker for Slack that keeps your casual voice · Iris',
     description:
-      'Fix typos and tone in Slack on Mac and Windows with one shortcut. Iris keeps @mentions, #channels, links, emoji and casual “hey” untouched — 100% offline with zero cloud uploads.',
+      'Slack’s spell check catches typos, not grammar. Iris fixes grammar and tone in the Slack app on Mac and Windows with one shortcut, keeps @mentions, #channels and emoji, and runs offline.',
     h1: ['A grammar checker', 'built for Slack'],
     short: 'Grammar checker for Slack',
     cover: { art: { kind: 'Leaves things alone', look: 'sky' }, ghost: ['SLA', 'CK'], tone: 'sky' },
     answer: [
-      'Iris fixes typos and grammar directly inside the Slack desktop app on Mac and Windows when you press {⌃ ⌥ G}, while keeping @mentions, #channel names, links, emoji and your casual “hey” completely untouched.',
-      'Because the AI runs locally on your computer, private team discussions, incident threads and client names in Slack never leave your machine.',
+      'Slack’s built-in spell check underlines misspelled words but doesn’t check grammar or tone. Iris adds both in the Slack app on Mac and Windows: press {⌃ ⌥ G} and it fixes your message while keeping @mentions, #channels, links, emoji and your casual “hey”.',
+      'The AI runs on your computer, so private channels, incident threads and client names never leave it, and it works on any Slack plan with no admin approval.',
     ],
     sections: [
       {
@@ -403,7 +413,50 @@ export const moreGuides: Guide[] = [
               to: 'hey @sam, can’t make #launch sync tomorrow — they’re moving the deploy to 4pm 🙂',
             },
           },
-          { p: 'Notice what stayed alone: “hey”, @sam, #launch and the emoji. Fix cleans up spelling and grammar without turning a two-line Slack reply into a formal memo.' },
+          { p: 'Notice what stayed alone: “hey”, @sam, #launch and the emoji. Fix cleans up spelling and grammar without turning a two-line Slack reply into a formal memo. Slack’s spell check would have passed “their”: it’s spelled right, just the wrong word.' },
+        ],
+      },
+      {
+        heading: 'A long update, made Shorter',
+        blocks: [
+          {
+            example: {
+              from: 'quick update on the login bug, we found the token was expiring early because the server clock was off by about 5 min so weve pushed a fix to staging and are going to watch it for an hour or so before rolling to prod, will keep this thread posted',
+              to: 'Login bug update: tokens expired early because the server clock was about 5 minutes off. The fix is on staging; we’ll watch it for an hour, then roll it out to prod. Updates in this thread.',
+            },
+          },
+          { p: 'Press Tab to Shorter for incident threads and stand-up notes. The numbers, the order of events and what happens next all stay; only the padding goes.' },
+        ],
+      },
+      {
+        heading: 'Does Slack have spell check or grammar check?',
+        blocks: [
+          { p: 'Spelling, yes; grammar, no. Slack’s spell check is on by default in the desktop app and underlines misspelled words in red. Slack’s help page describes spelling only, so a correctly spelled wrong word (their, your, its), a missing word or a muddled sentence gets through.' },
+          {
+            list: [
+              'Turn it on or off: click your profile picture › Preferences › Language & region › Enable spellcheck on your messages.',
+              'On a Mac, Slack (4.5.0 and later) uses the macOS spellchecker, so its language comes from your Mac’s keyboard settings (Text › Spelling).',
+              'On Windows, add spellcheck languages on the same Language & region page.',
+              'Spell check not underlining anything? Check that box first, then the spelling language.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Slack’s spell check, Slackbot, Grammarly and Iris',
+        blocks: [
+          {
+            compare: {
+              head: ['', 'What it does in the message box', 'What it needs, and where it runs'],
+              rows: [
+                ['Slack spell check', 'Red underlines for misspelled words. No grammar or tone.', 'Built into the desktop app, on by default, every plan.'],
+                ['Slackbot (Slack’s AI)', 'Can help draft replies and suggest clearer wording as you write.', 'Business+ and Enterprise+ (Free and Pro get a limited sample). Language models in Slack’s cloud; admins can turn AI off.'],
+                ['Grammarly', 'Grammar, spelling and tone suggestions.', 'The Grammarly for Mac or Windows app; a free account works. Text is checked on Grammarly’s servers.'],
+                ['Iris', 'Fixes grammar, spelling and punctuation, or rewrites in a tone. Every change marked first.', 'Free, any Slack plan, no admin. Runs on your computer.'],
+              ],
+            },
+          },
+          { p: 'Slack’s details are from its help centre and Grammarly’s from [Grammarly for Slack](https://www.grammarly.com/slack), read 16 December 2026. More on Grammarly in [Iris vs Grammarly](/iris-vs-grammarly/).' },
         ],
       },
       {
@@ -412,10 +465,10 @@ export const moreGuides: Guide[] = [
         blocks: [
           {
             list: [
-              'Double-tap {⌃} for Quick Fix: fixes the message box in ~0.3 seconds without even opening the panel ({⌘ Z} undoes it).',
+              'Double-tap {⌃} for Quick Fix: it fixes the message box and replaces it straight away ({⌘ Z} undoes it). A big rewrite opens the panel so you can look first.',
               'Add internal project names, codenames and acronyms in Settings › Words — or undo a change once and Iris remembers never to touch that word again.',
               'Set a default tone just for Slack in Settings › Apps (like Fix or Shorter for channels, while keeping Mail on Professional).',
-              'Works in Slack on macOS and Windows with zero Slack workspace admin approval or bot integration required.',
+              '@mentions, #channels, :emoji:, links and code are never touched: if the model would drop one, Iris keeps your text.',
             ],
           },
         ],
@@ -424,32 +477,44 @@ export const moreGuides: Guide[] = [
         heading: 'Safe for private channels and company DMs',
         art: { kind: 'stickers', look: 'offline' },
         blocks: [
-          { p: 'Many companies ban browser extensions or cloud grammar tools from reading internal Slack workspaces. Because Iris processes your message locally on-device with zero cloud requests, internal threads never touch third-party servers. See [Confidential work & NDAs](/grammar-checker-for-confidential-work/).' },
+          { p: 'Slack’s own AI runs on language models in Slack’s cloud, and Grammarly checks text on its servers. Iris processes your message on your computer with no cloud requests, so internal threads never touch anyone else’s servers. See [Confidential work & NDAs](/grammar-checker-for-confidential-work/).' },
         ],
       },
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Does Iris need to be installed as a Slack app by my workspace admin?', a: 'No. Iris runs locally on your Mac or Windows computer and works in your Slack message box when you press {⌃ ⌥ G} — no workspace bot or OAuth token is involved.' },
-      { q: 'Will Iris break @mentions, #channels or emoji in Slack?', a: 'No. Iris is built to leave @mentions, names, links and emoji untouched, and nothing replaces your Slack message until you press Return.' },
-      { q: 'Can I turn a Hinglish Slack draft into clean English?', a: 'Yes. Write naturally in Hinglish inside Slack and press {⌃ ⌥ G} — Iris translates it into natural English with your original shown underneath. Read our [Hinglish guide](/hinglish-to-english/).' },
+      { q: 'Does Slack check grammar?', a: 'Slack’s built-in spell check underlines misspelled words; its help centre describes no grammar check. Slackbot can suggest clearer wording on Business+ and Enterprise+ plans. Iris checks grammar on any plan, on your computer.' },
+      { q: 'Why isn’t Slack’s spell check working?', a: 'Check Preferences › Language & region › Enable spellcheck on your messages first. On a Mac, Slack uses the macOS spellchecker, so also check the spelling language in your Mac’s keyboard settings. Iris doesn’t depend on either: it reads the message box when you press Iris’s shortcut.' },
+      { q: 'Does Iris need to be installed as a Slack app by my workspace admin?', a: 'No. Iris runs on your Mac or Windows computer and works in your Slack message box when you press Iris’s shortcut — no workspace bot or OAuth token is involved.' },
+      { q: 'Will Iris break @mentions, #channels or emoji in Slack?', a: 'No. Iris leaves @mentions, #channels, :emoji:, links and code untouched, and nothing replaces your Slack message until you press Return.' },
+      { q: 'Can I fix a Slack message after sending it?', a: 'If your workspace allows editing (admins can limit it), hover over the message, click the three dots and choose Edit message. Iris works in any text box, so press Iris’s shortcut in the edit box the same way.' },
     ],
-    sources: [site, readmeSource],
+    sources: [
+      site,
+      readmeSource,
+      { label: 'Slack Help: Manage your language preferences (read 16 December 2026)', href: 'https://slack.com/help/articles/215058658-Manage-your-language-preferences' },
+      { label: 'Slack Help: Guide to AI features in Slack (read 16 December 2026)', href: 'https://slack.com/help/articles/25076892548883-Guide-to-AI-features-in-Slack' },
+      { label: 'Slack: What is Slackbot (read 16 December 2026)', href: 'https://slack.com/resources/using-slack/what-is-slackbot' },
+      { label: 'Slack Help: Security for AI features (read 16 December 2026)', href: 'https://slack.com/help/articles/28310650165907-Security-for-AI-features-in-Slack' },
+      { label: 'Slack Help: Edit or delete messages (read 16 December 2026)', href: 'https://slack.com/help/articles/202395258-Edit-or-delete-messages' },
+      { label: 'Grammarly for Slack (read 16 December 2026)', href: 'https://www.grammarly.com/slack' },
+    ],
   },
 
   {
     slug: 'grammar-checker-for-outlook',
     category: 'workflow',
     published: '2026-12-07',
+    checked: { iso: '2026-12-16', words: '16 December 2026' },
     title: 'Free grammar checker for Outlook, offline, no add-in · Iris',
     description:
-      'Check grammar and make Outlook emails sound Professional offline on Windows and Mac. Iris needs no Outlook add-in, keeps corporate email off the cloud and is free forever.',
+      'What Outlook’s Microsoft Editor and Copilot already check, how to check spelling before sending, and how Iris fixes grammar and tone in Outlook on Windows and Mac offline, free, with no add-in.',
     h1: ['Offline grammar', 'for Outlook'],
     short: 'Grammar checker for Outlook',
     cover: { art: { kind: 'Learns your words', look: 'tan' }, ghost: ['OUT', 'LOOK'], tone: 'tan' },
     answer: [
-      'Iris checks grammar and rewrites work emails inside Outlook on Windows and Mac when you press {⌃ ⌥ G} — with no Outlook add-in, no Microsoft 365 plugin and zero email text sent to external servers.',
-      'You can assign Professional as your default starting tone specifically for Outlook in Settings › Apps, so rough bullet points or quick replies turn into crisp client emails locally.',
+      'Outlook checks spelling, and Microsoft Editor adds grammar, but Editor’s grammar and style checks send your sentences to Microsoft. Iris checks grammar and rewrites tone inside Outlook on Windows and Mac when you press {⌃ ⌥ G}, with no add-in and nothing sent anywhere.',
+      'You can make Professional the starting tone just for Outlook in Settings › Apps, so rough bullet points or quick replies turn into crisp client emails on your own computer.',
     ],
     sections: [
       {
@@ -465,13 +530,59 @@ export const moreGuides: Guide[] = [
         ],
       },
       {
+        heading: 'What Outlook already checks',
+        blocks: [
+          {
+            compare: {
+              head: ['', 'Built-in checking', 'Where to find it'],
+              rows: [
+                ['New Outlook for Windows', 'Microsoft Editor: spelling and grammar as you write.', 'Message › Proofing › Editor › Open Editor. Settings: Editor › Editor Settings.'],
+                ['Outlook on the web', 'Microsoft Editor, when you’re signed in with a Microsoft 365 account.', 'Message › Options › Editor.'],
+                ['Classic Outlook', 'Microsoft Editor with Microsoft 365; older versions such as 2021 and 2024 may not have it.', 'Review › Spelling & Grammar.'],
+                ['Outlook for Mac', 'Checks spelling as you type.', 'Outlook › Settings › Spelling and Grammar.'],
+              ],
+            },
+          },
+          { p: 'Editor’s basics are free; its clarity, conciseness and formality refinements need a Microsoft 365 account. To check spelling, Editor sends the word and a few around it (no more than five) to Microsoft; to check grammar or style, one sentence at a time. Offline, or with connected experiences turned off, only Editor’s basic checks run.' },
+        ],
+      },
+      {
+        heading: 'How to make Outlook check spelling before sending',
+        blocks: [
+          {
+            list: [
+              'Classic Outlook: File › Options › Mail, then under Compose messages tick Always check spelling before sending.',
+              'New Outlook and Outlook on the web: Microsoft’s guide describes Editor’s suggestions as you write, not a check when you press Send.',
+              'With Iris, in any of them: press {⌃ ⌥ G} before Send. It checks the whole email, grammar included, and marks every fix before anything changes.',
+            ],
+          },
+        ],
+      },
+      {
+        heading: 'Editor, Copilot, Grammarly and Iris',
+        blocks: [
+          {
+            compare: {
+              head: ['', 'What it does', 'What it needs, and where it runs'],
+              rows: [
+                ['Microsoft Editor', 'Spelling and grammar; style refinements with Microsoft 365.', 'Built in. Grammar and style checks send sentences to Microsoft.'],
+                ['Copilot in Outlook', 'Draft with Copilot writes a draft from a prompt; Coaching by Copilot suggests tone, clarity and reader sentiment.', 'A Microsoft 365 plan with Copilot. Runs in Microsoft’s cloud, and is off when connected experiences are off.'],
+                ['Grammarly', 'Grammar, spelling and tone suggestions, one by one in a widget beside Outlook.', 'The Grammarly for Windows or Mac app; its Office add-in is being retired. Text is checked on Grammarly’s servers.'],
+                ['Iris', 'Fixes grammar, spelling and punctuation, or rewrites in a tone. Every change marked first.', 'Free: no add-in, no Microsoft 365 plan. Runs on your computer.'],
+              ],
+            },
+          },
+          { p: 'Microsoft’s and Grammarly’s details are from their support pages, read 16 December 2026 (listed under Sources). More on Grammarly in [Iris vs Grammarly](/iris-vs-grammarly/).' },
+        ],
+      },
+      {
         heading: 'Why corporate Outlook users choose local AI',
         plate: 'pink',
         blocks: [
           {
             list: [
-              'Zero Outlook COM add-in or Exchange marketplace approval needed — works in classic Outlook, new Outlook and Outlook on the web.',
-              'Client emails, pricing quotes and internal financials stay on your laptop instead of traveling to a third-party grammar cloud.',
+              'No Outlook add-in, so nothing for IT to approve in the Microsoft 365 admin center: it works in classic Outlook, new Outlook and Outlook on the web.',
+              'Client emails, pricing quotes and internal financials stay on your laptop instead of traveling to a grammar service’s cloud.',
               'Protect client names, SKU codes and product acronyms permanently in Settings › Words.',
               'Per-app default tones let Outlook open on Professional while Slack or Messages open on Fix or Friendly.',
             ],
@@ -487,11 +598,25 @@ export const moreGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
+      { q: 'Does Outlook have a grammar checker?', a: 'Yes. Microsoft Editor checks spelling and grammar in new Outlook, Outlook on the web and classic Outlook with Microsoft 365. Its grammar and style checks send your sentences to Microsoft; Iris checks on your computer.' },
+      { q: 'How do I make Outlook check spelling before sending?', a: 'In classic Outlook: File › Options › Mail › Always check spelling before sending. Microsoft’s guide describes no such setting for new Outlook, so with Iris, press Iris’s shortcut before Send instead.' },
+      { q: 'Does Grammarly work in Outlook?', a: 'Through the Grammarly for Windows or Mac app; Grammarly is retiring its Microsoft Office add-in. Either way your email is checked on Grammarly’s servers. Iris needs no add-in and keeps it on your computer.' },
       { q: 'Does Iris work in both classic Outlook and new Outlook for Windows?', a: 'Yes. Press Ctrl+Alt+G in any Outlook compose box (desktop or web) to open Iris’s panel without installing an Office add-in.' },
-      { q: 'Does Iris read my inbox or other emails?', a: 'No. Iris never connects to your mailbox or Microsoft account. It only reads the single compose box you are actively typing in at the moment you press {⌃ ⌥ G}.' },
+      { q: 'Does Iris read my inbox or other emails?', a: 'No. Iris never connects to your mailbox or Microsoft account. It only reads the compose box you’re typing in, at the moment you press Iris’s shortcut.' },
       { q: 'Can I make Outlook default to Professional tone automatically?', a: 'Yes. Open Settings › Apps in Iris and set Outlook’s default tone to Professional, Shorter or a custom tone of your own.' },
     ],
-    sources: [site, readmeSource],
+    sources: [
+      site,
+      readmeSource,
+      { label: 'Microsoft Support: How to spell check before sending emails in Outlook (read 16 December 2026)', href: 'https://support.microsoft.com/en-US/Outlook/mail/how-to-spell-check-before-sending-emails-in-outlook' },
+      { label: 'Microsoft Support: Check spelling and grammar in Office (read 16 December 2026)', href: 'https://support.microsoft.com/en-us/office/check-spelling-and-grammar-in-office-5cdeced7-d81d-47de-9096-efd0ee909227' },
+      { label: 'Microsoft Support: Microsoft Editor (read 16 December 2026)', href: 'https://support.microsoft.com/en-us/word/microsoft-editor-checks-grammar-and-more-in-documents-mail-and-the-web' },
+      { label: 'Microsoft Learn: Connected experiences that analyze your content (read 16 December 2026)', href: 'https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/connected-experiences-content' },
+      { label: 'Microsoft Support: Email coaching with Copilot in Outlook (read 16 December 2026)', href: 'https://support.microsoft.com/en-us/outlook/copilot-pages/get-email-coaching-with-copilot-in-outlook' },
+      { label: 'Microsoft Learn: Copilot license options (read 16 December 2026)', href: 'https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-license-options' },
+      { label: 'Grammarly Support: Grammarly for Microsoft Office will be discontinued (read 16 December 2026)', href: 'https://support.grammarly.com/hc/en-us/articles/39983013416461-Grammarly-for-Microsoft-Office-will-be-discontinued-soon' },
+      { label: 'Grammarly Support: Grammarly in Word and Outlook (read 16 December 2026)', href: 'https://support.grammarly.com/hc/en-us/articles/115000271392-How-do-I-add-Grammarly-for-Microsoft-Office-to-Word-and-Outlook-' },
+    ],
   },
 
   {
