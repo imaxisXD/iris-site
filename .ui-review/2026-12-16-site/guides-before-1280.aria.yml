@@ -1,0 +1,214 @@
+- banner:
+  - link "Iris home":
+    - /url: /
+    - img "Iris"
+  - navigation "Iris":
+    - link "How it works":
+      - /url: /#moment
+    - link "Install":
+      - /url: /#install
+    - text: Guides
+    - link "Privacy check":
+      - /url: /tools/grammar-privacy-checker/
+- main:
+  - text: Guides 23 articles
+  - time: Updated 10 December 2026
+  - heading "Guides & answers" [level=1]
+  - paragraph: "Plain, primary-sourced answers about Iris: offline grammar checking on Mac and Windows, honest side-by-sides against Grammarly, Apple Writing Tools, Harper, LanguageTool, QuillBot and Wordtune, and local Hinglish-to-English workflows."
+  - paragraph:
+    - text: Want a fast audit of the tool you use today? Try the interactive
+    - link "grammar privacy checker":
+      - /url: /tools/grammar-privacy-checker/
+    - text: .
+  - link "Download Iris":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip
+  - text: Free forever
+  - link "Mac M1+ (macOS 15+)":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip
+  - link "Windows beta 10 or 11":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-x64.exe
+  - text: 01 of 04 Comparisons
+  - heading "Comparisons" [level=2]
+  - paragraph: Sourced, side-by-side comparisons against Grammarly, Apple Writing Tools, Harper, LanguageTool, QuillBot and Wordtune.
+  - list:
+    - listitem:
+      - link "Iris vs Grammarly":
+        - /url: /iris-vs-grammarly/
+      - paragraph: Iris runs its AI on your computer, so what you type never leaves it; Grammarly says that all of its components that process your data operate inside its secure cloud platform.
+    - listitem:
+      - link "Iris vs Apple Writing Tools":
+        - /url: /iris-vs-apple-writing-tools/
+      - paragraph: Apple Writing Tools is built into Apple Silicon Macs and runs many checks on-device, but routes heavier requests to Apple’s Private Cloud Compute servers and is limited to Apple hardware.
+    - listitem:
+      - link "Iris vs Harper":
+        - /url: /iris-vs-harper/
+      - paragraph: Iris and Harper are both free, open-source grammar checkers that run 100% locally on your computer with no cloud and no account.
+    - listitem:
+      - link "Iris vs LanguageTool":
+        - /url: /iris-vs-languagetool/
+      - paragraph: LanguageTool’s core engine is open source (LGPL-2.1) and checks 25+ languages, but its official Mac, Windows and browser apps process your text in the cloud unless you set up and run a local Java or Docker server yourself.
+    - listitem:
+      - link "Best offline grammar checkers":
+        - /url: /best-offline-grammar-checkers/
+      - paragraph: "The best free offline grammar checkers in 2026 fall into four distinct categories: Iris for system-wide local AI grammar and tone rewriting on Mac and Windows, Harper for instant rule-based linting in code editors and browsers, self-hosted LanguageTool for 25+ languages, and Apple Writing Tools for built-in Apple convenience."
+    - listitem:
+      - link "Iris vs QuillBot":
+        - /url: /iris-vs-quillbot/
+      - paragraph: QuillBot processes your text on its cloud servers and caps its free Paraphraser at 125 words per submission across two modes; Iris runs its AI locally on your computer with no word cap, no account and no subscription.
+    - listitem:
+      - link "Iris vs Wordtune":
+        - /url: /iris-vs-wordtune/
+      - paragraph: Wordtune runs in the cloud through browser extensions and a web editor, limiting its free Basic plan to roughly 10 rewrites a day; Iris runs 100% locally across every Mac and Windows desktop app with unlimited free rewrites and no account.
+    - listitem:
+      - link "Open source Grammarly alternative":
+        - /url: /open-source-grammarly-alternative/
+      - paragraph:
+        - text: "Iris is a free, open source Grammarly alternative for Mac and Windows: its code is on GitHub under the MIT license, and it fixes grammar and rewrites tone in any app with one shortcut,"
+        - img "control option G": ⌃ ⌥ G
+        - text: .
+  - text: 02 of 04 Mac, Windows & apps
+  - heading "Mac, Windows & apps" [level=2]
+  - paragraph: How Iris runs locally on Apple Silicon and Windows PCs, inside Slack, Outlook and any other text box.
+  - list:
+    - listitem:
+      - link "Offline grammar checker":
+        - /url: /offline-grammar-checker/
+      - paragraph: Iris is a free offline grammar app for Mac and Windows that runs its AI directly on your computer, so nothing you type ever leaves it.
+    - listitem:
+      - link "Free Grammarly alternative":
+        - /url: /free-grammarly-alternative/
+      - paragraph:
+        - text: Iris is a free, open-source Grammarly alternative for Mac and Windows that fixes spelling, grammar and tone in any app with one shortcut (
+        - img "control option G": ⌃ ⌥ G
+        - text: ) — with no subscription, no account and no cloud upload.
+    - listitem:
+      - link "Grammar checker for Mac":
+        - /url: /grammar-checker-for-mac/
+      - paragraph: Iris is a free, open-source macOS menu bar app built for Apple Silicon Macs (M1, M2, M3 or newer on macOS 15 Sequoia+) that fixes grammar and rewrites tone offline using Apple’s MLX framework.
+    - listitem:
+      - link "Grammar checker for Windows":
+        - /url: /grammar-checker-for-windows/
+      - paragraph: Iris for Windows (beta) is a free, open-source grammar fixer and tone rewriter for Windows 10 and 11 (64-bit) that runs local GGUF models directly on your PC — working on machines with as little as 4 GB of RAM.
+    - listitem:
+      - link "Grammar checker for Slack":
+        - /url: /grammar-checker-for-slack/
+      - paragraph:
+        - text: Iris fixes typos and grammar directly inside the Slack desktop app on Mac and Windows when you press
+        - img "control option G": ⌃ ⌥ G
+        - text: ", while keeping @mentions, #channel names, links, emoji and your casual “hey” completely untouched."
+    - listitem:
+      - link "Grammar checker for Outlook":
+        - /url: /grammar-checker-for-outlook/
+      - paragraph:
+        - text: Iris checks grammar and rewrites work emails inside Outlook on Windows and Mac when you press
+        - img "control option G": ⌃ ⌥ G
+        - text: — with no Outlook add-in, no Microsoft 365 plugin and zero email text sent to external servers.
+    - listitem:
+      - link "Check grammar offline":
+        - /url: /how-to-check-grammar-offline/
+      - paragraph: To check grammar offline on Mac or Windows, you can use built-in OS spellcheck for typos, a rule-based linter like Harper for fast local grammar rules, or the free Iris grammar app for full local-AI grammar and tone rewriting without internet.
+    - listitem:
+      - link "Make an email sound professional":
+        - /url: /make-email-sound-professional/
+      - paragraph:
+        - text: To make an email sound professional with Iris, write it the way you’d say it, press
+        - img "control option G": ⌃ ⌥ G
+        - text: ", then press Tab to Professional: Iris rewrites it right in Gmail, Outlook, Mail or Slack, and keeps everything you said."
+  - text: 03 of 04 Privacy & your voice
+  - heading "Privacy & your voice" [level=2]
+  - paragraph: Proofreading confidential NDA drafts offline and fixing mistakes without sounding like AI.
+  - list:
+    - listitem:
+      - link "Confidential work & NDAs":
+        - /url: /grammar-checker-for-confidential-work/
+      - paragraph: When your company bans pasting sensitive text into online AI tools — or you handle NDAs, legal memos, patient notes or unpublished research — cloud grammar checkers create a data-leak path on every keystroke.
+    - listitem:
+      - link "Keep your voice (not AI-speak)":
+        - /url: /fix-grammar-without-sounding-like-ai/
+      - paragraph: Most AI writing assistants silently swap natural sentences for stiff, recognizable AI phrasing (“I hope this finds you well”, “delve”, “leverage”).
+    - listitem:
+      - link "Is Grammarly safe?":
+        - /url: /is-grammarly-safe/
+      - paragraph: Grammarly is a legitimate, widely used cloud service, not malware, but every sentence you check is uploaded to its cloud servers and personal accounts allow AI model training unless you turn the control off in settings.
+    - listitem:
+      - link "Local AI grammar checker":
+        - /url: /local-ai-grammar-checker/
+      - paragraph: "Iris is a free local AI grammar checker for Mac and Windows: language models trained for grammar and tone run on your own computer, with MLX on a Mac and as GGUF on Windows."
+  - text: 04 of 04 Hinglish & multilingual
+  - heading "Hinglish & multilingual" [level=2]
+  - paragraph: Write naturally in Hinglish, Hindi or Spanglish and turn it into clean English right where you type.
+  - list:
+    - listitem:
+      - link "Hinglish to English":
+        - /url: /hinglish-to-english/
+      - paragraph: Iris turns a message you write in Hinglish, Hindi, Spanish or another language into natural English, right in the app you’re typing in, and shows your original underneath so you can check it reads right.
+    - listitem:
+      - link "Hinglish to professional email":
+        - /url: /hinglish-to-professional-email/
+      - paragraph:
+        - text: With Iris, you can draft a work email or Slack update the way you think it in Hinglish, press
+        - img "control option G": ⌃ ⌥ G
+        - text: ", and switch to Professional tone to get clean, natural English right inside Gmail, Outlook or Slack."
+    - listitem:
+      - link "Spanglish to English":
+        - /url: /spanglish-to-english/
+      - paragraph:
+        - text: Write a message the way it comes to mind in Spanglish or Spanish, press
+        - img "control option G": ⌃ ⌥ G
+        - text: in any Mac or Windows text box, and Iris turns it into natural English right where you are typing.
+- contentinfo "Write with Iris":
+  - heading "Write with Iris" [level=2]
+  - link "Download Iris":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip
+  - text: Free forever
+  - link "For Mac (M1 or newer · macOS 15+)":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip
+  - link "Windows beta 10 or 11":
+    - /url: https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-x64.exe
+  - navigation "Iris":
+    - heading "Iris" [level=3]
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Install":
+          - /url: /#install
+      - listitem:
+        - link "Source code":
+          - /url: https://github.com/imaxisXD/iris
+      - listitem:
+        - link "Report a problem":
+          - /url: https://github.com/imaxisXD/iris/issues/new
+  - navigation "Guides":
+    - heading "Guides" [level=3]
+    - list:
+      - listitem:
+        - link "Free Grammarly alternative":
+          - /url: /free-grammarly-alternative/
+      - listitem:
+        - link "Offline grammar checker":
+          - /url: /offline-grammar-checker/
+      - listitem:
+        - link "Grammar checker for Mac":
+          - /url: /grammar-checker-for-mac/
+  - navigation "Tools & more":
+    - heading "Tools & more" [level=3]
+    - list:
+      - listitem:
+        - link "Privacy checker":
+          - /url: /tools/grammar-privacy-checker/
+      - listitem:
+        - link "Iris vs Grammarly":
+          - /url: /iris-vs-grammarly/
+      - listitem:
+        - link "Hinglish to English":
+          - /url: /hinglish-to-english/
+      - listitem:
+        - link "Is Grammarly safe?":
+          - /url: /is-grammarly-safe/
+  - text: Made by Abhishek
+  - paragraph: Free offline grammar app · Open source · Gemma 4 & MLX
+  - img "control option G": ⌃ ⌥ G
+  - text: in any text box
+  - img "Iris"

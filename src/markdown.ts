@@ -6,7 +6,7 @@
 // can't drift apart. Where the page's words are JSX, they're written out here once, and the build
 // fails if a question is added or renamed without its words here.
 import { draft, links, macRequirements, tones, windows } from './content';
-import { checked, guides, type Block, type Guide } from './guides';
+import { checked, checkedOf, guides, type Block, type Guide } from './guides';
 import { PRIVACY_TOOLS, PRIVACY_TOOL_FAQS } from './PrivacyTool';
 import { QUESTIONS } from './Page';
 import { windowsKeys } from './parts';
@@ -203,7 +203,7 @@ ${guide.answer.join('\n\n')}
 
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
-- This page: ${origin}/${guide.slug}/ (updated ${checked.words})
+- This page: ${origin}/${guide.slug}/ (updated ${checkedOf(guide).words})
 
 ${guide.sections.map((s) => `## ${s.heading}\n\n${s.blocks.map(block).join('\n\n')}`).join('\n\n')}
 
@@ -213,7 +213,7 @@ ${guide.questions.map((qa) => `### ${qa.q}\n\n${words(qa.a)}`).join('\n\n')}
 
 ## Sources
 
-Checked on ${checked.words}.
+Checked on ${checkedOf(guide).words}.
 
 ${guide.sources.map((s) => `- [${s.label}](${/^https?:/.test(s.href) ? s.href : origin + s.href})`).join('\n')}
 `;

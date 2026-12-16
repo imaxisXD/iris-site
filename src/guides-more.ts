@@ -12,7 +12,7 @@ export const moreGuides: Guide[] = [
     slug: 'iris-vs-quillbot',
     category: 'comparison',
     published: '2026-12-07',
-    title: 'Iris vs QuillBot: free offline grammar and tone rewriter compared · Iris',
+    title: 'Free QuillBot alternative: Iris vs QuillBot compared · Iris',
     description:
       'QuillBot’s free paraphraser caps submissions at 125 words and processes text in the cloud. Iris runs locally on Mac and Windows with unlimited offline grammar fixes and custom tones.',
     h1: ['Iris vs', 'QuillBot'],
@@ -108,7 +108,7 @@ export const moreGuides: Guide[] = [
     slug: 'iris-vs-wordtune',
     category: 'comparison',
     published: '2026-12-07',
-    title: 'Iris vs Wordtune: unlimited offline tone rewriting compared · Iris',
+    title: 'Free Wordtune alternative: Iris vs Wordtune compared · Iris',
     description:
       'Wordtune’s free plan caps daily rewrites and runs in the cloud via browser extensions. Iris runs 100% locally in every Mac and Windows app with unlimited free tone rewrites.',
     h1: ['Iris vs', 'Wordtune'],
@@ -204,7 +204,7 @@ export const moreGuides: Guide[] = [
     slug: 'free-grammarly-alternative',
     category: 'workflow',
     published: '2026-12-07',
-    title: 'A truly free Grammarly alternative for Mac and Windows (no account, offline) · Iris',
+    title: 'Free Grammarly alternative for Mac and Windows, no account · Iris',
     description:
       'Looking for a free Grammarly alternative without subscriptions, account walls or cloud uploads? Iris runs local AI on Mac and Windows in any app with one shortcut.',
     h1: ['A free Grammarly', 'alternative'],
@@ -275,7 +275,7 @@ export const moreGuides: Guide[] = [
     slug: 'grammar-checker-for-mac',
     category: 'workflow',
     published: '2026-12-07',
-    title: 'Free offline grammar checker for Mac (Apple Silicon & MLX) · Iris',
+    title: 'Free grammar checker for Mac, offline and in every app · Iris',
     description:
       'Iris is a native, free grammar checker and tone rewriter for Apple Silicon Macs (macOS 15+). Runs locally with Apple MLX, sits quietly in your menu bar and works in every Mac app.',
     h1: ['A private grammar', 'checker for Mac'],
@@ -383,7 +383,7 @@ export const moreGuides: Guide[] = [
     slug: 'grammar-checker-for-slack',
     category: 'workflow',
     published: '2026-12-07',
-    title: 'Private grammar checker for Slack that keeps @mentions and your casual voice · Iris',
+    title: 'Grammar checker for Slack that keeps your casual voice · Iris',
     description:
       'Fix typos and tone in Slack on Mac and Windows with one shortcut. Iris keeps @mentions, #channels, links, emoji and casual “hey” untouched — 100% offline with zero cloud uploads.',
     h1: ['A grammar checker', 'built for Slack'],
@@ -441,7 +441,7 @@ export const moreGuides: Guide[] = [
     slug: 'grammar-checker-for-outlook',
     category: 'workflow',
     published: '2026-12-07',
-    title: 'Offline grammar checker for Outlook on Windows and Mac (no add-in) · Iris',
+    title: 'Free grammar checker for Outlook, offline, no add-in · Iris',
     description:
       'Check grammar and make Outlook emails sound Professional offline on Windows and Mac. Iris needs no Outlook add-in, keeps corporate email off the cloud and is free forever.',
     h1: ['Offline grammar', 'for Outlook'],
@@ -498,7 +498,7 @@ export const moreGuides: Guide[] = [
     slug: 'grammar-checker-for-confidential-work',
     category: 'privacy',
     published: '2026-12-07',
-    title: 'An offline grammar checker for confidential work, NDAs and restricted AI policies · Iris',
+    title: 'Grammar checker for confidential work and NDAs, offline · Iris',
     description:
       'Need to proofread NDA drafts, legal notes, clinical writeups or unpublished research without uploading text to cloud AI? Iris runs 100% locally on Mac and Windows.',
     h1: ['Grammar checking for', 'confidential work'],

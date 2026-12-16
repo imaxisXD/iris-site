@@ -157,6 +157,7 @@ node scripts/fable-flower.mjs   # reprint the cover flower's parts from Iris's r
 node scripts/art.mjs            # reprint the backdrops and the menu bar Mac's desktop
 node scripts/app-icons.mjs      # redraw the app icons
 pnpm deploy         # by hand: build and `wrangler deploy` (needs `wrangler login` first)
+pnpm indexnow       # after a deploy is live: tell Bing (ChatGPT search's index) and other IndexNow engines every page changed; or pass paths
 ```
 
 ## Deploying

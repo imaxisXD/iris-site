@@ -1,7 +1,7 @@
 // Renders the whole page to HTML at build time. React never reaches the browser.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GuidePage, GuidesHubPage } from './Guide';
-import { checked, guides, type Guide } from './guides';
+import { checked, checkedOf, guides, type Guide } from './guides';
 import { guideMarkdown, guidesHubMarkdown, markdown, privacyToolMarkdown, questionEntries } from './markdown';
 import { Page } from './Page';
 import { PRIVACY_TOOL_FAQS, PrivacyToolPage } from './PrivacyTool';
@@ -365,7 +365,7 @@ export function renderGuide({ cssHref, reloadScript = '', origin = '', guide }: 
         description: guide.description,
         image: `${origin}/og.jpg`,
         datePublished: guide.published,
-        dateModified: checked.iso,
+        dateModified: checkedOf(guide).iso,
         author: { '@type': 'Person', name: 'Abhishek', url: AUTHOR_URL },
         publisher: { '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Iris', url: `${origin}/` },
         mainEntityOfPage: url,
@@ -411,7 +411,7 @@ ${origin ? `<meta property="og:url" content="${url}">` : ''}
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="${esc(cardAlt)}">
 <meta property="article:published_time" content="${guide.published}">
-<meta property="article:modified_time" content="${checked.iso}">
+<meta property="article:modified_time" content="${checkedOf(guide).iso}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(guide.title)}">
 <meta name="twitter:description" content="${esc(guide.description)}">

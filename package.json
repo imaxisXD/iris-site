@@ -14,6 +14,7 @@
     "sprites": "node scripts/sprites.mjs",
     "clouds": "node scripts/clouds.mjs",
     "footer-art": "node scripts/footer-art.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "typecheck": "tsc --noEmit",
     "deploy": "node scripts/build.mjs && wrangler deploy"
   },

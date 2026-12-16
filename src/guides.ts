@@ -8,6 +8,7 @@
 
 import type { FactLook } from './Backdrop';
 import { moreGuides } from './guides-more';
+import { askedGuides } from './guides-asked';
 
 export type Block =
   | { p: string }
@@ -43,10 +44,14 @@ export type Guide = {
   sections: { heading: string; blocks: Block[]; art?: Art; plate?: 'pink' }[];
   questions: { q: string; a: string }[];
   sources: { label: string; href: string }[];
+  /** When this guide was last checked against its sources, if later than `checked`. */
+  checked?: { iso: string; words: string };
 };
 
 /** When these pages were last checked against their sources. */
 export const checked = { iso: '2026-12-10', words: '10 December 2026' };
+/** A guide's own checked date, else the site-wide one. */
+export const checkedOf = (guide: Guide) => guide.checked ?? checked;
 
 const readme = 'https://github.com/imaxisXD/iris#readme';
 const site = { label: 'Iris website (iris.imabhishek.fyi)', href: '/' };
@@ -59,7 +64,7 @@ const coreGuides: Guide[] = [
     slug: 'offline-grammar-checker',
     category: 'workflow',
     published: '2026-12-05',
-    title: 'A free offline grammar checker that keeps your writing on your computer · Iris',
+    title: 'Free offline grammar checker app for Mac and Windows · Iris',
     description:
       'Iris is a free grammar checker for Mac and Windows that runs its AI on your computer. What you type never leaves it, it works without Wi-Fi after a one-time download, and it needs no account.',
     h1: ['An offline', 'grammar checker'],
@@ -218,9 +223,9 @@ const coreGuides: Guide[] = [
     slug: 'hinglish-to-english',
     category: 'multilingual',
     published: '2026-12-05',
-    title: 'Turn Hinglish into natural English in any app · Iris',
+    title: 'Hinglish to English converter that works in any app · Iris',
     description:
-      'Write in Hinglish, Hindi or another language and Iris turns it into natural English in the app you’re typing in, with your original underneath. Free, and it runs on your computer.',
+      'Hinglish to English translation in the app you’re typing in: write in Hinglish, Hindi or another language and Iris turns it into natural English, with your original underneath. Free and offline.',
     h1: ['Hinglish into', 'natural English'],
     short: 'Hinglish to English',
     cover: { art: { kind: 'Any language in', look: 'pink' }, ghost: ['HIN', 'GLISH'], tone: 'khaki' },
@@ -266,7 +271,7 @@ const coreGuides: Guide[] = [
     slug: 'iris-vs-apple-writing-tools',
     category: 'comparison',
     published: '2026-12-07',
-    title: 'Iris vs Apple Writing Tools: offline grammar and tone compared · Iris',
+    title: 'Apple Intelligence Writing Tools vs Iris: grammar compared · Iris',
     description:
       'Iris runs 100% locally on Mac and Windows with word-level diffs, custom tones and a protected dictionary. Apple Writing Tools is built into Apple devices and escalates complex requests to Private Cloud Compute.',
     h1: ['Iris vs Apple', 'Writing Tools'],
@@ -654,4 +659,4 @@ const coreGuides: Guide[] = [
   },
 ];
 
-export const guides: Guide[] = [...coreGuides, ...moreGuides];
+export const guides: Guide[] = [...coreGuides, ...moreGuides, ...askedGuides];

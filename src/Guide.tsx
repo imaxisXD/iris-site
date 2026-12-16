@@ -13,7 +13,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { FactStage } from './Backdrop';
 import { ContentHeader, ContentSheet, StaticFooter } from './ContentChrome';
-import { checked, guides, type Art, type Block, type Guide } from './guides';
+import { checked, checkedOf, guides, type Art, type Block, type Guide } from './guides';
 import { FactArt, Needs, PrivacyStickers } from './Page';
 import { panel } from './Panel';
 import { GetIris, GhostWord, KeyRow, PageTitle, PenLink, Platforms, RunningHead, Tape } from './parts';
@@ -356,7 +356,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
               <GhostWord lines={guide.cover.ghost} tone={guide.cover.tone} style={{ right: '-0.06em', top: 24, fontSize: 'clamp(170px, 24vw, 360px)', zIndex: -1 }} />
             </span>
             <div {...stylex.props(g.wrap)}>
-              <RunningHead cols={['Guide', guide.short, <time dateTime={checked.iso}>Updated {checked.words}</time>]} seed={seed} />
+              <RunningHead cols={['Guide', guide.short, <time dateTime={checkedOf(guide).iso}>Updated {checkedOf(guide).words}</time>]} seed={seed} />
               <div {...stylex.props(g.coverGrid)}>
                 <div {...stylex.props(g.coverText)}>
                   <PageTitle level={1} lines={guide.h1} />
@@ -413,7 +413,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
                 <span {...stylex.props(panel.grain)} />
                 <Tape style={{ left: '50%', top: -12, width: 96, height: 24, transform: 'translateX(-50%) rotate(-3deg)' }} />
                 <h2 {...stylex.props(g.slipTitle)}>Sources</h2>
-                <p {...stylex.props(g.slipText)}>Checked on {checked.words}.</p>
+                <p {...stylex.props(g.slipText)}>Checked on {checkedOf(guide).words}.</p>
                 <ul {...stylex.props(g.sources)}>
                   {guide.sources.map((s) => (
                     <li key={s.href}>
