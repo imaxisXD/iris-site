@@ -433,6 +433,8 @@ html[data-os="windows"] #install [data-install-board] [data-tones="whyWin"] {
 /* The foot: True Iris Riso Print Meadow Card + Animated `IRIS` Wordmark layout, conditional
    sticky, derived crest clearance, and 1:1 fixed-dot-pitch bucket geometry (src/footerBuckets.css). */
 [data-foot][data-foot-fits] { position: sticky; bottom: 0; }
+/* Its sky pictures wait with the rest of its files until the page's end comes near (Footer.tsx Held). */
+[data-foot][data-held] [data-foot-sky-day], [data-foot][data-held] [data-foot-sky-night] { background-image: none !important; }
 /* Pause every CSS animation inside the footer while it sits covered behind the page sheet. */
 [data-foot][data-foot-idle], [data-foot][data-foot-idle] * { animation-play-state: paused !important; }
 /* Promote the footer's scroll-driven parallax & night-to-day fade layers ONLY while uncovered so

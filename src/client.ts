@@ -5,6 +5,18 @@ import { diff } from './diff';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 
+/** Gives held-back pictures their files (`data-src` / `data-srcset`, written by parts.tsx
+ *  Picture's `defer` and Footer.tsx's `held`), so the browser starts fetching them now. */
+function hydrate(root: ParentNode) {
+  for (const el of $$<HTMLImageElement | HTMLSourceElement>('[data-srcset], [data-src]', root)) {
+    // A <source>'s srcset goes in before its <img> gets a src, so the right file is chosen once.
+    if (el.dataset.srcset != null) (el.srcset = el.dataset.srcset), delete el.dataset.srcset;
+    if (el.dataset.src != null) (el.setAttribute('src', el.dataset.src), delete el.dataset.src);
+  }
+  for (const el of $$<HTMLElement>('[data-held]', root)) delete el.dataset.held;
+  if (root instanceof HTMLElement) delete root.dataset.held;
+}
+
 /** A row of tabs: click, or arrow keys, chooses one and shows its panel. A list going down
  *  (aria-orientation="vertical") takes ↑ and ↓ instead. */
 function tabs(list: HTMLElement[], show: (i: number) => void) {
@@ -390,12 +402,23 @@ const YOURS_TIMING = {
         const gone = pages[shown];
         setTimeout(() => delete gone.dataset.was, YOURS_TIMING.out + 40);
       }
+      hydrate(pages[i]);
       pages.forEach((p, k) => ((p.dataset.shown = String(k === i)), (p.inert = k !== i)));
       steps.forEach((st, k) => (st.dataset.active = String(k === i)));
       shown = i;
       startBar(i);
     };
     const choose = tabs($$<HTMLElement>('[role="tab"]', list), show);
+    // Only the first page's picture comes with the page (Page.tsx, defer). The other three are
+    // fetched once the window is getting close, so each is there before the clock turns to it.
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        pages.forEach(hydrate);
+      }, { rootMargin: '600px 0px' });
+      near.observe(win);
+    } else pages.forEach(hydrate);
     // The item's words pick it too, not only its name.
     steps.forEach((st, k) => st.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('button')) choose(k);
@@ -725,9 +748,13 @@ if (sheet && footEl) {
     }
   };
   let queued = false;
+  let footFiles = false;
   const measure = () => {
     queued = false;
-    const shown = Math.max(0, Math.min(1, (innerHeight - sheet.getBoundingClientRect().bottom) / Math.min(footVisibleH, innerHeight)));
+    const sheetBottom = sheet.getBoundingClientRect().bottom;
+    // The foot's pictures are held back (Footer.tsx Held) until the page's end is two screens off.
+    if (!footFiles && sheetBottom - innerHeight < innerHeight * 2) (footFiles = true), hydrate(footEl);
+    const shown = Math.max(0, Math.min(1, (innerHeight - sheetBottom) / Math.min(footVisibleH, innerHeight)));
     const nextIdle = shown <= 0.02;
     if (nextIdle !== footIdle) {
       footIdle = nextIdle;

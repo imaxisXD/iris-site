@@ -7,7 +7,8 @@
 // corners. The iOS home-screen icon is composited over a split sky-top / paper-bottom backing so
 // iOS's own squircle mask reveals seamless full-bleed sky and cotton paper with no corner triangles.
 //
-//   app-icon.png          256 px, transparent squircle (used on the landing page's Install steps)
+//   app-icon.png          256 px, transparent squircle (for anyone linking to it)
+//   app/iris-icon.webp    192 px, the same, as the landing page's Install steps show it
 //   favicon.png           96 px, transparent squircle (Google wants a multiple of 48)
 //   favicon.ico           16, 32 and 48 px, for browsers and crawlers that only ask for /favicon.ico
 //   apple-touch-icon.png  180 px, square and opaque for iOS home screens
@@ -61,6 +62,10 @@ const size = (px) => sharp(square).resize(px, px, { kernel: 'lanczos3' });
 
 // Retina transparent squircle for in-page Finder/dialog illustrations, plus tab favicons.
 await size(256).png({ compressionLevel: 9 }).toFile(out('app-icon.png'));
+// What the landing page itself shows (at 40–58 CSS px): 192 px covers a 3x phone, as WebP it's
+// ~11 KB against the PNG's ~140 KB, and /app/ is served straight from Cloudflare's asset cache
+// (wrangler.jsonc) with a cache life (public/_headers).
+await size(192).webp({ quality: 90, alphaQuality: 90, effort: 6 }).toFile(out('app/iris-icon.webp'));
 await size(96).png({ compressionLevel: 9 }).toFile(out('favicon.png'));
 
 // Split sky-top / paper-bottom opaque backing for iOS apple-touch-icon (180x180).
@@ -104,4 +109,4 @@ pngs.forEach(([px, png], i) => {
 });
 writeFileSync(out('favicon.ico'), Buffer.concat([header, ...pngs.map(([, png]) => png)]));
 
-console.log('icons done: app-icon.png, favicon.png, favicon.ico, apple-touch-icon.png');
+console.log('icons done: app-icon.png, app/iris-icon.webp, favicon.png, favicon.ico, apple-touch-icon.png');

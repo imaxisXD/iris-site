@@ -21,6 +21,7 @@
 
 import * as stylex from '@stylexjs/stylex';
 import type React from 'react';
+import { createContext, useContext } from 'react';
 import { links } from './content';
 import { FOOTER_BUCKETS } from './footerScene';
 import { guides } from './guides';
@@ -762,17 +763,33 @@ function FootDust({ seed, count = 20 }: { seed: number; count?: number }) {
   );
 }
 
+// The landing page's foot sits pinned behind the page from the first frame (position: sticky,
+// bottom: 0), so the browser counts every picture in it as on screen and `loading="lazy"` fetches
+// them all at once: ~40 files, ~0.5 MB, before anyone has scrolled. Inside <Footer> they're held
+// back instead (data-src / data-srcset; its sky too, global.css [data-held]) until client.ts sees
+// the page's bottom edge come within two screens, and calls hydrate(). Guide pages share FootScene
+// without the client script, so there it stays plain.
+const Held = createContext(false);
+function useFiles() {
+  const held = useContext(Held);
+  return {
+    src: (url: string) => (held ? { 'data-src': url } : { src: url }),
+    srcSet: (set: string) => (held ? { 'data-srcset': set } : { srcSet: set }),
+  };
+}
+
 /** Fixed-dot-pitch `<picture>` serving ONLY the one matching viewport bucket at exact 1:1 CSS px. */
 function ScenePicture({ state, layer }: { state: 'day' | 'night'; layer: 'bg' | 'fg' | 'tuft' }) {
+  const file = useFiles();
   const sources = FOOTER_BUCKETS.filter((b) => b.maxW !== null);
   const largest = FOOTER_BUCKETS[FOOTER_BUCKETS.length - 1];
   return (
     <picture>
       {sources.map((b) => (
-        <source key={b.id} media={`(max-width: ${b.maxW}px)`} srcSet={`/art/footer-v3-${b.id}-${state}-${layer}.webp?v=6`} />
+        <source key={b.id} media={`(max-width: ${b.maxW}px)`} {...file.srcSet(`/art/footer-v3-${b.id}-${state}-${layer}.webp?v=6`)} />
       ))}
       <img
-        src={`/art/footer-v3-${largest.id}-${state}-${layer}.webp?v=6`}
+        {...file.src(`/art/footer-v3-${largest.id}-${state}-${layer}.webp?v=6`)}
         alt=""
         width={largest.w}
         height={layer === 'tuft' ? largest.tuftH : largest.h}
@@ -786,6 +803,7 @@ function ScenePicture({ state, layer }: { state: 'day' | 'night'; layer: 'bg' | 
 
 /** Standalone Bayer riso clouds gliding continuously left → right behind the floating card (z:1). */
 function FootClouds({ animated }: { animated: boolean }) {
+  const file = useFiles();
   const list = animated ? CLOUDS.items : CLOUDS.items.slice(0, 2);
   return (
     <div aria-hidden data-foot-clouds data-foot-ambient={animated ? '' : undefined} {...stylex.props(animated && f.skyRise)}>
@@ -808,10 +826,10 @@ function FootClouds({ animated }: { animated: boolean }) {
               : vars({ '--cloud-top': `${c.top}px`, '--rest-x': c.restX })),
           }}
         >
-          <img src={`/art/footer-cloud-${c.kind}-day.png`} alt="" width={c.w} height={c.h} loading="lazy" decoding="async" />
+          <img {...file.src(`/art/footer-cloud-${c.kind}-day.png`)} alt="" width={c.w} height={c.h} loading="lazy" decoding="async" />
           {animated && (
             <span {...stylex.props(f.nightLayer)}>
-              <img src={`/art/footer-cloud-${c.kind}-night.png`} alt="" width={c.w} height={c.h} loading="lazy" decoding="async" />
+              <img {...file.src(`/art/footer-cloud-${c.kind}-night.png`)} alt="" width={c.w} height={c.h} loading="lazy" decoding="async" />
             </span>
           )}
         </span>
@@ -822,6 +840,7 @@ function FootClouds({ animated }: { animated: boolean }) {
 
 /** Optical depth-of-field butterflies flowing across the footer (back-of-lens `z:2` & front-of-lens `z:6`). */
 function FootDofButterflies({ plane }: { plane: 'far' | 'near' }) {
+  const file = useFiles();
   const items = DOF_FLIES[plane];
   return (
     <div
@@ -860,7 +879,7 @@ function FootDofButterflies({ plane }: { plane: 'far' | 'near' }) {
             >
               <img
                 data-dof-wings
-                src={`/sprite/${fl.sprite}-wings.png`}
+                {...file.src(`/sprite/${fl.sprite}-wings.png`)}
                 data-soft-sprite={soft}
                 alt=""
                 width={outPx}
@@ -870,7 +889,7 @@ function FootDofButterflies({ plane }: { plane: 'far' | 'near' }) {
                 style={vars({ '--dof-flap': `${fl.flapMs}ms` })}
               />
               <img
-                src={`/sprite/${fl.sprite}-body.png`}
+                {...file.src(`/sprite/${fl.sprite}-body.png`)}
                 data-soft-sprite={soft}
                 alt=""
                 width={outPx}
@@ -901,13 +920,14 @@ function NativeButterflyImg({
   closedAnim?: boolean;
   dataAttr?: Record<string, string>;
 }) {
+  const file = useFiles();
   const dSize = kind === 'monarch' ? 28 : kind === 'rose' ? 24 : 22;
   return (
     <picture>
-      <source media="(max-width: 760px)" srcSet={`/art/footer-bf-${kind}-mobile-${pose}-${state}.png?v=7`} />
-      <source media="(max-width: 1199px)" srcSet={`/art/footer-bf-${kind}-tablet-${pose}-${state}.png?v=7`} />
+      <source media="(max-width: 760px)" {...file.srcSet(`/art/footer-bf-${kind}-mobile-${pose}-${state}.png?v=7`)} />
+      <source media="(max-width: 1199px)" {...file.srcSet(`/art/footer-bf-${kind}-tablet-${pose}-${state}.png?v=7`)} />
       <img
-        src={`/art/footer-bf-${kind}-desktop-${pose}-${state}.png?v=7`}
+        {...file.src(`/art/footer-bf-${kind}-desktop-${pose}-${state}.png?v=7`)}
         alt=""
         width={dSize}
         height={dSize}
@@ -1008,6 +1028,7 @@ export function Credits() {
 
 /** Top-right Garden Sun + 6 rough hand-drawn brush rings behind the card paper. */
 function CardSun({ animated }: { animated: boolean }) {
+  const file = useFiles();
   const rings = roughRings();
   return (
     <span aria-hidden {...stylex.props(f.sunBox, animated ? f.sunRise : f.sunStill)}>
@@ -1057,7 +1078,7 @@ function CardSun({ animated }: { animated: boolean }) {
         )}
       </span>
       <img
-        src="/sprite/sun-rays.png"
+        {...file.src('/sprite/sun-rays.png')}
         alt=""
         loading="lazy"
         decoding="async"
@@ -1065,22 +1086,23 @@ function CardSun({ animated }: { animated: boolean }) {
         style={animated ? undefined : { rotate: '8deg' }}
       />
       <img
-        src="/sprite/sun-glints.png"
+        {...file.src('/sprite/sun-glints.png')}
         alt=""
         loading="lazy"
         decoding="async"
         {...stylex.props(f.sprite, animated && f.rays)}
       />
-      <img src="/sprite/sun-face.png" alt="" loading="lazy" decoding="async" {...stylex.props(f.sprite)} />
+      <img {...file.src('/sprite/sun-face.png')} alt="" loading="lazy" decoding="async" {...stylex.props(f.sprite)} />
     </span>
   );
 }
 
 /** Paper-ink night moon with stepped 2×2 Bayer halo opposite the sun at upper-left. */
 function CardMoon() {
+  const file = useFiles();
   return (
     <span aria-hidden {...stylex.props(f.moonBox)} data-foot-moon>
-      <img src="/art/footer-moon.png" alt="" width={112} height={112} loading="lazy" decoding="async" {...stylex.props(f.moonImg)} />
+      <img {...file.src('/art/footer-moon.png')} alt="" width={112} height={112} loading="lazy" decoding="async" {...stylex.props(f.moonImg)} />
     </span>
   );
 }
@@ -1155,6 +1177,7 @@ export function FootCard({
 /** Shared fixed-dot-pitch riso meadow scene with giant animated `IRIS` wordmark planted behind
  *  the front-grass tuft plate and three native riso butterflies landing on I, R and S. */
 export function FootScene({ animated = false }: { animated?: boolean }) {
+  const file = useFiles();
   return (
     <>
       {/* Layer 1: Background sunbeams + drifting L→R Bayer clouds (slowest distant parallax!) */}
@@ -1196,7 +1219,7 @@ export function FootScene({ animated = false }: { animated?: boolean }) {
                   ...vars({ '--fd': ms(1650 + (idx % 4) * 420), '--fdel': ms(idx * 180) }),
                 }}
               >
-                <img src="/art/footer-firefly.png" alt="" width={16} height={16} loading="lazy" decoding="async" {...stylex.props(f.fireflyImg)} />
+                <img {...file.src('/art/footer-firefly.png')} alt="" width={16} height={16} loading="lazy" decoding="async" {...stylex.props(f.fireflyImg)} />
               </span>
             ))}
           </span>
@@ -1257,48 +1280,50 @@ const LANDING_GROUPS: FootLinkGroup[] = [
 
 export function Footer() {
   return (
-    <footer {...stylex.props(f.foot)} aria-labelledby="foot-title" data-foot data-foot-idle="" data-play-at={REVEAL.playAt}>
-      <span aria-hidden {...stylex.props(f.skyDay)} data-foot-sky-day />
-      <span aria-hidden data-foot-fade {...stylex.props(f.skyNight)} data-foot-sky-night />
-      <span aria-hidden data-foot-fade {...stylex.props(f.dawnTint)} />
-      {STARS.items.map((st, i) => (
-        <span
-          key={i}
-          aria-hidden
-          {...stylex.props(f.star)}
-          style={{ left: `${st.x}%`, top: `${st.y}%`, ...vars({ '--k': st.k, '--tw': ms(-i * 530) }) }}
+    <Held.Provider value={true}>
+      <footer {...stylex.props(f.foot)} aria-labelledby="foot-title" data-foot data-foot-idle="" data-held="" data-play-at={REVEAL.playAt}>
+        <span aria-hidden {...stylex.props(f.skyDay)} data-foot-sky-day />
+        <span aria-hidden data-foot-fade {...stylex.props(f.skyNight)} data-foot-sky-night />
+        <span aria-hidden data-foot-fade {...stylex.props(f.dawnTint)} />
+        {STARS.items.map((st, i) => (
+          <span
+            key={i}
+            aria-hidden
+            {...stylex.props(f.star)}
+            style={{ left: `${st.x}%`, top: `${st.y}%`, ...vars({ '--k': st.k, '--tw': ms(-i * 530) }) }}
+          >
+            {st.sparkle ? (
+              <span {...stylex.props(f.starSparkle)}>
+                <span {...stylex.props(f.sparkH)} />
+                <span {...stylex.props(f.sparkV)} />
+              </span>
+            ) : (
+              <span {...stylex.props(f.starDot)} />
+            )}
+          </span>
+        ))}
+        <div
+          data-foot-stage
+          data-reveal
+          data-landings={BUTTERFLIES.items.map((b, i) => `${b.letter}:${TIMING.flyIn + i * TIMING.flyGap + BUTTERFLIES.flightMs}`).join(',')}
+          data-dip={`${DIP.by},${DIP.ms}`}
+          data-wander-box={JSON.stringify(WANDER)}
         >
-          {st.sparkle ? (
-            <span {...stylex.props(f.starSparkle)}>
-              <span {...stylex.props(f.sparkH)} />
-              <span {...stylex.props(f.sparkV)} />
-            </span>
-          ) : (
-            <span {...stylex.props(f.starDot)} />
-          )}
+          <FootCard titleId="foot-title" title={['Write with', 'Iris']} groups={LANDING_GROUPS} animated />
+          <FootScene animated />
+        </div>
+        {/* Meadow air: crisp 2×2 paper dust in open sky behind card (z:2); hidden under reduced motion. */}
+        <div aria-hidden data-air="foot" data-air-sky style={{ zIndex: 2 }}>
+          <FootDust seed={41} count={12} />
+        </div>
+        {/* Butterflies released by clicking in the sky or meadow (client.ts). */}
+        <div aria-hidden data-spawn-layer style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 5 }} />
+        {/* The pointer, as a butterfly, over the sky & meadow (restored to normal pointer over the card). */}
+        <span aria-hidden data-cursor-fly hidden style={{ position: 'fixed', left: 0, top: 0, width: 34, height: 34, pointerEvents: 'none', zIndex: 40 }}>
+          <img data-cursor-wings data-src="/sprite/rose-wings.png" alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
+          <img data-src="/sprite/rose-body.png" alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
         </span>
-      ))}
-      <div
-        data-foot-stage
-        data-reveal
-        data-landings={BUTTERFLIES.items.map((b, i) => `${b.letter}:${TIMING.flyIn + i * TIMING.flyGap + BUTTERFLIES.flightMs}`).join(',')}
-        data-dip={`${DIP.by},${DIP.ms}`}
-        data-wander-box={JSON.stringify(WANDER)}
-      >
-        <FootCard titleId="foot-title" title={['Write with', 'Iris']} groups={LANDING_GROUPS} animated />
-        <FootScene animated />
-      </div>
-      {/* Meadow air: crisp 2×2 paper dust in open sky behind card (z:2); hidden under reduced motion. */}
-      <div aria-hidden data-air="foot" data-air-sky style={{ zIndex: 2 }}>
-        <FootDust seed={41} count={12} />
-      </div>
-      {/* Butterflies released by clicking in the sky or meadow (client.ts). */}
-      <div aria-hidden data-spawn-layer style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 5 }} />
-      {/* The pointer, as a butterfly, over the sky & meadow (restored to normal pointer over the card). */}
-      <span aria-hidden data-cursor-fly hidden style={{ position: 'fixed', left: 0, top: 0, width: 34, height: 34, pointerEvents: 'none', zIndex: 40 }}>
-        <img data-cursor-wings src="/sprite/rose-wings.png" alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
-        <img src="/sprite/rose-body.png" alt="" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
-      </span>
-    </footer>
+      </footer>
+    </Held.Provider>
   );
 }

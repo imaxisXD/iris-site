@@ -834,18 +834,24 @@ export function SectionHead({ title, children, seed }: { title: ReactNode; child
 type AssetName = keyof typeof assets;
 const pic = stylex.create({ img: { display: 'block', maxWidth: '100%', height: 'auto' } });
 /** One of Iris's own drawings or screens, as AVIF with WebP behind it. `scale` is how many
- *  image pixels make one CSS pixel (Iris renders at 2x). */
-export function Picture({ name, alt, sizes, eager = false, scale = 2, width, xstyle, style }: { name: AssetName; alt: string; sizes?: string; eager?: boolean; scale?: number; width?: number; xstyle?: stylex.StyleXStyles; style?: React.CSSProperties }) {
+ *  image pixels make one CSS pixel (Iris renders at 2x). `defer` holds the file back entirely
+ *  (data-src / data-srcset, no URL for the browser to fetch) until the client script calls
+ *  `hydrate` on it: for pictures stacked out of sight, which `loading="lazy"` would still fetch
+ *  because they sit in the same place as the one on show. Only on pages that load app.js. */
+export function Picture({ name, alt, sizes, eager = false, defer = false, scale = 2, width, xstyle, style }: { name: AssetName; alt: string; sizes?: string; eager?: boolean; defer?: boolean; scale?: number; width?: number; xstyle?: stylex.StyleXStyles; style?: React.CSSProperties }) {
   const a = assets[name];
   const set = (ext: string) => a.sizes.map((w) => `/img/${name}-${w}.${ext} ${w}w`).join(', ');
   const cssWidth = width ?? Math.round(a.width / scale);
   const s = sizes ?? `(max-width: 760px) 100vw, ${cssWidth}px`;
+  // The fallback is the largest file made, which is the render's own width unless it was capped.
+  const src = `/img/${name}-${Math.max(...a.sizes)}.webp`;
+  const files = (srcSet: string, src?: string) =>
+    defer ? { 'data-srcset': srcSet, ...(src ? { 'data-src': src } : {}) } : { srcSet, ...(src ? { src } : {}) };
   return (
     <picture>
-      <source type="image/avif" srcSet={set('avif')} sizes={s} />
+      <source type="image/avif" {...files(set('avif'))} sizes={s} />
       <img
-        src={`/img/${name}-${a.width}.webp`}
-        srcSet={set('webp')}
+        {...files(set('webp'), src)}
         sizes={s}
         width={cssWidth}
         height={Math.round((a.height / a.width) * cssWidth)}

@@ -1258,6 +1258,9 @@ function Sticker({ label, picture, crossed, tilt, seed }: (typeof STICKERS)[numb
 // Iris's own Settings window, as the app draws it, lying on a sheet beside the list. The window
 // turns through the pages by itself, the item it's on lighting up and its line filling; picking
 // an item (its name or its words) turns to it. The motion's storyboard is in client.ts.
+// How wide a settings page shows (measured): ~84% of a phone, 82% to 1000px, half the window to
+// 1280px, then ~640px. Lets a 3x phone take the 1000 file and a 2x desktop the 1280 one.
+const YOURS_SIZES = '(max-width: 760px) 84vw, (max-width: 1000px) 82vw, (max-width: 1280px) 50vw, 640px';
 const YOURS: { name: string; page: Parameters<typeof Picture>[0]['name']; text: string; alt: string }[] = [
   {
     name: 'Tones',
@@ -1323,7 +1326,7 @@ function Yours() {
                 <span aria-hidden {...stylex.props(s.yoursFade)} />
                 {YOURS.map((y, i) => (
                   <div key={y.name} role="tabpanel" id={`yours-page-${i}`} aria-labelledby={`yours-tab-${i}`} data-yours-page data-shown={i === 0} inert={i !== 0} {...stylex.props(s.yoursPage)}>
-                    <Picture name={y.page} alt={y.alt} width={680} sizes="(max-width: 1000px) 92vw, 680px" xstyle={s.yoursShot} />
+                    <Picture name={y.page} alt={y.alt} width={680} sizes={YOURS_SIZES} defer={i !== 0} xstyle={s.yoursShot} />
                   </div>
                 ))}
               </div>
@@ -1581,7 +1584,7 @@ function Install() {
 /** Iris's app icon, as Finder and macOS show it. */
 const IrisIcon = ({ size }: { size: number }) => (
   <img
-    src="/app-icon.png"
+    src="/app/iris-icon.webp"
     alt=""
     width={size}
     height={size}
