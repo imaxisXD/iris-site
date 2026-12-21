@@ -1112,10 +1112,10 @@ const FIX_FACTS: { title: string; look: FactLook; art: React.ReactNode; alt: str
     ),
   },
   {
-    title: 'Any language in',
+    title: 'Hinglish in, English out',
     look: 'pink',
     alt: 'Iris’s panel, on Fix: “The order will arrive by tomorrow, tell the customer.” Under it, “You wrote: bhai order kal tak aa jayega, customer ko bol do”, and a note: translated to English, check it reads right.',
-    text: 'Write in Hinglish, Spanish, or any language. Iris turns it into natural English, with your original underneath.',
+    text: 'Write in Hinglish or Hindi. Iris turns it into natural English, with your original underneath.',
     art: (
       <div data-fit-panel="780" {...stylex.props(s.factPanel)}>
         {/* 780: its footer note, "into Slack" and Replace need a little more than the usual 720. */}
@@ -2000,7 +2000,7 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
     lead: 'yes. read every line',
     a: (
       <>
-        Yes. Iris is open source under the MIT license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the <a href={links.code}>code on GitHub</a> or compare tools in our <a href="/tools/grammar-privacy-checker/">grammar privacy checker</a>.
+        Yes. Iris is open source under the GPL-3.0 license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the <a href={links.code}>code on GitHub</a> or compare tools in our <a href="/tools/grammar-privacy-checker/">grammar privacy checker</a>.
       </>
     ),
   },
@@ -2037,7 +2037,7 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
     lead: 'yes, and i’ll give it back in english',
     a: (
       <>
-        Type in Hindi, <a href="/hinglish-to-english/">Hinglish</a> (Hindi in English letters), or another language. Iris translates it into natural English, with your original shown underneath.
+        Type in Hindi or <a href="/hinglish-to-english/">Hinglish</a> (Hindi in English letters) and Iris translates it into natural English, with your original shown underneath. Spanish and other European languages often work too, but Iris isn’t trained on them, so check the meaning.
       </>
     ),
   },

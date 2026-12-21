@@ -323,7 +323,7 @@ if (origin) {
   const [home, ...rest] = pages;
   writeFileSync(
     path.join(dist, 'llms.txt'),
-    `# Iris\n\n> ${home.description}\n\n## Pages\n\n${[home, ...rest].map((p) => `- [${p.title}](${p.loc}): ${p.description}`).join('\n')}\n\n## Optional\n\n- [Source code and README](https://github.com/imaxisXD/iris): Iris is open source under the MIT license.\n`,
+    `# Iris\n\n> ${home.description}\n\n## Pages\n\n${[home, ...rest].map((p) => `- [${p.title}](${p.loc}): ${p.description}`).join('\n')}\n\n## Optional\n\n- [Source code and README](https://github.com/imaxisXD/iris): Iris is open source under the GPL-3.0 license.\n`,
   );
   console.log(`sitemap.xml + llms.txt  ${pages.length} pages`);
 }

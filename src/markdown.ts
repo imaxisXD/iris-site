@@ -15,7 +15,7 @@ import { windowsKeys } from './parts';
 const ANSWERS: Record<string, string> = {
   'What does the Iris grammar app do?':
     'Iris is a free, offline grammar app and alternative to Grammarly that runs on your own computer. Press Control-Option-G (⌃⌥G) on a Mac, or Ctrl+Alt+G on Windows, in any text box and it fixes your spelling, grammar and punctuation, or rewrites your message as Professional, Friendly, Shorter, Clearer or Funny.',
-  'Is the Iris grammar app safe and open source?': `Yes. Iris is open source under the MIT license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the code on GitHub (${links.code}) or compare tools in the Grammar Privacy Checker (/tools/grammar-privacy-checker/).`,
+  'Is the Iris grammar app safe and open source?': `Yes. Iris is open source under the GPL-3.0 license, runs locally on your computer with zero cloud calls or accounts, and ignores password fields automatically. Inspect the code on GitHub (${links.code}) or compare tools in the Grammar Privacy Checker (/tools/grammar-privacy-checker/).`,
   'Does what I write leave my computer?':
     'Never. Everything runs directly on your computer. Nothing goes to the cloud, nobody tracks you, and it works without Wi-Fi.',
   'Which apps does it work in?':
@@ -23,7 +23,7 @@ const ANSWERS: Record<string, string> = {
   'Will it change how I sound?':
     'Fix only corrects mistakes and keeps your voice intact, even your casual “hey.” Names, @mentions, links, and emoji stay untouched. Nothing changes until you press Return, and ⌘Z (Ctrl+Z on Windows) takes it back.',
   'Can I write in Hindi, Hinglish, or other languages?':
-    'Type in Hindi, Hinglish (Hindi in English letters), or another language. Iris translates it into natural English, with your original shown underneath.',
+    'Type in Hindi or Hinglish (Hindi in English letters) and Iris translates it into natural English, with your original shown underneath. Spanish and other European languages often work too, but Iris isn’t trained on them, so check the meaning.',
   'How do I get updates?':
     'On a Mac, click the Iris flower in your top menu bar and choose Check for Updates… Iris downloads the new version and reopens itself. On Windows, click the Iris flower by your clock, go to Updates and press Check for updates, then Update & reopen. Iris downloads the new version, checks it really is Iris, and reopens itself.',
   'Is there a Windows version?': `Yes. Iris for Windows is out as a beta, for Windows 10 or 11 (64-bit): the same panel and tones, from a flower by your clock. [Download the installer](${links.downloadWindows}).`,
@@ -79,7 +79,7 @@ ${table(tones.map((t) => [t.name, t.text]))}
 
 - **Leaves things alone.** Names, @mentions, links, and emoji stay untouched.
 - **Learns your words.** Change a word back once and Iris remembers it for good.
-- **Any language in.** Write in Hinglish, Spanish, or any language. Iris turns it into natural English, with your original underneath.
+- **Hinglish in, English out.** Write in Hinglish or Hindi. Iris turns it into natural English, with your original underneath.
 - **Quick Fix.** Tap Control twice to skip the popup and fix your text right away, in 0.3 seconds. ⌘Z (Ctrl+Z) undoes it.
 
 ## Privacy: your words stay on your computer

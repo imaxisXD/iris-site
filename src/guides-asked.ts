@@ -8,8 +8,8 @@ import type { Block, Guide } from './guides';
 const readme = 'https://github.com/imaxisXD/iris#readme';
 const site = { label: 'Iris website (iris.imabhishek.fyi)', href: '/' };
 const readmeSource = { label: 'Iris README on GitHub', href: readme };
-const repoSource = { label: 'Iris source code on GitHub (MIT license)', href: 'https://github.com/imaxisXD/iris' };
-const gemmaTerms = { label: 'Gemma Terms of Use', href: 'https://ai.google.dev/gemma/terms' };
+const repoSource = { label: 'Iris source code on GitHub (GPL-3.0 license)', href: 'https://github.com/imaxisXD/iris' };
+const modelSource = { label: 'Iris’s models on Hugging Face (Apache 2.0)', href: 'https://huggingface.co/ImAXISOG' };
 const requirements: Block = { needs: true };
 const checked = { iso: '2026-12-16', words: '16 December 2026' };
 
@@ -21,12 +21,12 @@ export const askedGuides: Guide[] = [
     checked,
     title: 'Open source Grammarly alternative for Mac and Windows · Iris',
     description:
-      'Iris is a free, open source Grammarly alternative on GitHub (MIT). It fixes grammar and rewrites tone in any Mac or Windows app with a local AI model: no account, no cloud.',
+      'Iris is a free, open source Grammarly alternative on GitHub (GPL-3.0). It fixes grammar and rewrites tone in any Mac or Windows app with a local AI model: no account, no cloud.',
     h1: ['An open source', 'Grammarly alternative'],
     short: 'Open source Grammarly alternative',
     cover: { art: { kind: 'Leaves things alone', look: 'versus' }, ghost: ['OPEN', 'SOURCE'], tone: 'khaki' },
     answer: [
-      'Iris is a free, open source Grammarly alternative for Mac and Windows: its code is on GitHub under the MIT license, and it fixes grammar and rewrites tone in any app with one shortcut, {⌃ ⌥ G}.',
+      'Iris is a free, open source Grammarly alternative for Mac and Windows: its code is on GitHub under the GPL-3.0 license, and it fixes grammar and rewrites tone in any app with one shortcut, {⌃ ⌥ G}.',
       'Its AI model runs on your own computer, so there is no account, no subscription and no cloud: what you type never leaves it.',
     ],
     sections: [
@@ -35,9 +35,9 @@ export const askedGuides: Guide[] = [
         blocks: [
           {
             list: [
-              'The whole app is on [GitHub](https://github.com/imaxisXD/iris) under the MIT license: read it, build it, fork it.',
+              'The whole app is on [GitHub](https://github.com/imaxisXD/iris) under the GPL-3.0 license: read it, build it, fork it.',
               'The README explains how to build Iris yourself on a Mac, and a copy built that way updates itself from your checkout.',
-              'Iris’s models are trained from Google’s Gemma 4, so they come under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms) rather than MIT. Read them before rolling Iris out to a team.',
+              'Iris’s models are trained from Google’s Gemma 4 and Alibaba’s Qwen 3.5. They’re on [Hugging Face](https://huggingface.co/ImAXISOG) under the Apache 2.0 license.',
               'No analytics, no crash reporting and no account. The only network requests are the one-time model download, a quiet update check that sends no user data, and an update if you choose one.',
             ],
           },
@@ -52,7 +52,7 @@ export const askedGuides: Guide[] = [
               rows: [
                 [
                   'Iris',
-                  'MIT. A local AI model on your Mac or Windows PC after a one-time download. No account.',
+                  'GPL-3.0. A local AI model on your Mac or Windows PC after a one-time download. No account.',
                   'Grammar, spelling and tone rewrites in any app with a text box: Slack, Mail, Outlook, Word, your browser.',
                 ],
                 [
@@ -82,7 +82,7 @@ export const askedGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Is Iris really open source?', a: 'Yes. Iris’s code is public on GitHub under the MIT license. Its models are trained from Google’s Gemma 4 and come under the Gemma Terms of Use.' },
+      { q: 'Is Iris really open source?', a: 'Yes. Iris’s code is public on GitHub under the GPL-3.0 license. Its models are trained from Google’s Gemma 4 and Alibaba’s Qwen 3.5, and are public under the Apache 2.0 license.' },
       { q: 'Is it free, or is open source just the free tier?', a: 'It’s all free: no trial, no subscription, no account and no limit on tone rewrites. There is no paid version.' },
       { q: 'Can I build it from source?', a: 'Yes, on a Mac. The README on GitHub lists what you need and the commands to build it, and a copy built from a checkout updates itself from that checkout.' },
       { q: 'Does it work on Windows?', a: 'Yes, as a beta, on Windows 10 or 11 (64-bit), with the same panel and tones.' },
@@ -91,7 +91,7 @@ export const askedGuides: Guide[] = [
       site,
       readmeSource,
       repoSource,
-      gemmaTerms,
+      modelSource,
       { label: 'Harper GitHub repository (Apache-2.0, read 16 December 2026)', href: 'https://github.com/Automattic/harper' },
       { label: 'LanguageTool local HTTP server docs (read 7 December 2026)', href: 'https://dev.languagetool.org/http-server' },
     ],
@@ -165,7 +165,7 @@ export const askedGuides: Guide[] = [
     questions: [
       { q: 'Will it change what I said?', a: 'No. A tone keeps everything you said: your facts, dates, names and asks. You see every change marked before anything is replaced, and nothing changes until you press Return.' },
       { q: 'Does it work in Gmail in the browser?', a: 'Yes. Iris works in any app with a text box, including Gmail and Outlook in Chrome, Safari or Edge. No browser extension needed.' },
-      { q: 'Is it really free?', a: 'Yes. No trial, no subscription, no account and no limit on rewrites. Iris is open source under the MIT license.' },
+      { q: 'Is it really free?', a: 'Yes. No trial, no subscription, no account and no limit on rewrites. Iris is open source under the GPL-3.0 license.' },
       { q: 'Will it make me sound like AI?', a: 'Fix keeps your own voice and only corrects mistakes. Professional is there when you want it. See [fix your grammar without sounding like AI](/fix-grammar-without-sounding-like-ai/).' },
     ],
     sources: [site, readmeSource],
@@ -233,6 +233,6 @@ export const askedGuides: Guide[] = [
       { q: 'Does it need the internet?', a: 'Once, to download the model during setup. After that it checks your writing offline. It also looks for updates in the background, which you can turn off in Settings › Updates.' },
       { q: 'How much memory and disk does it need?', a: 'On a Mac, 8 GB of memory works and 16 GB or more gets Best quality; the model takes 444 MB to 4.8 GB. On Windows, 4 GB works, 8 GB for Fast and 16 GB or more for Best quality; 471 MB to 4.6 GB.' },
     ],
-    sources: [site, readmeSource, repoSource, gemmaTerms, { label: 'MLX Swift by Apple on GitHub', href: 'https://github.com/ml-explore/mlx-swift' }],
+    sources: [site, readmeSource, repoSource, modelSource, { label: 'MLX Swift by Apple on GitHub', href: 'https://github.com/ml-explore/mlx-swift' }],
   },
 ];

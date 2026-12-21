@@ -226,7 +226,7 @@ export const PRIVACY_TOOLS: PrivacyToolEntry[] = [
     offline: 'Yes — works completely offline after a one-time setup model download.',
     account: 'None. Free forever on Mac and Windows.',
     tones: 'Fix plus Professional, Friendly, Shorter, Clearer, Funny, custom tones and Hinglish-to-English.',
-    license: 'Open source (MIT).',
+    license: 'Open source (GPL-3.0).',
     guideHref: '/offline-grammar-checker/',
     guideLabel: 'Read how Iris works offline',
     sourceLabel: 'Iris source code & README on GitHub',
@@ -255,7 +255,7 @@ export const PRIVACY_TOOL_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'How can I verify that Iris really never uploads what I type?',
-    a: 'Iris is open source under the MIT license so anyone can inspect its code on GitHub, and once the one-time model downloads during setup, you can switch Wi-Fi off completely and keep fixing grammar and changing tones in any app.',
+    a: 'Iris is open source under the GPL-3.0 license so anyone can inspect its code on GitHub, and once the one-time model downloads during setup, you can switch Wi-Fi off completely and keep fixing grammar and changing tones in any app.',
   },
 ];
 

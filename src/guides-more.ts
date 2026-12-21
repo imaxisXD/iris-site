@@ -47,7 +47,7 @@ export const moreGuides: Guide[] = [
                 ],
                 [
                   'Account & price',
-                  'No account, free forever, MIT open source.',
+                  'No account, free forever, open source (GPL-3.0).',
                   'Freemium with account and Premium subscription.',
                 ],
                 [
@@ -92,7 +92,7 @@ export const moreGuides: Guide[] = [
     ],
     questions: [
       { q: 'Does Iris have a 125-word limit like QuillBot Free?', a: 'No. Iris runs locally on your own Mac or Windows PC with no word-count paywall, no daily quota and no subscription.' },
-      { q: 'Is Iris a private alternative to QuillBot?', a: 'Yes. Nothing you type leaves your computer, no account is needed, and the source code is public under the MIT license.' },
+      { q: 'Is Iris a private alternative to QuillBot?', a: 'Yes. Nothing you type leaves your computer, no account is needed, and the source code is public under the GPL-3.0 license.' },
       { q: 'Can Iris rewrite tone like QuillBot’s modes?', a: 'Yes. Press {⌃ ⌥ G} and press Tab to cycle through Fix, Professional, Friendly, Shorter, Clearer, Funny, or custom tones you write yourself.' },
     ],
     sources: [
@@ -133,7 +133,7 @@ export const moreGuides: Guide[] = [
                 ['What it may do with your text', 'Nothing: it never leaves your computer.', 'Its terms give Wordtune a perpetual licence to use your content to improve its algorithms. You can ask it to stop aggregating your data by emailing privacy@wordtune.com.'],
                 ['Where it works', 'Any Mac or Windows app with a text box (Slack, Mail, Messages, Outlook, Word, Notes, browsers). No extension.', 'Browser extensions (Chrome, Edge, Firefox, Arc), the Wordtune web editor and an iOS keyboard. Its listed integrations are web apps: Gmail, Google Docs, Slack, Outlook on the web.'],
                 ['Without internet', 'Works offline after a one-time model download.', 'Needs a connection: text is sent to its servers.'],
-                ['Source and account', 'Open source (MIT), no account.', 'Proprietary models; an account for most use.'],
+                ['Source and account', 'Open source (GPL-3.0), no account.', 'Proprietary models; an account for most use.'],
               ],
             },
           },
@@ -269,7 +269,7 @@ export const moreGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'What is the catch if Iris is free forever?', a: 'There is no subscription, trial or account because Iris runs on your own computer instead of paying for cloud GPU servers. The app is open source under the MIT license.' },
+      { q: 'What is the catch if Iris is free forever?', a: 'There is no subscription, trial or account because Iris runs on your own computer instead of paying for cloud GPU servers. The app is open source under the GPL-3.0 license.' },
       { q: 'Does Iris work in Google Docs, Gmail, Slack and Microsoft Word?', a: 'Yes. Because Iris runs at the desktop level, pressing {⌃ ⌥ G} works in any Mac or Windows app with a text box — native apps and web browsers alike.' },
       { q: 'Will Iris change my casual messages into stiff corporate text?', a: 'No. Fix only corrects grammar, spelling and punctuation while keeping your tone and casual “hey” intact. Switch to Professional only when you press Tab.' },
     ],
@@ -592,7 +592,7 @@ export const moreGuides: Guide[] = [
       {
         heading: 'Using Iris on a company-managed laptop',
         blocks: [
-          { p: 'On Windows, Iris installs per-user with no administrator password required; on a Mac, it uses macOS Accessibility permission. If your company restricts third-party desktop apps or permissions, check with IT first — the full MIT source code is public on GitHub for security review.' },
+          { p: 'On Windows, Iris installs per-user with no administrator password required; on a Mac, it uses macOS Accessibility permission. If your company restricts third-party desktop apps or permissions, check with IT first — the full source code (GPL-3.0) is public on GitHub for security review.' },
         ],
       },
       { heading: 'What your computer needs', blocks: [requirements] },
@@ -667,7 +667,7 @@ export const moreGuides: Guide[] = [
       {
         heading: 'Auditing Iris with your security or IT team',
         blocks: [
-          { p: 'Iris is open source under the MIT license so IT or security teams can inspect every network call in the repository. Note that on company-managed computers, IT policies may restrict non-App-Store binaries or macOS Accessibility permissions, so check internally before installing on a managed device.' },
+          { p: 'Iris is open source under the GPL-3.0 license so IT or security teams can inspect every network call in the repository. Note that on company-managed computers, IT policies may restrict non-App-Store binaries or macOS Accessibility permissions, so check internally before installing on a managed device.' },
         ],
       },
       { heading: 'What your computer needs', blocks: [requirements] },
@@ -784,7 +784,7 @@ export const moreGuides: Guide[] = [
         ],
       },
       {
-        heading: 'Also works for casual chats and other Indian languages',
+        heading: 'Also works for casual chats',
         blocks: [
           { p: 'Need everyday English instead of formal email tone? Stay on Fix or switch to Friendly or Shorter. See the main [Hinglish to English guide](/hinglish-to-english/) for more examples.' },
         ],
@@ -819,8 +819,8 @@ export const moreGuides: Guide[] = [
         blocks: [
           {
             example: {
-              from: 'oye, ya revisé el report y todo se ve bien, solo falta cambiar the chart on slide 4 antes de enviarlo',
-              to: 'Hey, I already reviewed the report and everything looks good—we just need to update the chart on slide 4 before sending it.',
+              from: 'hey, voy a llegar late porque el tráfico está horrible, can you start sin mí?',
+              to: 'hey, I’ll be late because the traffic is horrible, can you start without me?',
             },
           },
           { p: 'Press Tab to shift the English output to Professional for client emails, Friendly for teammates, or Shorter for quick Slack replies.' },
@@ -833,7 +833,7 @@ export const moreGuides: Guide[] = [
           {
             list: [
               'Works in Slack, Outlook, Apple Mail, Messages, Word, Google Docs and any browser without copy-pasting into a separate translator.',
-              'Shows your original message beneath the English output so nothing gets lost in translation.',
+              'Shows your original message beneath the English output, so you can check nothing was lost.',
               'Names, @mentions, links and emoji stay untouched; {⌘ Z} undoes any replacement instantly.',
               'Runs 100% locally on your computer with zero cloud storage or tracking.',
             ],
@@ -841,10 +841,11 @@ export const moreGuides: Guide[] = [
         ],
       },
       {
-        heading: 'One honest limit to know',
+        heading: 'Two honest limits to know',
         blocks: [
           {
             cons: [
+              'Iris’s models are trained on Hindi and Hinglish, not Spanish. Everyday messages often come out right, but it can get the meaning wrong, so read the English against your original before you press Return.',
               'Iris is built to produce English output — it translates Spanish or Spanglish into natural English rather than proofreading Spanish grammar. If you need Spanish-to-Spanish grammar correction, consider [LanguageTool](/iris-vs-languagetool/).',
             ],
           },
@@ -853,8 +854,8 @@ export const moreGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Can I mix Spanish and English in the same sentence?', a: 'Yes. You can write full Spanish or mixed Spanglish and press {⌃ ⌥ G} to get natural English back, with your original shown underneath.' },
-      { q: 'Does Iris proofread Spanish if I want to keep my reply in Spanish?', a: 'No. Iris is built for English output and translates other languages into English instead of correcting them in place.' },
+      { q: 'Can I mix Spanish and English in the same sentence?', a: 'Yes. You can write full Spanish or mixed Spanglish and press {⌃ ⌥ G} to get English back, with your original shown underneath. Check the meaning: Iris isn’t trained on Spanish, so it can get it wrong.' },
+      { q: 'Does Iris proofread Spanish if I want to keep my reply in Spanish?', a: 'No. Iris is built for English output. It turns Spanish into English instead of correcting it in place.' },
       { q: 'Does it work offline?', a: 'Yes. After a one-time local model download during setup, translation into English and tone rewriting work completely offline.' },
     ],
     sources: [site, readmeSource],
@@ -900,7 +901,7 @@ export const moreGuides: Guide[] = [
                 [
                   'Auditability',
                   'Closed-source cloud service and desktop/browser clients.',
-                  'Open source under the MIT license: anyone can read the code on GitHub.',
+                  'Open source under the GPL-3.0 license: anyone can read the code on GitHub.',
                 ],
               ],
             },
@@ -952,7 +953,7 @@ export const moreGuides: Guide[] = [
       },
       {
         q: 'What is the safest free alternative to Grammarly?',
-        a: 'An on-device tool that never uploads text. The Iris grammar app runs local AI completely offline on Mac and Windows with zero accounts (MIT open source), and rule-based Harper is another strong offline choice for technical writing.',
+        a: 'An on-device tool that never uploads text. The Iris grammar app runs local AI completely offline on Mac and Windows with zero accounts (open source, GPL-3.0), and rule-based Harper is another strong offline choice for technical writing.',
       },
     ],
     sources: [
@@ -989,7 +990,7 @@ export const moreGuides: Guide[] = [
                 [
                   'Iris grammar app (Mac MLX & Windows GGUF)',
                   'Yes, 100% local after a one-time setup download.',
-                  'Full grammar, spelling, punctuation, tone rewrites (Professional, Friendly, Shorter, Clearer) and Hinglish/Spanish to English in any app.',
+                  'Full grammar, spelling, punctuation, tone rewrites (Professional, Friendly, Shorter, Clearer) and Hinglish to English in any app.',
                 ],
                 [
                   'Harper (open-source Rust linter)',

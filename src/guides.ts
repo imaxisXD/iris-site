@@ -9,6 +9,7 @@
 import type { FactLook } from './Backdrop';
 import { moreGuides } from './guides-more';
 import { askedGuides } from './guides-asked';
+import { rivalGuides } from './guides-rivals';
 
 export type Block =
   | { p: string }
@@ -117,10 +118,10 @@ const coreGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Is Iris really free?', a: 'Yes. Free forever on Mac and Windows: no trial, no subscription and no account. Iris is open source under the MIT license.' },
+      { q: 'Is Iris really free?', a: 'Yes. Free forever on Mac and Windows: no trial, no subscription and no account. Iris is open source under the GPL-3.0 license.' },
       { q: 'Does anything I type leave my computer?', a: 'No. The model runs on your computer. Nothing you type goes to the cloud, and nobody tracks you.' },
       { q: 'Does it need the internet at all?', a: 'Once, during setup, to download its model. After that it checks your writing offline. It also looks for updates in the background, which you can turn off.' },
-      { q: 'Does it check other languages?', a: 'Iris is built for English. Write in Hindi, Hinglish, Spanish or another language and Fix translates it into English, with your original shown underneath. It doesn’t correct the other language.' },
+      { q: 'Does it check other languages?', a: 'Iris is built for English. Write in Hindi or Hinglish and Fix translates it into English, with your original shown underneath. Spanish and other European languages often work too, but Iris isn’t trained on them, so check the meaning. It doesn’t correct the other language.' },
     ],
     sources: [site, readmeSource],
   },
@@ -162,7 +163,7 @@ const coreGuides: Guide[] = [
                 ['Without internet', 'Works offline after a one-time model download during setup.', 'Not stated on the Grammarly pages we read.'],
                 ['Where it works', 'Any app with a text box. No browser extension or plug-in.', '“Word, Pages, email clients, desktop applications, and web browsers.”'],
                 ['Computers', 'Mac with Apple Silicon (macOS 15+) and Windows 10 or 11 (64-bit).', 'Mac and Windows.'],
-                ['Source code', 'Open source, MIT license.', 'Not stated on the Grammarly pages we read.'],
+                ['Source code', 'Open source, GPL-3.0 license.', 'Not stated on the Grammarly pages we read.'],
               ],
             },
           },
@@ -189,7 +190,7 @@ const coreGuides: Guide[] = [
           {
             cons: [
               'Your Mac has an Intel chip or runs a macOS older than 15. Iris needs Apple Silicon and macOS 15 or newer.',
-              'You need corrections in a language other than English. Iris is built for English and translates other languages into English rather than correcting them.',
+              'You need corrections in a language other than English. Iris is built for English. It turns Hindi and Hinglish into English rather than correcting them.',
             ],
           },
         ],
@@ -225,12 +226,12 @@ const coreGuides: Guide[] = [
     published: '2026-12-05',
     title: 'Hinglish to English converter that works in any app · Iris',
     description:
-      'Hinglish to English translation in the app you’re typing in: write in Hinglish, Hindi or another language and Iris turns it into natural English, with your original underneath. Free and offline.',
+      'Hinglish to English translation in the app you’re typing in: write in Hinglish or Hindi and Iris turns it into natural English, with your original underneath. Free and offline.',
     h1: ['Hinglish into', 'natural English'],
     short: 'Hinglish to English',
     cover: { art: { kind: 'Any language in', look: 'pink' }, ghost: ['HIN', 'GLISH'], tone: 'khaki' },
     answer: [
-      'Iris turns a message you write in Hinglish, Hindi, Spanish or another language into natural English, right in the app you’re typing in, and shows your original underneath so you can check it reads right.',
+      'Iris turns a message you write in Hinglish or Hindi into natural English, right in the app you’re typing in, and shows your original underneath so you can check it reads right.',
       'It’s free, it runs on your computer, and nothing you type is uploaded.',
     ],
     sections: [
@@ -260,8 +261,8 @@ const coreGuides: Guide[] = [
       { heading: 'What your computer needs', blocks: [requirements] },
     ],
     questions: [
-      { q: 'Which languages can I write in?', a: 'Hindi, Hinglish (Hindi in English letters), Spanish or another language. Iris gives it back in English, with your original shown underneath.' },
-      { q: 'Does Iris correct my Hindi?', a: 'No. Iris is built for English. It translates other languages into English rather than correcting them.' },
+      { q: 'Which languages can I write in?', a: 'Hindi and Hinglish (Hindi in English letters). Iris gives it back in English, with your original shown underneath. Spanish and other European languages often work too, but Iris isn’t trained on them, so check the meaning.' },
+      { q: 'Does Iris correct my Hindi?', a: 'No. Iris is built for English. It translates Hindi into English rather than correcting it.' },
       { q: 'Is it free?', a: 'Yes. Free forever on Mac and Windows, with no trial, no subscription and no account.' },
     ],
     sources: [site, readmeSource],
@@ -316,7 +317,7 @@ const coreGuides: Guide[] = [
                 ],
                 [
                   'Source code & price',
-                  'Free forever, open source under the MIT license.',
+                  'Free forever, open source under the GPL-3.0 license.',
                   'Included free with compatible Apple devices; closed source.',
                 ],
               ],
@@ -411,12 +412,12 @@ const coreGuides: Guide[] = [
                 ],
                 [
                   'Hinglish & other languages',
-                  'Turns Hinglish, Hindi, Spanish or other languages into natural English in place.',
+                  'Turns Hinglish and Hindi into natural English in place.',
                   'Built for English dialects (US, UK, Canadian, Australian, Indian); no translation.',
                 ],
                 [
                   'Privacy & license',
-                  '100% offline, no account, MIT license.',
+                  '100% offline, no account, GPL-3.0 license.',
                   '100% offline, no account, Apache-2.0 license.',
                 ],
               ],
@@ -435,7 +436,7 @@ const coreGuides: Guide[] = [
             list: [
               'You want both grammar fixes and tone rewriting (Professional, Friendly, Shorter, Clearer, Funny, or custom tones) completely offline.',
               'You want one keyboard shortcut that works in Slack, Mail, Outlook, Word, Notes and browsers without installing separate extensions.',
-              'You sometimes think in Hinglish, Hindi or Spanish and want natural English back inside the box you’re typing in.',
+              'You sometimes think in Hinglish or Hindi and want natural English back inside the box you’re typing in.',
               'You want context-aware phrasing fixes that rule engines miss, while still leaving names, @mentions and casual style alone.',
             ],
           },
@@ -506,12 +507,12 @@ const coreGuides: Guide[] = [
                 ],
                 [
                   'Languages corrected',
-                  'Built for English; translates Hinglish, Hindi, Spanish and other languages into English.',
+                  'Built for English; translates Hinglish and Hindi into English.',
                   'Natively checks grammar and spelling in 25+ languages (including German, French, Spanish, Dutch and Portuguese).',
                 ],
                 [
                   'Open source scope',
-                  'Entire desktop app is open source under the MIT license.',
+                  'Entire desktop app is open source under the GPL-3.0 license.',
                   'Core rule engine is open source (LGPL-2.1); cloud AI rewrites and premium rules are proprietary.',
                 ],
               ],
@@ -552,7 +553,7 @@ const coreGuides: Guide[] = [
     questions: [
       { q: 'Does LanguageTool work offline by default?', a: 'No. LanguageTool’s official desktop apps and browser extensions send text to its cloud servers by default. Offline use requires running the open-source LanguageTool HTTP server locally via Java or Docker, which also excludes cloud-only AI rewrites.' },
       { q: 'Does Iris have a character limit or paid plan?', a: 'No. Iris is free forever on Mac and Windows with no character paywall, no subscription and no account.' },
-      { q: 'Which should I pick for non-English grammar checking?', a: 'Pick LanguageTool if you need corrections in German, French, Spanish or 20+ other languages. Pick Iris if your output is English (including translating Hinglish, Hindi or Spanish into English locally).' },
+      { q: 'Which should I pick for non-English grammar checking?', a: 'Pick LanguageTool if you need corrections in German, French, Spanish or 20+ other languages. Pick Iris if your output is English (including translating Hinglish or Hindi into English locally).' },
     ],
     sources: [
       site,
@@ -589,7 +590,7 @@ const coreGuides: Guide[] = [
               rows: [
                 [
                   'Iris',
-                  '100% local AI model (MLX on Mac, GGUF on Windows) after a one-time setup download. Free, MIT open source, no account.',
+                  '100% local AI model (MLX on Mac, GGUF on Windows) after a one-time setup download. Free, open source (GPL-3.0), no account.',
                   'Writing in any Mac or Windows app (Slack, Mail, Outlook, Word, Notes) with word-level diffs, custom tones and Hinglish-to-English.',
                 ],
                 [
@@ -659,4 +660,4 @@ const coreGuides: Guide[] = [
   },
 ];
 
-export const guides: Guide[] = [...coreGuides, ...moreGuides, ...askedGuides];
+export const guides: Guide[] = [...coreGuides, ...moreGuides, ...askedGuides, ...rivalGuides];
