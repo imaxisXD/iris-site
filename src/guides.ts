@@ -104,7 +104,7 @@ const coreGuides: Guide[] = [
         art: { kind: 'Learns your words', look: 'tan' },
         blocks: [
           { p: 'Fix corrects spelling, grammar and punctuation and keeps your voice, even your casual “hey”. Or press Tab to rewrite in a tone: Professional, Friendly, Shorter, Clearer, Funny, or one you write yourself.' },
-          { p: 'Names, @mentions, links and emoji stay untouched, and so do the words you tell Iris never to change. Change a word back once and Iris remembers it.' },
+          { p: 'Names, @mentions, links and emoji stay untouched, and so do the words you tell Iris never to change. Change a word back and Iris asks if it should keep it that way from then on.' },
         ],
       },
       {
@@ -358,7 +358,7 @@ const coreGuides: Guide[] = [
     questions: [
       { q: 'Does Apple Writing Tools work completely offline?', a: 'Apple runs simpler proofreading on-device, but routes more complex requests to Apple’s Private Cloud Compute servers, which require an internet connection. Iris runs every check locally with zero cloud fallback.' },
       { q: 'Can I use Iris alongside Apple Writing Tools on macOS 15?', a: 'Yes. Iris lives in your menu bar and only runs when you press {⌃ ⌥ G} (or double-tap {⌃} for Quick Fix). It does not replace or conflict with macOS system tools.' },
-      { q: 'Why install Iris if my Mac already has Writing Tools?', a: 'Iris gives you word-level diffs before replacing text, a protected word list that learns when you undo a word, custom per-app tones, Hinglish-to-English translation, open-source code, and the same workflow on Windows.' },
+      { q: 'Why install Iris if my Mac already has Writing Tools?', a: 'Iris gives you word-level diffs before replacing text, a list of words it never changes, which it offers to add to when you change one back, custom per-app tones, Hinglish-to-English translation, open-source code, and the same workflow on Windows.' },
     ],
     sources: [
       site,

@@ -249,7 +249,7 @@ export const moreGuides: Guide[] = [
               'System-wide grammar, spelling and punctuation fixes in Slack, Mail, Messages, Outlook, Word, Notes, Chrome, Safari and Edge — no browser extension needed.',
               'Unlimited tone rewrites: Professional, Friendly, Shorter, Clearer, Funny, plus custom tones with plain-English rules.',
               '100% local AI on your computer (Apple MLX on Mac, GGUF on Windows) that works completely offline after a one-time setup download.',
-              'Fix leaves your casual voice, names, @mentions, links and emoji untouched — and remembers any word you change back.',
+              'Fix leaves your casual voice, names, @mentions, links and emoji untouched — and when you change a word back, Iris asks if it should keep it.',
             ],
           },
         ],
@@ -321,7 +321,7 @@ export const moreGuides: Guide[] = [
         heading: 'Mac vs. built-in Apple Writing Tools',
         art: { kind: 'Learns your words', look: 'tan' },
         blocks: [
-          { p: 'Unlike Apple Writing Tools, Iris never escalates long or complex drafts to Private Cloud Compute, shows exact word-level diffs before replacing, remembers custom words you undo, and lets you configure default tones per Mac app. Read the full [Iris vs Apple Writing Tools](/iris-vs-apple-writing-tools/) comparison.' },
+          { p: 'Unlike Apple Writing Tools, Iris never escalates long or complex drafts to Private Cloud Compute, shows exact word-level diffs before replacing, offers to keep the words you change back, and lets you configure default tones per Mac app. Read the full [Iris vs Apple Writing Tools](/iris-vs-apple-writing-tools/) comparison.' },
         ],
       },
       { heading: 'What your Mac needs', blocks: [requirements] },
@@ -466,7 +466,7 @@ export const moreGuides: Guide[] = [
           {
             list: [
               'Double-tap {⌃} for Quick Fix: it fixes the message box and replaces it straight away ({⌘ Z} undoes it). A big rewrite opens the panel so you can look first.',
-              'Add internal project names, codenames and acronyms in Settings › Words — or undo a change once and Iris remembers never to touch that word again.',
+              'Add internal project names, codenames and acronyms in Settings › Words — or change a word back, press Keep it when Iris asks, and it won’t touch that word again.',
               'Set a default tone just for Slack in Settings › Apps (like Fix or Shorter for channels, while keeping Mail on Professional).',
               '@mentions, #channels, :emoji:, links and code are never touched: if the model would drop one, Iris keeps your text.',
             ],
@@ -718,7 +718,7 @@ export const moreGuides: Guide[] = [
           {
             list: [
               'Word-level diff before replacement: struck words and pink highlights show every tiny change; nothing alters your text until you press Return.',
-              'Learns your words automatically: if Iris ever alters a brand name, slang term or stylistic choice and you change it back once, Iris remembers it permanently.',
+              'Learns your words: if Iris ever alters a brand name, slang term or stylistic choice and you change it back, it asks whether to keep it. Say yes, and it leaves that word alone from then on.',
               'Plain-English tone rules: write your own guardrails in Settings › Tones — such as “never use exclamation marks”, “no buzzwords”, or “keep replies under two sentences”.',
               'Names, @mentions, links and emoji are left untouched by default.',
             ],

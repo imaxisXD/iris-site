@@ -1084,7 +1084,7 @@ const FIX_FACTS: { title: string; look: FactLook; art: React.ReactNode; alt: str
     title: 'Learns your words',
     look: 'tan',
     alt: 'An email reads “Thanks Kayleigh, the slides look great!”. Iris asks: keep “Kayleigh”? You changed it back, so Iris won’t touch it again. Keep it, or No.',
-    text: 'Change a word back once and Iris remembers it for good.',
+    text: 'Change a word back and Iris asks if it should keep it. Say yes, and it leaves that word alone from then on.',
     art: (
       <>
         <MacWindow title="Mail" icon="mail">

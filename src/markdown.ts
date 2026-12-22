@@ -78,7 +78,7 @@ For example, “${draft}” becomes:
 ${table(tones.map((t) => [t.name, t.text]))}
 
 - **Leaves things alone.** Names, @mentions, links, and emoji stay untouched.
-- **Learns your words.** Change a word back once and Iris remembers it for good.
+- **Learns your words.** Change a word back and Iris asks if it should keep it. Say yes, and it leaves that word alone from then on.
 - **Hinglish in, English out.** Write in Hinglish or Hindi. Iris turns it into natural English, with your original underneath.
 - **Quick Fix.** Tap Control twice to skip the popup and fix your text right away, in 0.3 seconds. ⌘Z (Ctrl+Z) undoes it.
 
