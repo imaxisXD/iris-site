@@ -1,0 +1,360 @@
+/* The testimonials (Voices.tsx), the sponsor note and the stars (Thanks.tsx) and the download page
+   (Download.tsx). Plain CSS rather than StyleX: these are drawings put together piece by piece,
+   placed against each other to the pixel, and their parts style one another. It comes last in the
+   shared stylesheet and outside StyleX's layers, so its rules win where both apply. Every class and
+   keyframe starts with its section's name (doo- for what they share), so nothing reaches the rest
+   of the site. Only transform and opacity ever move. */
+
+@font-face { font-family: 'Nothing You Could Do'; src: url(/fonts/hand.woff2) format('woff2'); font-display: swap; }
+
+/* ── What they share ─────────────────────────────────────────────────────────────────── */
+.doo {
+  --ink: rgb(42 26 22);
+  --brush: 'Caveat Brush', 'Marker Felt', cursive;
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --lift: drop-shadow(0 1px 1px rgb(42 26 22 / .14)) drop-shadow(0 12px 13px rgb(42 26 22 / .24));
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.doo img:where([src*='/doodles/']) { height: auto; display: block; image-rendering: auto; }
+.doo-paper { background: rgb(255 252 249) url(/tex/paper.png); background-size: 64px 64px; }
+.doo-plate { background-image: url(/tex/ink.png); background-size: 210px 210px; image-rendering: pixelated; }
+.doo-night { background-color: #3B2148; background-image: url(/art/doodles/night.webp); }
+/* The same column as the rest of the page (Page.tsx, wrap). */
+.doo-wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 72px); position: relative; z-index: 1; }
+.doo-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* A second button: one swipe of marker under its words. */
+.doo-btn { position: relative; isolation: isolate; padding: 17px 44px 17px 34px; color: var(--ink); text-decoration: none; font-weight: 560; transition: transform .16s; }
+.doo-btn > [data-pm] { z-index: -1; inset: -12px -10px; }
+.doo-btn > span:last-child { display: flex; gap: 10px; align-items: center; }
+.doo-btn:active { transform: scale(.97); }
+
+/* The red pen, as in About's journal. */
+.doo-pen { position: relative; white-space: nowrap; }
+.doo-pen svg { position: absolute; pointer-events: none; overflow: visible; max-width: none; }
+.doo-pen path { fill: none; stroke: rgb(217 67 46); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.doo-pen-ring svg { left: -17px; top: -3px; width: calc(100% + 36px); height: calc(100% + 9px); }
+.doo-pen-line svg { left: -3px; bottom: -7px; width: calc(100% + 10px); height: 13px; }
+
+/* The butterflies, held by their middle. */
+.doo-fly { position: absolute; left: -59px; top: -48px; width: 118px; height: 96px; }
+.doo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.doo-wings { animation: doo-flap .13s ease-in-out infinite alternate; }
+[data-landed] .doo-wings { animation: doo-rest 1.5s cubic-bezier(.77, 0, .175, 1) infinite alternate; }
+@keyframes doo-flap { to { transform: scaleX(.3); } }
+@keyframes doo-rest { 0%, 35% { transform: none; } to { transform: scaleX(.42); } }
+
+/* The garden along a plate's foot: one ink, a shade off the plate (--plant), so it never fights
+   the words. A strip 1720 × 400 that joins up with itself; --at slides it, so no two match. */
+.doo-garden { --tall: 340px; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--tall); pointer-events: none; background: var(--plant); -webkit-mask: url(/art/doodles/garden.webp) var(--at, 0) 100% / auto 100% repeat-x; mask: url(/art/doodles/garden.webp) var(--at, 0) 100% / auto 100% repeat-x; }
+@media (max-width: 760px) {
+  .doo-garden { --tall: 190px; -webkit-mask-image: url(/art/doodles/garden-s.webp); mask-image: url(/art/doodles/garden-s.webp); }
+}
+.doo-garden[data-held] { background: none; -webkit-mask-image: none; mask-image: none; }
+
+/* ── Testimonials ────────────────────────────────────────────────────────────────────── */
+.voices { padding: 92px 0 110px; background-color: rgb(250 206 104); }
+/* Mirrored, so the tallest leans in from the edge. It stands on the section's foot, whatever its height. */
+.voices { --plant: rgb(241 186 78); }
+.doo .voices-irises { position: absolute; z-index: 0; right: calc(50% - 790px); bottom: -46px; width: 800px; max-width: none; transform: scaleX(-1); pointer-events: none; }
+.voices-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; position: relative; z-index: 1; }
+.voices-head h2 { flex: none; }
+.voices-head > div { flex: 0 1 38ch; min-width: 0; }
+.voices-label { font: 400 34px/1.1 var(--brush); margin-bottom: 8px; }
+.voices-marks { position: absolute; width: 142px; left: calc(clamp(20px, 5vw, 72px) - 44px); bottom: 46px; rotate: -9deg; z-index: 0; }
+.voices-board { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 46px 30px; margin-top: 66px; align-items: start; position: relative; z-index: 1; }
+.voices-scrap { position: relative; filter: drop-shadow(0 1px 1px rgb(42 26 22 / .16)) drop-shadow(0 10px 11px rgb(42 26 22 / .24)); transition: translate .22s var(--out); }
+.voices-scrap a { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.voices-scrap a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.voices-paper { display: grid; gap: 14px; padding: 24px 26px 20px; background: rgb(255 252 249); clip-path: polygon(.4% 1.2%, 99.7% 0, 99.2% 99%, 0 99.8%); font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); }
+.voices-top { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.voices-face { flex: none; width: 68px; display: grid; place-items: center; }
+.voices-face img { width: 100%; }
+.voices-who { display: grid; line-height: 1.35; min-width: 0; }
+.voices-who b { font-weight: 650; overflow-wrap: anywhere; }
+.voices-who small { font-size: 13px; color: rgb(42 26 22 / .74); }
+.voices-tag { position: relative; isolation: isolate; margin-left: auto; display: inline-flex; align-items: center; gap: .35em; padding: .42em .95em .46em .7em; font-size: 13px; font-weight: 640; letter-spacing: .01em; line-height: 1; color: var(--ink); }
+.voices-tag > [data-pm] { z-index: -1; inset: -.3em -.25em; }
+.voices-tag svg { width: 1.05em; height: 1.05em; overflow: visible; }
+.voices-tag path { fill: rgb(255 252 249); stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
+.voices-said { font-size: 25px; line-height: 1.42; letter-spacing: -.008em; }
+.voices-said mark { color: inherit; background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .04em .16em; margin: 0 -.1em; }
+.voices-read { justify-self: start; font-size: 13.5px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: rgb(42 26 22 / .45); transition: text-decoration-color .16s; }
+.voices-scrap-1 { grid-column: 1 / 9; }
+.voices-scrap-1 .voices-paper { padding: 30px 34px 24px; }
+.voices-scrap-1 .voices-top { font-size: 17px; }
+.voices-scrap-1 .voices-face { width: 92px; }
+.voices-scrap-1 .voices-tag { font-size: 16px; }
+.voices-scrap-1 .voices-said { font-size: 38px; line-height: 1.36; }
+.voices-scrap-2 { grid-column: 1 / 7; }
+.voices-scrap-3 { grid-column: 7 / 13; margin-top: 14px; }
+.voices-scrap-4 { grid-column: 2 / 7; }
+.voices-scrap-5 { grid-column: 7 / 12; margin-top: -6px; }
+@media (hover: hover) and (pointer: fine) {
+  .voices-scrap:hover { translate: 0 -6px; }
+  .voices-scrap:hover .voices-read { text-decoration-color: currentColor; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .voices-board { gap: 40px 20px; }
+  .voices-marks { width: 84px; left: 12px; }
+  .voices-paper { position: relative; }
+  .voices-tag { position: absolute; right: 22px; bottom: 17px; }
+}
+@media (max-width: 760px) {
+  .voices { padding: 60px 0 408px; }
+  .doo .voices-irises { width: 330px; right: -34px; bottom: -16px; }
+  .voices-head { flex-direction: column; align-items: flex-start; }
+  .voices-head > div { flex: none; }
+  .voices-marks { width: 104px; left: 26px; bottom: -150px; }
+  .voices-board { grid-template-columns: minmax(0, 1fr); gap: 42px; margin-top: 62px; }
+  .voices-scrap { grid-column: 1; margin-top: 0; }
+  .voices-paper, .voices-scrap-1 .voices-paper { padding: 24px 20px 18px; }
+  .voices-paper { position: relative; }
+  .voices-face, .voices-scrap-1 .voices-face { width: 62px; }
+  .voices-tag, .voices-scrap-1 .voices-tag { position: absolute; right: 18px; bottom: 15px; font-size: 13px; }
+  .voices-scrap-1 .voices-top { font-size: 15px; }
+  .voices-said { font-size: 23px; }
+  .voices-scrap-1 .voices-said { font-size: 27px; }
+}
+
+/* ── Sponsor ─────────────────────────────────────────────────────────────────────────── */
+/* Pistachio: across the colour wheel from the note's pink and from the plum sky below it, and
+   yellower than the questions' mint. Never orange here: beside the pink, the two fight. */
+.fund { padding: 76px 0 116px; background-color: rgb(190 205 138); }
+.fund { --plant: rgb(168 188 110); --at: -420px; }
+.fund > .doo-garden { --tall: 290px; }
+.fund-grid { display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 56px; align-items: end; }
+/* The scene is a fixed 460 × 680, its pieces placed on it by hand; thanks-client.ts flies in the same numbers. */
+.fund-scene { position: relative; width: 460px; height: 680px; }
+.fund-scene img { max-width: none; }
+.fund-ground { position: absolute; left: 34px; bottom: -8px; width: 400px; height: 44px; opacity: .26; }
+.fund-jar { position: absolute; left: 52px; bottom: 8px; width: 356px; height: 423px; transform-origin: 50% 100%; }
+.fund-glass { position: absolute; inset: 0; width: 356px; }
+.fund-stem-in, .fund-above { position: absolute; left: 0; top: -143px; width: 350px; }
+.doo .fund-stem-in, .fund-above { height: 560px; }
+.fund-stem-in { clip-path: inset(212px 0 0 0); transform-origin: 204px 212px; transform: translateX(9px) scaleX(1.1); }
+.fund-above { transform-origin: 200px 214px; animation: fund-sway 3.4s ease-in-out infinite alternate; }
+.fund-above > img { width: 350px; clip-path: inset(0 0 346px 0); }
+.fund-head, .fund-nod, .fund-bloom, .fund-breathe { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.fund-head { left: 127px; top: 14px; scale: .94; rotate: -6deg; }
+.fund-head i { position: absolute; display: block; image-rendering: auto; background-image: url(/art/doodles/bloom.webp); background-size: 420px 426px; }
+.fund-nod { animation: fund-nod 3.4s ease-in-out -.9s infinite alternate; }
+.fund-breathe { animation: fund-breathe 2.6s ease-in-out calc(var(--i) * -.37s) infinite alternate; }
+@keyframes fund-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+@keyframes fund-nod { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@keyframes fund-breathe { from { transform: rotate(-1.7deg); } to { transform: rotate(1.7deg); } }
+.fund-coins { position: absolute; inset: 0; }
+.fund-coin { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; will-change: transform; }
+.doo .fund-coin img { position: absolute; inset: 0; margin: auto; height: 52px; width: auto; opacity: 0; }
+.fund-splash { position: absolute; top: 284px; width: 88px; margin-left: -32px; opacity: 0; transform-origin: 50% 100%; }
+.fund-splash img { width: 88px; }
+.fund-flier { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; transform: translate(372px, 268px) rotate(16deg); }
+.fund-held { position: absolute; left: -27px; top: 22px; width: 54px; opacity: 0; }
+.fund-held img { width: 54px; }
+
+.fund-words { display: grid; gap: 26px; justify-items: start; padding-bottom: 4px; }
+.fund-note { position: relative; rotate: .7deg; filter: var(--lift); }
+/* Pink ruled paper with a red margin: the page of the app's About journal. --r is one ruled line. */
+.fund-page {
+  --r: 38px;
+  position: relative;
+  padding: calc(var(--r) + 7px) 24px 34px 78px;
+  color: var(--ink);
+  font: 400 25px/var(--r) 'Nothing You Could Do', 'Mansalva', cursive;
+  -webkit-text-stroke: .85px currentColor;
+  background:
+    linear-gradient(90deg, transparent 57px, rgb(217 67 46 / .42) 57px 58.5px, transparent 58.5px 62px, rgb(217 67 46 / .42) 62px 63.5px, transparent 63.5px),
+    repeating-linear-gradient(transparent 0 calc(var(--r) - 1.5px), rgb(96 132 206 / .5) calc(var(--r) - 1.5px) var(--r)) 0 -1px,
+    url(/tex/paper.png) 0 0 / 64px,
+    rgb(247 211 221);
+  background-blend-mode: normal, normal, multiply, normal;
+}
+.fund-page .fund-hello { font-size: 35px; }
+.fund-page ul { list-style: none; margin: 0 0 var(--r); padding: 0; }
+.fund-page li { position: relative; padding-left: 30px; }
+.fund-page li::before { content: '✻'; position: absolute; left: 2px; color: rgb(217 67 46); font-family: var(--brush); -webkit-text-stroke: 0; }
+.fund-page .fund-bye { padding-right: 150px; }
+.fund-signed { position: absolute; right: 26px; bottom: 14px; width: 172px; rotate: -3deg; mix-blend-mode: multiply; }
+.fund-give { display: flex; gap: 16px 26px; flex-wrap: wrap; align-items: center; }
+.fund-coffee { display: inline-flex; align-items: center; gap: 12px; padding: 10px 40px 10px 24px; }
+.fund-coffee > [data-pm] { inset: -14px -10px; }
+.fund-coffee > span:last-child { font: 400 25px/1.1 var(--brush); }
+.fund-cup { width: 40px; margin: -18px 0 -8px; rotate: -7deg; transform-origin: 50% 100%; transition: transform .22s var(--out); }
+.fund-small { font-size: 12.5px; margin-top: -10px; }
+@media (hover: hover) and (pointer: fine) {
+  .fund-coffee:hover .fund-cup { transform: translateY(-4px) rotate(9deg); }
+}
+/* Below this the jar and the note no longer fit side by side. */
+@media (max-width: 1239px) {
+  .fund-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; }
+}
+@media (max-width: 760px) {
+  .fund { padding: 24px 0 72px; }
+  .fund-grid { justify-items: stretch; gap: 26px; }
+  .fund-scene { zoom: .66; justify-self: center; }
+  .fund-page { --r: 33px; padding: calc(var(--r) + 5px) 8px 92px 46px; font-size: 18px; -webkit-text-stroke-width: .7px; background-position: -24px 0, 0 -1px, 0 0, 0 0; }
+  .fund-page .fund-hello { font-size: 27px; }
+  .fund-page ul { margin-bottom: 0; }
+  .fund-page li { padding-left: 24px; }
+  .fund-page p, .fund-page li { text-wrap: balance; }
+  .fund-page .doo-pen-ring svg { left: -11px; width: calc(100% + 23px); }
+  .fund-page .fund-bye { padding-right: 0; }
+  .fund-signed { width: 140px; right: 14px; }
+  .fund-coffee { margin-left: 8px; }
+}
+
+/* ── Stars ───────────────────────────────────────────────────────────────────────────── */
+.stars { --plant: rgb(35 17 45); --at: -900px; min-height: 1010px; padding: 30px 0 120px; display: grid; place-items: center; color: rgb(255 252 249); }
+/* In front of the stars, falling ones too: they go down behind it. */
+.stars > .doo-garden { z-index: 1; }
+.stars-one { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); translate: -50% -50%; animation: stars-twinkle var(--t) ease-in-out calc(var(--d) * -1) infinite; }
+@keyframes stars-twinkle { 50% { opacity: var(--lo); } }
+/* The glow round the brightest, and round one about to fall. */
+.stars-lit::before, .stars-glow { content: ''; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; background: url(/art/doodles/glow.webp) 0 0 / 100% 100%; pointer-events: none; }
+.stars-one::before { transition: opacity 1s ease; }
+.stars-lit::before { opacity: .62; animation: stars-halo var(--t) ease-in-out calc(var(--d) * -1) infinite; }
+@keyframes stars-halo { 50% { opacity: .12; transform: scale(.8); } }
+.stars-one.stars-away::before { opacity: 0; animation: none; }
+/* The Milky Way: a strip that joins up with itself, drifting the way the stars fall. */
+.stars-milky { position: absolute; left: 50%; top: 50%; width: 4200px; height: 600px; margin: -300px 0 0 -2100px; rotate: 28deg; pointer-events: none; transition: opacity 3s ease; }
+.stars-stream { position: absolute; inset: 0 0 0 -1800px; animation: stars-drift 170s linear infinite; }
+@keyframes stars-drift { to { transform: translateX(1800px); } }
+.stars-stream i { position: absolute; inset: 0; background-size: 1800px 600px; background-repeat: repeat-x; animation: stars-dim 5.2s ease-in-out infinite alternate; }
+@keyframes stars-dim { from { opacity: 1; } to { opacity: .6; } }
+.stars-stream .stars-haze { background-image: url(/art/doodles/milky.webp); animation-duration: 11s; }
+.stars-dust-1 { background-image: url(/art/doodles/dust-1.webp); }
+.stars-stream .stars-dust-2 { background-image: url(/art/doodles/dust-2.webp); animation-delay: -5.2s; }
+/* Its pictures wait until the section is near (thanks-client.ts), as the foot's do. */
+.stars[data-held] .stars-stream i, .stars[data-held] .stars-lit::before { background-image: none; }
+/* Before the count: a dark sky. While it runs the galaxy comes up and the stars come out one by one. */
+.stars[data-dark]:not([data-waking]) .stars-milky { opacity: 0; }
+.stars[data-dark] .stars-one > * { opacity: 0; }
+.stars[data-dark] .stars-lit:not([data-out])::before { opacity: 0; animation: none; }
+.stars-falling { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.stars-run, .stars-run-in { position: absolute; width: 0; height: 0; }
+.stars-run-in { left: 0; top: 0; will-change: transform; }
+.stars-tail { position: absolute; right: 0; top: -5px; height: 10px; transform-origin: 100% 50%; background: currentColor; -webkit-mask: url(/art/doodles/tail.webp) 0 0 / 100% 100% no-repeat; mask: url(/art/doodles/tail.webp) 0 0 / 100% 100% no-repeat; will-change: transform, opacity; }
+.stars-spark { position: absolute; translate: -50% -50%; }
+.stars-middle { position: relative; z-index: 2; display: grid; gap: 22px; justify-items: center; text-align: center; width: min(600px, 100% - 48px); }
+.stars-hero { width: 128px; margin-bottom: -18px; rotate: 6deg; }
+.stars-middle h2 { color: inherit; text-align: left; }
+.stars-middle p { max-width: 46ch; text-wrap: balance; }
+.stars-tally { display: grid; justify-items: center; }
+/* The number, printed: paper through the riso screen, clipped to the brush's figures. */
+.stars-count { font: 400 clamp(190px, 25vw, 350px)/.72 var(--brush); letter-spacing: -.02em; min-width: 3ch; text-align: center; background: url(/tex/ink.png) 0 0 / 210px, linear-gradient(rgb(255 252 249), rgb(255 252 249)); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em 0 .1em; }
+@media (max-width: 760px) {
+  .stars-milky { scale: .62; }
+  .stars > .doo-garden { --tall: 150px; }
+  .stars-hero { width: 104px; }
+  .stars-one { left: var(--px); top: var(--py); scale: .82; }
+}
+
+/* ── The download page ───────────────────────────────────────────────────────────────── */
+.pick-page { min-height: 100svh; }
+.pick-page a:not([data-brush]) { color: inherit; }
+.pick-sky { position: relative; isolation: isolate; overflow: hidden; padding: 30px 0 404px; background-color: rgb(230 190 222); }
+.pick-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; }
+.pick-bar a { text-decoration: none; }
+.pick-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; }
+.pick-head h1 { flex: none; }
+.pick-head p { max-width: 36ch; }
+.pick-head .pick-send p { font-size: 13px; margin-top: 10px; max-width: 38ch; }
+.pick-page { --plant: rgb(250 224 236); --at: -300px; }
+.pick-sky { --plant: rgb(213 165 206); --at: -1150px; }
+/* Behind the hill, its feet out of sight. */
+.pick-sky > .doo-garden { bottom: 190px; }
+@media (max-width: 760px) {
+  .pick-sky > .doo-garden { --tall: 130px; bottom: 100px; }
+}
+/* The cover's clouds at dusk, painted smooth, where they hang there. */
+.pick-cloud { position: absolute; z-index: -1; max-width: none; pointer-events: none; }
+.pick-cloud-left { left: -90px; top: -120px; width: 650px; }
+.pick-cloud-right { right: -90px; top: -470px; width: 530px; }
+/* The meadow of the landing page's foot, and its soft leaves right in front of the lens. */
+.pick-land, .pick-lens { position: absolute; pointer-events: none; background-repeat: no-repeat; }
+.pick-land { left: 0; right: 0; bottom: 0; height: 300px; background: url(/art/doodles/meadow.webp) 50% 100% / 2560px 300px repeat-x; }
+.pick-lens { bottom: 0; width: 190px; height: 360px; z-index: 3; }
+.pick-lens-left { left: 0; background-image: url(/art/doodles/lens-l.webp); }
+.pick-lens-right { right: 0; background-image: url(/art/doodles/lens-r.webp); }
+/* The butterfly in the distance. */
+.pick-far { position: absolute; right: calc(50% - 212px); bottom: 282px; width: 0; height: 0; animation: pick-stray-x 13s ease-in-out infinite alternate; }
+.pick-far .doo-fly { scale: .4; opacity: .92; animation: pick-stray-y 4.6s ease-in-out infinite alternate; }
+.pick-far .doo-wings { animation: doo-flap .2s ease-in-out infinite alternate; }
+@keyframes pick-stray-x { from { transform: translateX(-46px); } to { transform: translateX(52px); } }
+@keyframes pick-stray-y { from { transform: translateY(-16px) rotate(-14deg); } to { transform: translateY(20px) rotate(12deg); } }
+.pick-row { list-style: none; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; width: min(1136px, 100% - 48px); margin: -376px auto 0; padding: 0; }
+.pick-pic { position: relative; height: 318px; display: flex; align-items: flex-end; justify-content: center; }
+.pick-pic img { width: 322px; }
+.pick-pc .pick-pic img { width: 264px; }
+.pick-shade { position: absolute; left: 50%; bottom: -13px; width: 330px; height: 40px; translate: -50% 0; background: url(/art/doodles/shade.webp) 0 0 / 100% 100%; mix-blend-mode: multiply; opacity: .9; }
+.pick-pc .pick-shade { width: 276px; }
+.pick-arm .pick-shade { width: 290px; margin-left: -14px; }
+.pick-rig { position: relative; display: block; transition: transform .22s var(--out); }
+/* A sticky note with a typo put right: what Iris does, on each computer. */
+.pick-note { position: absolute; filter: drop-shadow(0 1px 1px rgb(42 26 22 / .18)) drop-shadow(0 4px 4px rgb(42 26 22 / .2)); font: 400 25px/1 var(--brush); color: var(--ink); }
+.pick-note > span { display: grid; justify-items: center; padding: 10px 15px 12px; background: rgb(255 214 92) url(/tex/ink.png); background-size: 210px; image-rendering: pixelated; }
+.pick-note s { position: relative; text-decoration: none; opacity: .86; }
+.pick-note s::after { content: ''; position: absolute; left: -12%; right: -14%; top: 44%; height: 6px; rotate: -6deg; background: rgb(208 64 150) url(/tex/ink.png); background-size: 210px; clip-path: polygon(0 40%, 8% 8%, 40% 22%, 74% 0, 100% 34%, 94% 74%, 60% 88%, 30% 72%, 6% 100%); }
+.pick-mac .pick-note { left: 18%; top: -1%; rotate: -6deg; }
+.pick-pc .pick-note { left: 13%; top: 57%; rotate: 5deg; }
+.pick-pc .pick-note > span { background-color: rgb(244 150 190); }
+.pick-arm .pick-note { right: 3%; top: -2%; rotate: 7deg; }
+.pick-arm .pick-note > span { background-color: rgb(255 252 249); }
+.pick-words { display: grid; justify-items: center; text-align: center; padding-top: 88px; }
+.pick-name { font: 400 clamp(40px, 3.9vw, 56px)/1 var(--brush); height: 1.12em; display: flex; align-items: center; gap: .24em; white-space: nowrap; }
+.pick-marked { position: relative; isolation: isolate; padding: 0 .34em 0 .26em; }
+.pick-marked > [data-pm] { z-index: -1; inset: -.16em -.06em -.12em; }
+.pick-words p { font-size: 14px; line-height: 1.6; margin: 12px 0 18px; }
+.pick-words p b { font-size: 16.5px; font-weight: 600; }
+.pick-words small { font-size: 12.5px; margin-top: 12px; }
+.pick-get [data-brush] { min-height: 46px; font-size: 15px; }
+.pick-visitor { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; transform: translate(300px, 64px) rotate(16deg); }
+.pick-visitor .doo-fly { scale: .72; }
+.pick-help { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 36px; padding-block: 72px 230px; font-size: 13.5px; }
+.pick-help h2 { font: 400 23px/1.08 var(--brush); margin-bottom: 8px; }
+.pick-help a { text-underline-offset: 4px; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .pick:hover .pick-rig { transform: translateY(-8px); }
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .pick-visitor { display: none; }
+}
+@media (max-width: 1379px) {
+  .pick-lens { display: none; }
+}
+@media (max-width: 1180px) {
+  .pick-help { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .pick-pic img { width: 92%; }
+  .pick-pc .pick-pic img { width: 84%; }
+  .pick-head { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 760px) {
+  .pick-land { height: 150px; background: url(/art/doodles/meadow-s.webp) 50% 100% / 760px 150px repeat-x; }
+  .pick-shade, .pick-far, .pick-note, .pick-visitor { display: none; }
+  .pick-sky { padding: 20px 0 160px; }
+  .pick-cloud-left { left: -130px; top: -66px; width: 300px; }
+  .pick-cloud-right { right: -46px; top: -216px; width: 220px; }
+  .pick-bar { margin-bottom: 34px; }
+  .pick-head { flex-direction: column; align-items: flex-start; }
+  .pick-send { margin-top: 24px; }
+  .pick-row { grid-template-columns: minmax(0, 1fr); gap: 0; width: calc(100% - 40px); margin-top: 20px; }
+  .pick { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px 0; }
+  .pick-pic { height: auto; }
+  .pick-pic img, .pick-pc .pick-pic img { width: 112px; }
+  .pick-words { padding: 0; justify-items: start; text-align: left; }
+  .pick-name { font-size: 31px; }
+  .pick-words p { margin: 8px 0 0; }
+  .pick-words p b { font-size: 15px; }
+  .pick-words small { margin-top: 6px; }
+  .pick-help { grid-template-columns: 1fr; gap: 24px; padding-block: 40px 150px; }
+}
+
+/* Off the screen, nothing moves (thanks-client.ts). */
+[data-resting] *, [data-resting] *::before, [data-resting] *::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .doo *, .doo *::before, .doo *::after { animation: none !important; transition: none !important; }
+}

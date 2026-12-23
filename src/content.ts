@@ -8,6 +8,9 @@ export const links = {
   downloadWindows: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-x64.exe',
   /** The same for a Windows 11 PC with an Arm chip. */
   downloadWindowsArm: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-arm64.exe',
+  /** The page where people pick their computer (Download.tsx). In full in an email, which has no page to be relative to. */
+  pick: '/download/',
+  pickFull: 'https://iris.imabhishek.fyi/download/',
   code: 'https://github.com/imaxisXD/iris',
   problem: 'https://github.com/imaxisXD/iris/issues/new',
   source: 'https://github.com/imaxisXD/iris#install',
@@ -15,7 +18,7 @@ export const links = {
 
 /** How many people have starred Iris on GitHub. build.mjs asks GitHub at build time (so the page
  *  itself never calls anyone); this number is what it says when GitHub doesn't answer. */
-export const stars = Number(process.env.IRIS_STARS) || 106;
+export const stars = Number(process.env.IRIS_STARS) || 108;
 
 /** What a Mac needs: from the app's README and ModelChoice (Best quality from 16 GB, as Iris
  *  recommends at setup). The page's Install and the markdown version (markdown.ts) both read it. */
@@ -44,6 +47,72 @@ export const windows = {
   ] as [string, string][],
   /** The Windows action under its requirements; null leaves it out. Never a second brush button. */
   action: null as { label: string; href: string } | null,
+};
+
+// ── Testimonials ──────────────────────────────────────────────────────────────────────
+// Real comments from Reddit, word for word, each checked against the original it links to. "…"
+// marks where a comment goes on, or started earlier. `lit` is what the marker goes over; `face` is
+// one of Iris's own chatters, never the person's picture or Reddit's mascot (Reddit keeps that for
+// itself). Never reword one, and never add one that has no comment to link to.
+const thread1 = 'https://www.reddit.com/r/opensourcealternative/comments/1ykfbsg/i_made_a_free_offline_open_source_grammarly/';
+const thread2 = 'https://www.reddit.com/r/opensourcealternative/comments/1yq3nx7/posted_my_free_offline_grammarly_alternative_iris/';
+export type Testimonial = { who: string; text: string; lit: string; date: string; url: string; face: string };
+export const testimonials = {
+  title: ['First impressions', 'From Reddit'] as [string, string],
+  label: 'Testimonials',
+  intro: 'Real comments people left on Reddit about Iris, each linked to the original.',
+  /** Where every one of them was written. */
+  where: 'r/opensourcealternative',
+  list: [
+    { who: 'ysengrin101', text: 'Really like the lightweight, local-first approach of Iris! …', lit: 'Really like the lightweight, local-first approach', date: '16 Dec 2026', url: `${thread1}19u81a1ddifgi/`, face: 'chat-tunes' },
+    { who: 'AGNTxDEADPOOL', text: '…UI is insane in this AI SLOP era', lit: 'UI is insane', date: '16 Dec 2026', url: `${thread1}19u7f4vek9ewx/`, face: 'chat-wow' },
+    { who: 'Ok_Meeting_2995', text: 'Thumbs up for the great app…', lit: 'Thumbs up for the great app', date: '22 Dec 2026', url: `${thread2}19ui1ylm7ggqt/`, face: 'chat-party' },
+    { who: 'yvdjee', text: 'Love this one.', lit: 'Love this one.', date: '16 Dec 2026', url: `${thread1}19u6nouqiy6kh/`, face: 'chat-love' },
+    { who: 'chlankboot', text: 'Great project…', lit: 'Great project', date: '14 Dec 2026', url: `${thread1}19u4l7ibztupt/`, face: 'chat-specs' },
+  ] as Testimonial[],
+};
+
+// ── Sponsor and star ──────────────────────────────────────────────────────────────────
+// The note is written the way About's journal is in the app: short lines, no fuss. [ring …] and
+// [line …] are where the red pen goes round and under.
+export const sponsor = {
+  title: ['Sponsor Iris', 'Always free'] as [string, string],
+  hello: 'hi, I’m Abhishek.',
+  note: ['honestly, I feel [ring kinda guilty] asking.', 'Iris stays free, [line never] behind a paywall.', 'but my day job doesn’t cover all this:'],
+  pays: ['GPU time for Spanish, French and more', 'tools to build and release Iris', 'time on Mac, Windows and Linux next'],
+  after: 'I just want to [ring cover the costs.]',
+  thanks: 'thank you for even reading.',
+  name: 'Abhishek',
+  github: { label: 'Sponsor on GitHub', href: 'https://github.com/sponsors/imaxisXD' },
+  coffee: { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/sunny73508i' },
+  small: 'Any amount, once or monthly. Buy Me a Coffee needs no GitHub account.',
+};
+export const starring = {
+  title: ['stars so far', 'Add yours'] as [string, string],
+  intro: 'There’s one star per person here, and honestly it means a lot. Starring is free, takes one click with a GitHub account, and helps others find Iris.',
+  button: 'Star Iris on GitHub',
+};
+
+// ── The download page ─────────────────────────────────────────────────────────────────
+// `size` is the latest release's file, as that computer counts it; "about", so a new release
+// doesn't make it wrong. `fix` is the typo on its sticky note, put right.
+export type Computer = { key: 'mac' | 'pc' | 'arm'; name: string; chip: string; os: string; fix: [string, string]; size: string; href: string; beta: boolean };
+export const downloads = {
+  title: ['Download Iris', 'Mac or Windows'] as [string, string],
+  intro: 'Iris fixes your grammar and changes your tone. Free, offline, no account needed. Pick your computer below.',
+  computers: [
+    { key: 'mac', name: 'Mac', chip: 'M1 chip or newer', os: 'macOS 15 or later', fix: ['teh', 'the'], size: 'about 22 MB', href: links.download, beta: false },
+    { key: 'pc', name: 'Windows', chip: 'Intel or AMD chip', os: 'Windows 10 or 11', fix: ['alot', 'a lot'], size: 'about 33 MB', href: links.downloadWindows, beta: true },
+    { key: 'arm', name: 'Windows ARM', chip: 'ARM chip, like Snapdragon', os: 'Windows 11', fix: ['your', 'you’re'], size: 'about 26 MB', href: links.downloadWindowsArm, beta: true },
+  ] as Computer[],
+  onPhone: 'Iris runs on computers, so send yourself this page and download it there.',
+  /** What people ask here. [words](address) is a link. */
+  help: [
+    { q: 'Not sure which Windows?', a: 'Open Settings, System, About. Under System type, look for x64 or ARM. If you are unsure, pick plain Windows. It works on both.' },
+    { q: 'Opening it the first time?', a: 'Your computer asks once if you trust Iris. [See the steps](/#install).' },
+    { q: 'On an older Mac?', a: 'Iris needs an M1 chip or newer, so it won’t run on Intel Macs.' },
+    { q: 'On Linux?', a: `Not yet, but I’m working on it now. I want to do it properly, and I’ll post news [on GitHub](${links.code}).` },
+  ],
 };
 
 // ── The panel's example ───────────────────────────────────────────────────────────────

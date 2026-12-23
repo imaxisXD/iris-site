@@ -627,10 +627,9 @@ export function BrushButton({ href, children, hint, id, download, data }: { href
 // Iris runs on a Mac or a Windows PC, so a phone or tablet can't use the download. Where there's
 // no pointer that hovers (the same test as the foot's "psst"), Download Iris becomes Send to my
 // computer: the share sheet (AirDrop, Messages, Mail), or with no share sheet or no script an
-// email to yourself with both downloads. The swap is CSS, so nothing changes after the page
-// shows, and the hidden one is out of reach. On a computer the button downloads its own Iris
-// (global.css, on the head script's data-os); where the computer isn't known it says it's the
-// Mac's, and the Windows line beside it downloads the other.
+// email to yourself. The swap is CSS, so nothing changes after the page shows, and the hidden one
+// is out of reach. Both lead to the download page (Download.tsx), where people pick their own
+// computer: nothing guesses which chip is in it.
 const TOUCH = '@media not all and (hover: hover) and (pointer: fine)';
 const gi = stylex.create({
   mac: { display: { default: 'contents', [TOUCH]: 'none' } },
@@ -640,35 +639,23 @@ const gi = stylex.create({
 export const OnMac = ({ children }: { children: ReactNode }) => <span {...stylex.props(gi.mac)}>{children}</span>;
 /** Shown on a phone or tablet. */
 export const OnTouch = ({ children }: { children: ReactNode }) => <span {...stylex.props(gi.touch)}>{children}</span>;
-const sendToComputer = `mailto:?subject=${encodeURIComponent('Iris, for my computer')}&body=${encodeURIComponent(`Download Iris on your computer:\n\nMac: ${links.download}\nWindows (beta): ${links.downloadWindows}\n\nMore about Iris: ${links.code}`)}`;
-/** The page's one action: Download Iris for this computer, Send to my computer on a phone or
- *  tablet, which has no use for the file. `data-get` names the link in the page's analytics. */
+const sendToComputer = `mailto:?subject=${encodeURIComponent('Iris, for my computer')}&body=${encodeURIComponent(`Download Iris on your computer, Mac or Windows:\n\n${links.pickFull}\n\nMore about Iris: ${links.code}`)}`;
+/** The phone's and tablet's button; send.ts opens the share sheet. */
+export const SendToComputer = () => (
+  <BrushButton href={sendToComputer} data={{ 'data-send-to-mac': '' }}>
+    Send to my computer
+  </BrushButton>
+);
+/** The page's one action: Download Iris, which opens the download page, or Send to my computer on
+ *  a phone or tablet. */
 export function GetIris() {
   return (
     <>
       <OnMac>
-        <span data-os-only="mac">
-          <span data-os-known>
-            <BrushButton href={links.download} download data={{ 'data-get': 'button' }}>
-              Download Iris
-            </BrushButton>
-          </span>
-          <span data-os-unknown>
-            <BrushButton href={links.download} download data={{ 'data-get': 'button' }}>
-              Download for Mac
-            </BrushButton>
-          </span>
-        </span>
-        <span data-os-only="windows">
-          <BrushButton href={links.downloadWindows} download data={{ 'data-get': 'button' }}>
-            Download Iris
-          </BrushButton>
-        </span>
+        <BrushButton href={links.pick}>Download Iris</BrushButton>
       </OnMac>
       <OnTouch>
-        <BrushButton href={sendToComputer} data={{ 'data-send-to-mac': '' }}>
-          Send to my computer
-        </BrushButton>
+        <SendToComputer />
       </OnTouch>
     </>
   );
@@ -775,8 +762,8 @@ export function OsIcon({ os: name, size = 22 }: { os: 'mac' | 'windows'; size?: 
   return <img src={stamped(`/app/${name}.png`)} alt="" width={size} height={size} decoding="async" {...stylex.props(os.icon)} />;
 }
 /** What's said beside every Download Iris: the price, then which computers. Each computer's
- *  line downloads its own Iris, so the one the button isn't for is a click away. On a phone or
- *  tablet, which can't open either file, they're only words. */
+ *  line downloads its own Iris straight away, without the download page. On a phone or tablet,
+ *  which can't open either file, they're only words. */
 export function Platforms({ showPrice = true, compact = false }: { showPrice?: boolean; compact?: boolean } = {}) {
   const size = compact ? 20 : 22;
   const mac = (

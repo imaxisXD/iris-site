@@ -38,6 +38,8 @@ import { CloseButterfly, COVER_CLOUDS, CoverCloud, Dust, FLUTTER, Lens, Petals }
 import { ENTER, withEnter } from './Entry';
 import type { CoverCloudName } from './Atmosphere';
 import { Garden } from './Garden';
+import { Sponsor, Stars } from './Thanks';
+import { Voices } from './Voices';
 import { draft, issues, links, macRequirements, month, pageTones, pressTones, tones, windows } from './content';
 import { Marks, MessageStack, Panel, panel } from './Panel';
 import { font, ink, tex } from './tokens.stylex';
@@ -2195,6 +2197,7 @@ export function Page() {
           <main>
             <div {...stylex.props(s.paperBody)}>
               <Moment />
+              <Voices />
               <Tones />
               <Private />
               <Yours />
@@ -2202,6 +2205,8 @@ export function Page() {
               <Install />
               {/* What's new (the shelf of versions) is off for now; WhatsNew above still builds it. */}
               {/* <WhatsNew /> */}
+              <Sponsor />
+              <Stars />
             </div>
             <Questions />
           </main>

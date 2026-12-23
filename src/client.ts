@@ -1,6 +1,8 @@
 // Everything the page does after it loads, with no framework: the tones, the versions and
 // the video. The page reads fine without it.
 import { diff } from './diff';
+import './send';
+import './thanks-client';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -1863,23 +1865,6 @@ if (!still) {
       fold(d, opening);
     });
   }
-}
-
-// ── Send to my computer (parts.tsx, GetIris) ───────────────────────────────────────────────
-// On a phone or tablet the button hands this page to the share sheet, so it can go to a Mac
-// computer by AirDrop, Messages or Mail. Called straight from the tap, as the share sheet needs. If
-// the person closes the sheet, nothing more happens; if there's no share sheet, or it can't
-// open, the link's own email to yourself does.
-for (const send of document.querySelectorAll<HTMLAnchorElement>('[data-send-to-mac]')) {
-  send.addEventListener('click', (e) => {
-    if (!navigator.share) return;
-    e.preventDefault();
-    navigator
-      .share({ title: 'Iris', text: 'Iris fixes your grammar and changes your tone, on your Mac or Windows PC.', url: location.origin + location.pathname })
-      .catch((err: DOMException) => {
-        if (err.name !== 'AbortError') location.href = send.href;
-      });
-  });
 }
 
 // ── Mobile sticky jump bar (Page.tsx, MobileJumpBar) ──────────────────────────────────

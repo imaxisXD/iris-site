@@ -11,7 +11,9 @@ the code.
 - **React at build time only.** `src/Page.tsx` is rendered to static HTML once
   (`src/render.tsx`). No React, no hydration, no framework in the browser.
 - **StyleX** for every style (`@stylexjs/unplugin` in Vite). Its atomic CSS is inlined into
-  the page with `src/global.css` (fonts, the paper, base rules), about 18 KB.
+  the page with `src/global.css` (fonts, the paper, base rules), about 18 KB. The testimonials,
+  the sponsor, the stars and the download page are drawings placed to the pixel, so theirs is plain
+  CSS in `src/sections.css`, which comes last and names every class after its section.
 - **About 10 KB of script** (`src/client.ts`): the tone tabs, the shelf of versions (off for now), the
   video and its Pause button, the cover's garden, the foot's sign-off, and ⌃ ⌥ G on the
   page. Everything still reads without it.
@@ -104,12 +106,29 @@ the code.
   in Downloads, Iris dragged to Applications, and the first-open dialog over Privacy &
   Security with Done and Open Anyway ringed. Under them, what a Mac needs and what a Windows
   PC will need, and why macOS asks.
-- **Windows is coming, as a beta.** Every Download Iris says which computers it's for
-  (`Platforms` in `src/parts.tsx`): the button gets the Mac's app, and Windows wears a stamped
-  "beta" (`BetaStamp`: a hollow rubber stamp in ink through the screen, never a pill) with
-  "coming soon", each line with its drawn computer (`OsIcon`). Windows' status, requirements and
-  its button (Follow it on GitHub) live in one place, `windows` in `src/content.ts`: change them
-  there when the beta is out.
+- **Every Download Iris opens the download page** (`/download/`, `src/Download.tsx`), where people
+  pick their own computer: Mac, Windows or Windows ARM, each with what it needs, its size and its
+  file. Nothing guesses. The Mac and Windows lines beside a button (`Platforms` in `src/parts.tsx`)
+  still download their own file straight away; Windows wears a stamped "beta" (`BetaStamp`: a
+  hollow rubber stamp in ink through the screen, never a pill). A phone or tablet can't use any of
+  them, so there the page sends itself to a computer instead (`src/send.ts`). The files and sizes
+  are in `downloads` in `src/content.ts`: update the sizes with a release.
+- **Testimonials are real Reddit comments** (`src/Voices.tsx`), word for word and each linked to
+  the original, set in the system's own sans so they read as somebody else's words. A cut in a
+  comment is marked with an ellipsis. The characters beside them are ours, not Reddit's.
+- **Sponsor and Stars** (`src/Thanks.tsx`, moved by `src/thanks-client.ts`): a butterfly brings a
+  coin to a mended jar beside a handwritten note; then a night sky with one star for everyone who
+  starred Iris, the count climbing as they come out and one falling now and then. The count is
+  asked for at build time (`scripts/build.mjs`). Both rest finished in the HTML, pause off the
+  screen, and hold still under Reduce Motion.
+- **One garden runs through those plates** at different hours: yellow at noon, pistachio in the
+  afternoon, orchid at dusk on the download page, plum at night. A strip of our own plants
+  (`public/art/doodles/garden.webp`) is a mask for one ink a shade off the plate (`--plant` in
+  `src/sections.css`), along the foot and never fighting the words; a few big things stand in front
+  of it in full ink (the irises, the jar, the computers). Plates are never plain, never blue here,
+  and never orange beside pink. The drawings are pen and marker, smooth, with a fine grain: no
+  blocks or big screen dots at these sizes. Each strip's picture waits until its plate is near
+  (`data-held`).
 - **Questions** (`Questions` in `src/Page.tsx`) is printed on its own plate, as Privacy is on
   pink: the pale green of About's meadow haze in the app, with the running head, the stair title
   and the questions beside it. Branches hang and rise round it (`src/Branches.tsx`: a seeded dry
@@ -135,7 +154,7 @@ the code.
   climbs out from behind the S and three butterflies land on the letters; over the foot the
   pointer is a butterfly. ⌃ ⌥ G there plays it again. Its height never changes.
 - **Cloudflare Workers, static assets only** (`wrangler.jsonc`). Caching rules are in
-  `public/_headers`, and `/download` and `/code` redirect via `public/_redirects`.
+  `public/_headers`, and `/code` redirects via `public/_redirects`.
 
 Lighthouse (simulated mobile, slow 4G): performance 95, accessibility, best practices and
 SEO 100. About 310 KB for the first view, 0 ms blocking time.
@@ -172,15 +191,19 @@ Nothing runs `pnpm check` first, so run it locally (with `pnpm dev` up) before p
 |---|---|
 | Cover | The sky plate, the stair headline, the garden where Iris fixes a note |
 | How it works | Press, read, replace; a Mac drawn on the page, Iris fixing a reply in six apps in turn |
+| Testimonials | Five real comments from Reddit, taped up in front of the irises, each linked to the original |
 | Fix and tones | The panel on a collage of printed sheets; Tab through the tones |
 | Fix | Fixes, not rewrites: what Iris leaves alone |
 | Privacy | The pink plate: the model runs on your Mac |
 | Make it yours | Iris's Settings window on a green sheet; pick Tones, Words, Apps or Shortcuts to turn its page |
 | Menu bar | A Mac's corner with Iris's menu open under its flower; setup in three steps |
 | Install | Download, drag to Applications, open it once; what a Mac and a Windows PC need, and why macOS asks |
+| Sponsor | The Iris fund: a mended jar, a handwritten note, GitHub Sponsors and Buy Me a Coffee |
+| Stars | A night sky with one star for each person who starred Iris on GitHub |
 | Questions | A pale green plate, branches round it at three depths: you ask, Iris answers; the open question a paper slip. What it does, free, private, which apps, updates, Windows |
 | What's new | Off for now (`WhatsNew` still builds it): each version an issue on a shelf, from Iris's Changelog.md |
 | Foot | Go write something: download, links, and IRIS with the sun and butterflies on it |
+| Download (`/download/`) | Its own page: pick Mac, Windows or Windows ARM; on a phone, send it to your computer |
 
 The zine itself (`design-reference/` in the Iris checkout) is someone else's work and never
 goes in this repo or on the site.

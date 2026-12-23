@@ -1,8 +1,10 @@
 // Renders the whole page to HTML at build time. React never reaches the browser.
 import { renderToStaticMarkup } from 'react-dom/server';
+import { downloads } from './content';
+import { DownloadPage } from './Download';
 import { GuidePage, GuidesHubPage } from './Guide';
 import { checked, checkedOf, guides, type Guide } from './guides';
-import { guideMarkdown, guidesHubMarkdown, markdown, privacyToolMarkdown, questionEntries } from './markdown';
+import { downloadMarkdown, guideMarkdown, guidesHubMarkdown, markdown, privacyToolMarkdown, questionEntries } from './markdown';
 import { Page } from './Page';
 import { PRIVACY_TOOL_FAQS, PrivacyToolPage } from './PrivacyTool';
 
@@ -10,7 +12,7 @@ export { guides };
 
 const title = 'Iris Grammar App: Free Offline Grammar Checker (Mac & Windows)';
 // Which computer this is, on <html data-os="mac|windows|other"> before anything draws (global.css
-// swaps the words and the download on it). ?os=mac|windows|other overrides it, to look at each.
+// swaps the words on it). ?os=mac|windows|other overrides it, to look at each.
 // An iPhone or iPad says Mac; the page's touch rules take those over.
 const OS_SCRIPT = `(function(){var d=document.documentElement,q=/[?&]os=(mac|windows|other)\\b/.exec(location.search),o=q&&q[1];if(!o){var n=navigator,p=((n.userAgentData&&n.userAgentData.platform)||n.platform||'')+' '+(n.userAgent||'');o=/Win/.test(p)?'windows':/Mac|iPhone|iPad/.test(p)?'mac':'other'}d.setAttribute('data-os',o)})()`;
 const description =
@@ -38,7 +40,7 @@ const ENTITY_SAME_AS = [
 const POSTHOG_TOKEN = 'phc_u4QKuoTRNNFQ5CsZBFcEcFkkzcc55X5AvorQgSDZkNr3';
 const POSTHOG_STUB = `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);`;
 // Passive funnel events across landing + guides (still 100% cookieless, zero PII).
-const FUNNEL_HOOK = `document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!window.posthog)return;var h=a.getAttribute('href')||'',p=location.pathname,s=a.closest('header')?'cover':a.closest('footer')?'footer':a.closest('#install')?'install':a.closest('#questions')?'faq':'body';if(a.hasAttribute('data-send-to-mac')){posthog.capture('mobile_send_to_computer',{path:p,surface:s});return}if(/\\.(zip|exe)$/i.test(h)){posthog.capture('download_click',{os:/\\.exe$/i.test(h)?'windows':'mac',arch:/arm64|zip$/i.test(h)?'arm':'x64',link:a.getAttribute('data-get')||'other',surface:s,path:p});return}if(h.charAt(0)==='/'&&h!=='/'&&h.indexOf('/#')!==0){posthog.capture('guide_nav_click',{from:p,to:h,slot:s});return}if(h.indexOf('github.com/imaxisXD/iris')!==-1){posthog.capture('github_click',{path:p,href:h,surface:s,link:a.hasAttribute('data-star')?'star':'other'})}},{passive:true});`;
+const FUNNEL_HOOK = `document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!window.posthog)return;var h=a.getAttribute('href')||'',p=location.pathname,s=a.closest('header')?'cover':a.closest('footer')?'footer':a.closest('#install')?'install':a.closest('#questions')?'faq':a.closest('#stars')?'stars':'body';if(a.hasAttribute('data-send-to-mac')){posthog.capture('mobile_send_to_computer',{path:p,surface:s});return}if(/\\.(zip|exe)$/i.test(h)){posthog.capture('download_click',{os:/\\.exe$/i.test(h)?'windows':'mac',arch:/arm64|zip$/i.test(h)?'arm':'x64',link:a.getAttribute('data-get')||'other',surface:s,path:p});return}if(h==='/download/'){posthog.capture('download_page_click',{path:p,surface:s});return}if(a.hasAttribute('data-quote')){posthog.capture('testimonial_click',{path:p,quote:Number(a.getAttribute('data-quote'))});return}if(a.hasAttribute('data-sponsor')){posthog.capture('sponsor_click',{path:p,where:a.getAttribute('data-sponsor')});return}if(h.charAt(0)==='/'&&h!=='/'&&h.indexOf('/#')!==0){posthog.capture('guide_nav_click',{from:p,to:h,slot:s});return}if(h.indexOf('github.com/imaxisXD/iris')!==-1){posthog.capture('github_click',{path:p,href:h,surface:s,link:a.hasAttribute('data-star')?'star':'other'})}},{passive:true});`;
 const analyticsScript = (origin: string) => {
   if (!origin) return '';
   const host = new URL(origin).host;
@@ -175,6 +177,74 @@ ${analyticsScript(origin)}
 </html>
 `;
 }
+
+/** /download/: pick your computer (Download.tsx). */
+export function renderDownload({ cssHref, scriptHref, reloadScript = '', origin = '' }: { cssHref: string; scriptHref: string; reloadScript?: string; origin?: string }) {
+  const body = renderToStaticMarkup(<DownloadPage />);
+  const url = `${origin}/download/`;
+  const pageTitle = 'Download Iris for Mac or Windows: Free Offline Grammar App';
+  const pageDesc = 'Download Iris, the free offline grammar app, for a Mac with an M1 chip or newer, Windows 10 or 11, or Windows on ARM. No account needed.';
+  const fonts = ['martian', 'caveat-brush'];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', name: pageTitle, description: pageDesc, url, isPartOf: { '@id': `${origin}/#website` }, mainEntity: { '@id': `${origin}/#software` } },
+      { ...softwareEntity(origin), downloadUrl: downloads.computers.map((c) => c.href) },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Iris', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Download', item: url },
+        ],
+      },
+    ],
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(pageDesc)}">
+<meta name="theme-color" content="#E6BEDE">
+<meta name="color-scheme" content="light">
+${origin ? `<link rel="canonical" href="${url}">` : ''}
+<link rel="alternate" type="text/markdown" href="/download/index.md">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iris">
+${origin ? `<meta property="og:url" content="${url}">` : ''}
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(pageDesc)}">
+<meta property="og:image" content="${origin}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="${esc(cardAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(pageTitle)}">
+<meta name="twitter:description" content="${esc(pageDesc)}">
+<meta name="twitter:image" content="${origin}/og.jpg">
+<meta name="twitter:image:alt" content="${esc(cardAlt)}">
+${fonts.map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
+<link rel="stylesheet" href="${cssHref}">
+<script>${OS_SCRIPT}</script>
+<script type="application/ld+json">${jsonLd(ld)}</script>
+</head>
+<body>
+${body}
+<script type="module" src="${scriptHref}"></script>
+${reloadScript ? `<script>${reloadScript}</script>` : ''}
+${analyticsScript(origin)}
+</body>
+</html>
+`;
+}
+
+export const renderDownloadMarkdown = ({ origin = '' }: { origin?: string }) => downloadMarkdown({ origin });
 
 /** The /guides/ hub page: CollectionPage + ItemList of every comparison & workflow guide. */
 export function renderGuidesHub({ cssHref, reloadScript = '', origin = '' }: { cssHref: string; reloadScript?: string; origin?: string }) {

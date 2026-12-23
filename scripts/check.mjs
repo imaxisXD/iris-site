@@ -322,14 +322,23 @@ for (const reduce of [false, true]) {
   ok(skip.text.startsWith('Skip') && skip.w > 40 && skip.h > 20, `the first Tab shows the skip link (${Math.round(skip.w)}×${Math.round(skip.h)})`);
 
   // Links.
-  const download = await page.getByRole('link', { name: 'Download Iris' }).first().getAttribute('href');
-  ok(download?.endsWith('/Iris.zip'), 'Download Iris points at the latest release');
-  // The button gets a Mac the Mac's file and a PC the PC's.
-  for (const [query, file] of [['?os=mac', 'Iris.zip'], ['?os=windows', 'Iris-Setup-x64.exe']]) {
-    await page.goto(url + query, { waitUntil: 'load' });
-    const got = await page.evaluate(() => [...document.querySelectorAll('[data-get="button"]')].filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href').split('/').pop()));
-    ok(got.length >= 2 && got.every((f) => f === file), `${query} downloads ${file} (${got.join(', ')})`);
-  }
+  const seenLinks = (sel) => page.locator(sel).evaluateAll((all) => all.filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href')));
+  const buttons = await page.getByRole('link', { name: 'Download Iris', exact: true }).evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  ok(buttons.length >= 3 && buttons.every((h) => h === '/download/'), `every Download Iris opens the download page (${buttons.length})`);
+  const direct = await seenLinks('[data-get="platform"]');
+  ok(direct.length >= 4 && direct.every((h, i) => h.endsWith(i % 2 ? '/Iris-Setup-x64.exe' : '/Iris.zip')), 'the Mac and Windows lines beside it download their own file');
+  // Testimonials, the sponsor note and the stars.
+  ok(await page.locator('#testimonials').getByText('Testimonials', { exact: true }).isVisible(), 'the comments are called testimonials');
+  const quotes = await seenLinks('#testimonials [data-quote]');
+  ok(quotes.length === 5 && new Set(quotes).size === 5 && quotes.every((h) => /^https:\/\/www\.reddit\.com\/r\/\w+\/comments\/\w+\/\w+\/\w+\/$/.test(h)), 'five quotes, each linked to its own Reddit comment');
+  const give = await seenLinks('#sponsor [data-sponsor]');
+  ok(give.length === 2 && give[0].startsWith('https://github.com/sponsors/') && /buymeacoffee\.com\//.test(give[1]), `two ways to sponsor (${give.join(', ')})`);
+  await page.locator('#stars').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const s = document.querySelector('#stars'); return !s.hasAttribute('data-dark') && !s.hasAttribute('data-held') && s.querySelector('[data-stars-count]').textContent === s.dataset.stars; }, null, { timeout: 8000 }).then(() => ok(true, 'the star count climbs to its number'), () => ok(false, 'the star count climbs to its number'));
+  const gardens = await page.evaluate(async () => { const all = [...document.querySelectorAll('.doo-garden')]; for (const g of all) { g.scrollIntoView({ block: 'end' }); await new Promise((r) => setTimeout(r, 120)); } return all.map((g) => getComputedStyle(g).maskImage.includes('garden') && g.getBoundingClientRect().height > 100); });
+  ok(gardens.length === 3 && gardens.every(Boolean), `the garden grows along the foot of each new plate once it's near (${gardens.filter(Boolean).length} of ${gardens.length})`);
+  const outStars = await page.evaluate(() => { const s = document.querySelector('#stars'); return [s.querySelectorAll('[data-star-one]').length, Number(s.dataset.stars)]; });
+  ok(outStars[0] === outStars[1], `and the sky holds one star for each (${outStars.join(' of ')})`);
   ok(errors.length === 0, `no errors in the console${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await page.close();
 }
@@ -736,7 +745,7 @@ for (const [w, h, pagePath] of [
   await page.close();
 }
 // A phone or tablet can't run Iris: its button sends the page to a Mac instead (parts.tsx,
-// GetIris). The share sheet gets the page's address; closing it does nothing more; with no
+// GetIris). The share sheet gets the download page's address; closing it does nothing more; with no
 // share sheet the link's own email to yourself goes. On the cover the sun stays on the screen.
 for (const mode of ['shares', 'closed', 'none']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -767,7 +776,7 @@ for (const mode of ['shares', 'closed', 'none']) {
     await new Promise((r) => setTimeout(r, 300));
     return { prevented, shared: window.__shared, href: a.getAttribute('href') };
   });
-  if (mode === 'shares') ok(res.prevented && res.shared.length === 1 && res.shared[0].url === new URL(url).origin + new URL(url).pathname, `Send to my computer shares the page, without the #install ("${res.shared[0]?.url}")`);
+  if (mode === 'shares') ok(res.prevented && res.shared.length === 1 && res.shared[0].url === `${new URL(url).origin}/download/`, `Send to my computer shares the download page ("${res.shared[0]?.url}")`);
   if (mode === 'closed') ok(res.prevented && res.shared.length === 1, 'closing the share sheet does nothing more');
   if (mode === 'none') ok(!res.prevented && res.href.startsWith('mailto:'), 'with no share sheet, it writes an email to yourself');
   await ctx.close();
@@ -815,6 +824,44 @@ for (const reduce of [false, true]) {
   await page.close();
 }
 
+// ── The download page: each computer gets its own file; a phone, which can't use any of them,
+// sends the page to a computer instead ─────────────────────────────────────────────────────
+{
+  console.log('\n— the download page');
+  const at = `${new URL(url).origin}/download/`;
+  const shown = (page, sel) => page.locator(sel).evaluateAll((all) => all.filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href').split('/').pop()));
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await page.goto(at, { waitUntil: 'networkidle' });
+  const files = await shown(page, '[data-picks] [data-get="page"]');
+  ok(files.join() === 'Iris.zip,Iris-Setup-x64.exe,Iris-Setup-arm64.exe', `Mac, Windows and Windows ARM each get their own file (${files.join(', ')})`);
+  ok((await shown(page, '[data-picks] [data-get="picture"]')).join() === files.join(), 'and so does each drawing');
+  // The butterfly flies to the computer you point at.
+  const bug = () => page.locator('[data-pick-visitor]').evaluate((el) => el.getBoundingClientRect().left);
+  await page.waitForTimeout(1900);
+  const first = await bug();
+  await page.locator('[data-pick]').nth(2).hover();
+  await page.waitForTimeout(1500);
+  ok((await bug()) - first > 300, 'the butterfly follows you to another computer');
+  ok(errs.length === 0, `no errors in the console${errs.length ? ': ' + errs.join(' | ') : ''}`);
+  const wide = [];
+  for (const width of [320, 390, 768, 1024, 1180, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(80);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(width);
+  }
+  ok(wide.length === 0, `nothing runs off the side at any width${wide.length ? `: ${wide.join(', ')}` : ''}`);
+  await page.close();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const phone = await ctx.newPage();
+  await phone.goto(at, { waitUntil: 'load' });
+  ok((await shown(phone, 'a[href$=".zip"], a[href$=".exe"]')).length === 0, 'on a phone no link hands it a Mac or Windows file');
+  ok((await phone.getByRole('link', { name: 'Send to my computer' }).count()) === 1, 'but Send to my computer');
+  await ctx.close();
+}
+
 // ── SEO, canonical 301s, markdown twins, schema & extracted assets ─────────────────────────
 {
   console.log('\n— SEO, redirects, schema & guides');
@@ -831,6 +878,7 @@ for (const reduce of [false, true]) {
   for (const [from, to] of [
     ['/index.html', '/'],
     ['/guides', '/guides/'],
+    ['/download', '/download/'],
     ['/tools/grammar-privacy-checker', '/tools/grammar-privacy-checker/'],
     ['/iris-vs-grammarly', '/iris-vs-grammarly/'],
     ['/iris-vs-grammarly/index.html', '/iris-vs-grammarly/'],
@@ -848,6 +896,7 @@ for (const reduce of [false, true]) {
   for (const [mdPath, canonSuffix] of [
     ['/index.md', '/'],
     ['/guides/index.md', '/guides/'],
+    ['/download/index.md', '/download/'],
     ['/tools/grammar-privacy-checker/index.md', '/tools/grammar-privacy-checker/'],
     ['/iris-vs-apple-writing-tools/index.md', '/iris-vs-apple-writing-tools/'],
   ]) {
@@ -887,6 +936,7 @@ for (const reduce of [false, true]) {
         const types = (parsed['@graph'] ?? [parsed]).map((n) => n['@type']);
         if (pathname === '/') ldOk = types.includes('SoftwareApplication') && types.includes('FAQPage') && types.includes('WebSite');
         else if (pathname === '/guides/') ldOk = types.includes('CollectionPage') && types.includes('BreadcrumbList');
+        else if (pathname === '/download/') ldOk = types.includes('WebPage') && types.includes('SoftwareApplication') && types.includes('BreadcrumbList');
         else if (pathname === '/tools/grammar-privacy-checker/') ldOk = types.includes('WebApplication') && types.includes('FAQPage') && types.includes('BreadcrumbList');
         else {
           const art = parsed['@graph'].find((n) => n['@type'] === 'Article');
@@ -926,7 +976,7 @@ for (const reduce of [false, true]) {
   }
 
   // Verify extracted /assets/p/*.svg patterns + /guides/ and a new comparison guide render cleanly.
-  for (const pathname of ['/', '/guides/', '/iris-vs-apple-writing-tools/', '/best-offline-grammar-checkers/']) {
+  for (const pathname of ['/', '/download/', '/guides/', '/iris-vs-apple-writing-tools/', '/best-offline-grammar-checkers/']) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const errs = [];
     page.on('pageerror', (e) => errs.push(String(e)));

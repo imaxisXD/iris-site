@@ -5,7 +5,7 @@
 // Facts come from the same data the page draws (content.ts, the questions in Page.tsx), so they
 // can't drift apart. Where the page's words are JSX, they're written out here once, and the build
 // fails if a question is added or renamed without its words here.
-import { draft, links, macRequirements, tones, windows } from './content';
+import { downloads, draft, links, macRequirements, sponsor, stars, testimonials, tones, windows } from './content';
 import { checked, checkedOf, guides, type Block, type Guide } from './guides';
 import { PRIVACY_TOOLS, PRIVACY_TOOL_FAQS } from './PrivacyTool';
 import { QUESTIONS } from './Page';
@@ -61,6 +61,7 @@ Iris is a free, open-source offline grammar app and writing assistant for Mac an
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
 - Download for a Windows 11 PC with an Arm chip (beta): ${links.downloadWindowsArm}
+- Pick your computer: ${origin}/download/
 - Source code: ${links.code}
 - Website: ${origin}/
 
@@ -69,6 +70,12 @@ Iris is a free, open-source offline grammar app and writing assistant for Mac an
 1. **Press the shortcut.** Control-Option-G (⌃⌥G) on a Mac, Ctrl+Alt+G on Windows, in any app: Slack, Mail, Messages, Notes, Chrome, Safari, Outlook, Word, Notepad and more. Highlight text to fix just that part.
 2. **Read.** See every fix highlighted before anything changes.
 3. **Replace.** Press Return (Enter) to swap it in. ⌘Z (Ctrl+Z) undoes it anytime.
+
+## Testimonials
+
+${testimonials.intro}
+
+${testimonials.list.map((q) => `- “${q.text}” ([u/${q.who} in ${testimonials.where}, ${q.date}](${q.url}))`).join('\n')}
 
 ## Fix or change tone
 
@@ -122,6 +129,12 @@ ${table(win)}
 
 **Price:** free forever on Mac and Windows. The code is public, so anyone can check it’s safe: ${links.code}
 
+## Sponsor or star Iris
+
+Iris stays free, never behind a paywall. Sponsorship pays for ${sponsor.pays.join('; ')}: [${sponsor.github.label}](${sponsor.github.href}) or [${sponsor.coffee.label}](${sponsor.coffee.href}). ${sponsor.small}
+
+${stars} people have starred Iris on GitHub so far: ${links.code}
+
 ## Questions
 
 ${questions()}
@@ -129,6 +142,21 @@ ${questions()}
 ## About
 
 Made by Abhishek. Free and open source, built with Gemma 4 and Apple MLX. Report a problem: ${links.problem}
+`;
+}
+
+/** /download/ in markdown. */
+export function downloadMarkdown({ origin }: { origin: string }) {
+  const full = (text: string) => text.replace(/\]\(\//g, `](${origin}/`);
+  return `# ${downloads.title[0]}: ${downloads.title[1]}
+
+> Iris fixes your grammar and changes your tone. Free, offline, no account needed.
+
+${downloads.computers.map((c) => `- **${c.name}${c.beta ? ' (beta)' : ''}:** ${c.chip}, ${c.os}. ${c.size[0].toUpperCase()}${c.size.slice(1)}. [Download for ${c.name}](${c.href})`).join('\n')}
+
+${downloads.help.map(({ q, a }) => `**${q}** ${full(a)}`).join('\n\n')}
+
+More about Iris: ${origin}/
 `;
 }
 

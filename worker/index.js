@@ -172,7 +172,7 @@ export default {
         return redirect301(`${url.origin}${clean}${url.search}`);
       }
       if (!pathname.endsWith('/') && !pathname.split('/').pop().includes('.')) {
-        // Leave _redirects (/download, /code) untouched; only 301 when a directory page exists.
+        // Leave _redirects (/code) untouched; only 301 when a directory page exists.
         const probe = await env.ASSETS.fetch(new Request(new URL(`${pathname}/`, url), { method: 'HEAD' }));
         if (probe.ok) {
           return redirect301(`${url.origin}${pathname}/${url.search}`);

@@ -59,6 +59,18 @@ const toolJs = await esbuild({
 const toolScriptCode = toolJs.outputFiles[0].text.trim();
 const toolScriptFile = `privacy-tool.${hashOf(toolScriptCode)}.js`;
 const toolScriptHref = `/assets/${toolScriptFile}`;
+
+const pickJs = await esbuild({
+  entryPoints: [path.join(root, 'src/download-client.ts')],
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: ['safari16', 'chrome111', 'firefox113'],
+  write: false,
+});
+const pickScriptCode = pickJs.outputFiles[0].text.trim();
+const pickScriptFile = `download.${hashOf(pickScriptCode)}.js`;
+const pickScriptHref = `/assets/${pickScriptFile}`;
 // Under `pnpm dev`, the page reloads itself after each rebuild (scripts/dev.mjs). Never in a
 // real build.
 const reloadScript = process.env.IRIS_RELOAD
@@ -75,7 +87,7 @@ try {
 
 // 3. Render every HTML page & markdown twin into memory first so shared SVG masks and static
 //    pattern SVGs can be extracted and deduplicated once across the entire site.
-const { render, renderMarkdown, renderGuidesHub, renderGuidesHubMarkdown, renderPrivacyTool, renderPrivacyToolMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(
+const { render, renderMarkdown, renderDownload, renderDownloadMarkdown, renderGuidesHub, renderGuidesHubMarkdown, renderPrivacyTool, renderPrivacyToolMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(
   pathToFileURL(path.join(ssr, 'render.js')).href
 );
 const origin = (process.env.SITE_URL ?? 'https://iris.imabhishek.fyi').replace(/\/$/, '');
@@ -83,6 +95,7 @@ const CSS_PLACEHOLDER = '__IRIS_SITE_CSS__';
 
 const outputs = [
   { dir: dist, html: render({ cssHref: CSS_PLACEHOLDER, scriptHref, reloadScript, origin }), md: renderMarkdown({ origin }) },
+  { dir: path.join(dist, 'download'), html: renderDownload({ cssHref: CSS_PLACEHOLDER, scriptHref: pickScriptHref, reloadScript, origin }), md: renderDownloadMarkdown({ origin }) },
   { dir: path.join(dist, 'guides'), html: renderGuidesHub({ cssHref: CSS_PLACEHOLDER, reloadScript, origin }), md: renderGuidesHubMarkdown({ origin }) },
   { dir: path.join(dist, 'tools', 'grammar-privacy-checker'), html: renderPrivacyTool({ cssHref: CSS_PLACEHOLDER, toolScriptHref, reloadScript, origin }), md: renderPrivacyToolMarkdown({ origin }) },
   ...guides.map((guide) => ({
@@ -97,6 +110,7 @@ mkdirSync(bakeCacheDir, { recursive: true });
 cpSync(path.join(root, 'public'), dist, { recursive: true });
 writeFileSync(path.join(assetsDir, scriptFile), scriptCode);
 writeFileSync(path.join(assetsDir, toolScriptFile), toolScriptCode);
+writeFileSync(path.join(assetsDir, pickScriptFile), pickScriptCode);
 
 // 4. Bake static decorative SVGs (Patterns, Desk Wallpaper, Questions Branches, Cover Lens leaves,
 //    and Cover Sunbeams) AND pre-softened sprites (Clouds, DOF/Flutter butterflies) into cached
@@ -266,7 +280,8 @@ for (const page of outputs) {
   await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, worker));
 }
 
-// 6. Build the shared immutable stylesheet: global.css + StyleX atomic CSS + hoisted SVG masks.
+// 6. Build the shared immutable stylesheet: global.css + StyleX atomic CSS + sections.css (plain
+//    CSS, last so it wins) + hoisted SVG masks.
 const maskCss = maskVars.size
   ? `\n:root{${[...maskVars.entries()].map(([uri, name]) => `${name}:url("${uri}")`).join(';')}}`
   : '';
@@ -278,6 +293,8 @@ const css = minifyCss({
       readFileSync(path.join(root, 'src/footerBuckets.css'), 'utf8') +
       '\n' +
       readFileSync(stylexCss, 'utf8') +
+      '\n' +
+      readFileSync(path.join(root, 'src/sections.css'), 'utf8') +
       maskCss,
   ),
   minify: true,
