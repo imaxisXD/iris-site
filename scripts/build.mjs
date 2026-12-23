@@ -65,6 +65,14 @@ const reloadScript = process.env.IRIS_RELOAD
   ? `new EventSource('http://127.0.0.1:${process.env.IRIS_RELOAD}/').onmessage=()=>location.reload();`
   : '';
 
+// GitHub's star count, read once here so the page never calls GitHub from a visitor's browser. No
+// answer in 4 seconds, or a strange one: the page says the number in content.ts.
+try {
+  const res = await fetch('https://api.github.com/repos/imaxisXD/iris', { headers: { 'user-agent': 'iris-site-build' }, signal: AbortSignal.timeout(4000) });
+  const { stargazers_count: n } = await res.json();
+  if (res.ok && Number.isInteger(n) && n > 0) process.env.IRIS_STARS ??= String(n);
+} catch {}
+
 // 3. Render every HTML page & markdown twin into memory first so shared SVG masks and static
 //    pattern SVGs can be extracted and deduplicated once across the entire site.
 const { render, renderMarkdown, renderGuidesHub, renderGuidesHubMarkdown, renderPrivacyTool, renderPrivacyToolMarkdown, renderGuide, renderGuideMarkdown, guides } = await import(

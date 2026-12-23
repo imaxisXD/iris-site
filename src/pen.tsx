@@ -338,6 +338,20 @@ export function PenArrow({ dir = 'right', size = 22, up = false, color = 'rgb(42
 }
 
 /** A pen tick, drawn with a little overshoot. */
+/** A five-point star in pen, its pink printed off register. */
+const STAR = 'M12.2,1.9L15.1,8.5L22.3,9.1L16.9,14.1L18.6,21.4L12.1,17.5L5.5,21.6L7.2,14.2L1.7,9.3L9.0,8.6Z';
+const starMask = svgUrl('0 0 24 24', `<path d='${STAR}'/>`);
+export function PenStar({ size = 18 }: { size?: number }) {
+  return (
+    <span aria-hidden style={{ position: 'relative', display: 'inline-block', flex: 'none', width: size, height: size }}>
+      <Printed mask={starMask} color="pink" style={{ transform: 'translate(-1.5px, 1px)' }} />
+      <svg viewBox="0 0 24 24" width={size} height={size} style={{ position: 'relative', display: 'block', overflow: 'visible' }}>
+        <path d={STAR} fill="none" stroke="rgb(42 26 22)" strokeWidth={1.7} strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function HandTick({ size = 16, color = 'rgb(142 36 83)' }: { size?: number; color?: string }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 16 16" style={{ overflow: 'visible', flex: 'none' }}>

@@ -2128,10 +2128,10 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
 // ── Cookieless interactive demo engagement tracking (active only when PostHog is loaded) ───
 {
   const seen = new Set<string>();
-  const track = (feature: string) => {
+  const track = (feature: string, event = 'demo_engaged') => {
     if (seen.has(feature)) return;
     seen.add(feature);
-    (window as { posthog?: { capture?: (e: string, p?: Record<string, unknown>) => void } }).posthog?.capture?.('demo_engaged', { feature, path: location.pathname });
+    (window as { posthog?: { capture?: (e: string, p?: Record<string, unknown>) => void } }).posthog?.capture?.(event, { feature, path: location.pathname });
   };
   document.addEventListener(
     'click',
@@ -2141,7 +2141,8 @@ for (const rail of $$<HTMLElement>('[data-rail]')) {
       if (t.closest('#tones [role="tab"], #tones [data-replace]')) track('tone_panel');
       else if (t.closest('[data-chapter]')) track('desk_chapter');
       else if (t.closest('#yours [role="tab"]')) track('settings_tab');
-      else if (t.closest('#questions summary')) track('faq_open');
+      // Reading an answer isn't trying the demo, so it's an event of its own.
+      else if (t.closest('#questions summary')) track('faq', 'faq_open');
     },
     { passive: true },
   );

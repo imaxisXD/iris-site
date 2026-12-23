@@ -23,6 +23,7 @@ import {
   SectionHead,
   StackedFigure,
   stamped,
+  StarLink,
   Tape,
   Wordmark,
 } from './parts';
@@ -715,6 +716,7 @@ function Cover() {
               <a href="#install" {...stylex.props(s.navLink)}>Install</a>
               <a href="#questions" {...stylex.props(s.navLink)}>Questions</a>
               <a href="/guides/" {...stylex.props(s.navLink)}>Guides</a>
+              <StarLink />
             </nav>
           </div>
           <div {...stylex.props(s.coverBody)}>
@@ -745,6 +747,10 @@ function Cover() {
             <div {...stylex.props(s.cta)}>
               <div {...stylex.props(s.ctaStamp)} {...ENTER.cta}>
                 <GetIris />
+                {/* The menu is off on a phone, so its star goes here. */}
+                <OnTouch>
+                  <StarLink />
+                </OnTouch>
               </div>
               <span {...stylex.props(s.ctaMeta)} {...ENTER.ctaMeta}>
                 <Platforms showPrice={false} compact />
@@ -2061,7 +2067,7 @@ export const QUESTIONS: { q: string; lead: string; a: React.ReactNode }[] = [
     lead: 'yes, as a beta',
     a: (
       <>
-        Yes. Iris for Windows is out as a beta, for Windows 10 or 11 (64-bit): the same panel and tones, from a flower by your clock. <a href={links.downloadWindows}>Download it here</a>, or see what a PC needs under <a href="#install">Install</a>.
+        Yes. Iris for Windows is out as a beta, for Windows 10 or 11 (64-bit): the same panel and tones, from a flower by your clock. <OnMac><a href={links.downloadWindows} data-get="faq">Download it here</a>, or see</OnMac><OnTouch>See</OnTouch> what a PC needs under <a href="#install">Install</a>.
       </>
     ),
   },

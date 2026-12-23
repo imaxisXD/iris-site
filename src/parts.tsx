@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import assets from './assets.json';
-import { links, windows } from './content';
-import { HandRect, PenArrow, PenRule, Printed, markerMask, penLinkStrokeBg, printed, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
+import { links, stars, windows } from './content';
+import { HandRect, PenArrow, PenRule, PenStar, Printed, markerMask, penLinkStrokeBg, printed, rng, seedOf, slabMasks, slabStyle, type InkName } from './pen';
 import { font, ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -642,25 +642,25 @@ export const OnMac = ({ children }: { children: ReactNode }) => <span {...stylex
 export const OnTouch = ({ children }: { children: ReactNode }) => <span {...stylex.props(gi.touch)}>{children}</span>;
 const sendToComputer = `mailto:?subject=${encodeURIComponent('Iris, for my computer')}&body=${encodeURIComponent(`Download Iris on your computer:\n\nMac: ${links.download}\nWindows (beta): ${links.downloadWindows}\n\nMore about Iris: ${links.code}`)}`;
 /** The page's one action: Download Iris for this computer, Send to my computer on a phone or
- *  tablet. `ribbon` underlines Download it here instead, as the links beside it are. */
-export function GetIris({ ribbon }: { ribbon?: InkName }) {
+ *  tablet, which has no use for the file. `data-get` names the link in the page's analytics. */
+export function GetIris() {
   return (
     <>
       <OnMac>
         <span data-os-only="mac">
           <span data-os-known>
-            <BrushButton href={links.download} download>
+            <BrushButton href={links.download} download data={{ 'data-get': 'button' }}>
               Download Iris
             </BrushButton>
           </span>
           <span data-os-unknown>
-            <BrushButton href={links.download} download>
+            <BrushButton href={links.download} download data={{ 'data-get': 'button' }}>
               Download for Mac
             </BrushButton>
           </span>
         </span>
         <span data-os-only="windows">
-          <BrushButton href={links.downloadWindows} download>
+          <BrushButton href={links.downloadWindows} download data={{ 'data-get': 'button' }}>
             Download Iris
           </BrushButton>
         </span>
@@ -669,11 +669,32 @@ export function GetIris({ ribbon }: { ribbon?: InkName }) {
         <BrushButton href={sendToComputer} data={{ 'data-send-to-mac': '' }}>
           Send to my computer
         </BrushButton>
-        <PenLink href={links.download} out={false} ribbon={ribbon}>
-          Download it here instead
-        </PenLink>
       </OnTouch>
     </>
+  );
+}
+
+const st = stylex.create({
+  link: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 7,
+    minHeight: { default: 0, [MOBILE]: 44 },
+    paddingBlock: 6,
+    color: ink.i12,
+    whiteSpace: 'nowrap',
+    textDecorationLine: { default: 'none', '@media (hover: hover)': { default: 'none', ':hover': 'underline' } },
+    textDecorationThickness: '1.5px',
+    textUnderlineOffset: '5px',
+  },
+});
+/** Iris on GitHub, with how many people starred it. */
+export function StarLink() {
+  return (
+    <a href={links.code} rel="noopener" data-star aria-label={`Star Iris on GitHub, ${stars} stars so far`} {...stylex.props(st.link)}>
+      <PenStar size={17} />
+      {stars} on GitHub
+    </a>
   );
 }
 
@@ -754,31 +775,44 @@ export function OsIcon({ os: name, size = 22 }: { os: 'mac' | 'windows'; size?: 
   return <img src={stamped(`/app/${name}.png`)} alt="" width={size} height={size} decoding="async" {...stylex.props(os.icon)} />;
 }
 /** What's said beside every Download Iris: the price, then which computers. Each computer's
- *  line downloads its own Iris, so the one the button isn't for is a click away. */
+ *  line downloads its own Iris, so the one the button isn't for is a click away. On a phone or
+ *  tablet, which can't open either file, they're only words. */
 export function Platforms({ showPrice = true, compact = false }: { showPrice?: boolean; compact?: boolean } = {}) {
   const size = compact ? 20 : 22;
+  const mac = (
+    <>
+      <OsIcon os="mac" size={size} />
+      <span {...stylex.props(pf.words)}>
+        {compact ? (
+          'Mac M1+ (macOS 15+)'
+        ) : (
+          <>
+            <span style={{ whiteSpace: 'nowrap' }}>For Mac (M1 or newer ·</span>{' '}
+            <span style={{ whiteSpace: 'nowrap' }}>macOS 15+)</span>
+          </>
+        )}
+      </span>
+    </>
+  );
+  const win = (
+    <>
+      <OsIcon os="windows" size={size} />
+      <span {...stylex.props(pf.words)}>
+        Windows <BetaStamp /> {windows.status}
+      </span>
+    </>
+  );
   return (
     <>
       {showPrice && <span {...stylex.props(pf.line)}>Free forever</span>}
-      <a href={links.download} download {...stylex.props(pf.os, pf.link)}>
-        <OsIcon os="mac" size={size} />
-        <span {...stylex.props(pf.words)}>
-          {compact ? (
-            'Mac M1+ (macOS 15+)'
-          ) : (
-            <>
-              <span style={{ whiteSpace: 'nowrap' }}>For Mac (M1 or newer ·</span>{' '}
-              <span style={{ whiteSpace: 'nowrap' }}>macOS 15+)</span>
-            </>
-          )}
-        </span>
-      </a>
-      <a href={links.downloadWindows} download {...stylex.props(pf.os, pf.link)}>
-        <OsIcon os="windows" size={size} />
-        <span {...stylex.props(pf.words)}>
-          Windows <BetaStamp /> {windows.status}
-        </span>
-      </a>
+      <OnMac>
+        <a href={links.download} download data-get="platform" {...stylex.props(pf.os, pf.link)}>{mac}</a>
+        <a href={links.downloadWindows} download data-get="platform" {...stylex.props(pf.os, pf.link)}>{win}</a>
+      </OnMac>
+      <OnTouch>
+        <span {...stylex.props(pf.os)}>{mac}</span>
+        <span {...stylex.props(pf.os)}>{win}</span>
+      </OnTouch>
     </>
   );
 }

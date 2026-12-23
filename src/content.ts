@@ -6,10 +6,16 @@ export const links = {
   download: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip',
   /** Windows' installer, from the same release (the app's update_win.rs checks its signature). */
   downloadWindows: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-x64.exe',
+  /** The same for a Windows 11 PC with an Arm chip. */
+  downloadWindowsArm: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-arm64.exe',
   code: 'https://github.com/imaxisXD/iris',
   problem: 'https://github.com/imaxisXD/iris/issues/new',
   source: 'https://github.com/imaxisXD/iris#install',
 };
+
+/** How many people have starred Iris on GitHub. build.mjs asks GitHub at build time (so the page
+ *  itself never calls anyone); this number is what it says when GitHub doesn't answer. */
+export const stars = Number(process.env.IRIS_STARS) || 106;
 
 /** What a Mac needs: from the app's README and ModelChoice (Best quality from 16 GB, as Iris
  *  recommends at setup). The page's Install and the markdown version (markdown.ts) both read it. */

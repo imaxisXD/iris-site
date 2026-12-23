@@ -60,6 +60,7 @@ Iris is a free, open-source offline grammar app and writing assistant for Mac an
 
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+- Download for a Windows 11 PC with an Arm chip (beta): ${links.downloadWindowsArm}
 - Source code: ${links.code}
 - Website: ${origin}/
 
@@ -187,6 +188,7 @@ export function guidesHubMarkdown({ origin }: { origin: string }) {
 - This page: ${origin}/guides/ (updated ${checked.words})
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+- Download for a Windows 11 PC with an Arm chip (beta): ${links.downloadWindowsArm}
 
 ## Guides
 
@@ -203,6 +205,7 @@ ${guide.answer.join('\n\n')}
 
 - Download for Mac (Apple silicon, macOS 15+): ${links.download}
 - Download for Windows (beta, 10 or 11, 64-bit): ${links.downloadWindows}
+- Download for a Windows 11 PC with an Arm chip (beta): ${links.downloadWindowsArm}
 - This page: ${origin}/${guide.slug}/ (updated ${checkedOf(guide).words})
 
 ${guide.sections.map((s) => `## ${s.heading}\n\n${s.blocks.map(block).join('\n\n')}`).join('\n\n')}

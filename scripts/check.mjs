@@ -324,6 +324,12 @@ for (const reduce of [false, true]) {
   // Links.
   const download = await page.getByRole('link', { name: 'Download Iris' }).first().getAttribute('href');
   ok(download?.endsWith('/Iris.zip'), 'Download Iris points at the latest release');
+  // The button gets a Mac the Mac's file and a PC the PC's.
+  for (const [query, file] of [['?os=mac', 'Iris.zip'], ['?os=windows', 'Iris-Setup-x64.exe']]) {
+    await page.goto(url + query, { waitUntil: 'load' });
+    const got = await page.evaluate(() => [...document.querySelectorAll('[data-get="button"]')].filter((a) => a.getClientRects().length).map((a) => a.getAttribute('href').split('/').pop()));
+    ok(got.length >= 2 && got.every((f) => f === file), `${query} downloads ${file} (${got.join(', ')})`);
+  }
   ok(errors.length === 0, `no errors in the console${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await page.close();
 }
@@ -747,7 +753,9 @@ for (const mode of ['shares', 'closed', 'none']) {
   if (mode === 'shares') {
     ok(!(await page.getByRole('link', { name: 'Download Iris' }).count()), 'on a phone there is no Download Iris button');
     ok((await page.getByRole('link', { name: 'Send to my computer' }).count()) === 3, 'but Send to my computer, on the cover, at Install and at the foot');
-    ok((await page.getByRole('link', { name: 'Download it here instead' }).first().getAttribute('href'))?.endsWith('/Iris.zip'), 'and Download it here instead still gets the zip');
+    const files = await page.evaluate(() => [...document.querySelectorAll('a[href$=".zip"], a[href$=".exe"]')].filter((a) => a.getClientRects().length).map((a) => a.textContent.trim()));
+    ok(files.length === 0, `and no link hands a phone a Mac or Windows file${files.length ? ': ' + files.join(', ') : ''}`);
+    ok(await page.locator('header [data-star]').last().isVisible(), 'the cover shows the GitHub stars, though the menu is off');
     const sun = await page.evaluate(() => document.querySelector('img[src="/sprite/sun-face.png"]').getBoundingClientRect().right);
     ok(sun <= 390, `the cover's sun is all on the screen (its right edge at ${Math.round(sun)}px)`);
   }

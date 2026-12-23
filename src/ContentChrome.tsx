@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { links } from './content';
 import { FootCard, FootScene, GUIDE_FEATURED_SLUGS, TOOL_FEATURED_SLUGS, type FootLinkGroup } from './Footer';
 import { guides } from './guides';
-import { Wordmark } from './parts';
+import { StarLink, Wordmark } from './parts';
 import { blotMask, dipPenStyle, Printed, ribbonMask, seedOf } from './pen';
 import { ink, tex } from './tokens.stylex';
 
@@ -264,6 +264,9 @@ export function ContentHeader({ current }: { current: ContentPageKind }) {
           seed={seedOf('Privacy check')}
           active={current === 'tool' ? 'page' : undefined}
         />
+        <span {...stylex.props(c.desktopOnly)}>
+          <StarLink />
+        </span>
       </nav>
     </header>
   );

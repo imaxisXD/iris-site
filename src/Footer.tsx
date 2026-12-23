@@ -1133,7 +1133,7 @@ export function FootCard({
               <div {...stylex.props(f.brandCol)}>
                 <PageTitle id={titleId} lines={title} small xstyle={f.cardTitle} />
                 <div {...stylex.props(f.cta)}>
-                  <GetIris ribbon="pink" />
+                  <GetIris />
                   <span {...stylex.props(f.ctaMeta)}>
                     <Platforms />
                   </span>
