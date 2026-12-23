@@ -70,7 +70,7 @@ await page.evaluate(({ panel, W, H }) => {
   document.body.append(c);
 
   put(el('<span>TO<br>NE</span>'), 'left:-6px;top:44px;font-family:Londrina Solid;font-weight:900;font-size:330px;line-height:0.78;color:rgb(150 184 230)');
-  const mark = header.querySelector('a[aria-label="Iris, home"]').cloneNode(true);
+  const mark = document.querySelector('a[aria-label="Iris, home"]').cloneNode(true);
   mark.querySelector('[role=img]').style.fontSize = '50px';
   put(mark, 'left:60px;top:44px');
   const h1 = header.querySelector('h1');

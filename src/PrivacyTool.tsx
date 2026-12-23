@@ -406,8 +406,8 @@ export function PrivacyToolPage() {
   const seed = seedOf('privacy-checker');
   return (
     <>
+      <ContentHeader current="tool" />
       <ContentSheet edge="green">
-        <ContentHeader current="tool" />
 
         <main>
           <div {...stylex.props(t.cover)}>

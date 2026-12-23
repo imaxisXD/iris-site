@@ -115,20 +115,32 @@ the code.
   are in `downloads` in `src/content.ts`: update the sizes with a release.
 - **Testimonials are real Reddit comments** (`src/Voices.tsx`), word for word and each linked to
   the original, set in the system's own sans so they read as somebody else's words. A cut in a
-  comment is marked with an ellipsis. The characters beside them are ours, not Reddit's.
-- **Sponsor and Stars** (`src/Thanks.tsx`, moved by `src/thanks-client.ts`): a butterfly brings a
-  coin to a mended jar beside a handwritten note; then a night sky with one star for everyone who
-  starred Iris, the count climbing as they come out and one falling now and then. The count is
+  comment is marked with an ellipsis. The characters beside them are ours, not Reddit's. Each card
+  is cut unevenly (`cut` in `LIES`), like the slips under Privacy: never a straight rectangle.
+  They're pages on one long wall, two comments to a page (`src/voices-client.ts`): arrows, ← →, a
+  swipe or a sideways scroll (`src/swipes.ts`) turns it, never a clock. A black brushstroke (`src/thread.ts`) runs
+  over the title and behind the cards from each page to the next, painted as you get there, and the
+  last page's end is the first one's beginning, so it goes round without a break. Its way through
+  is in `route`, measured from the title and the cards: with a card more or less, look at it at 390,
+  530, 820 and 1440. Without the script the pages are one under another; Reduce Motion doesn't slide.
+- **Sponsor and Stars** (`src/Thanks.tsx`, moved by `src/thanks-client.ts`): the app's About
+  journal, open on a mended jar and a note in silver pen on a black page, and a butterfly that
+  brings a coin to the jar. Its two buttons are a pair, each in a soft light printed with the
+  plate's grain: a cat on a sticker and a coffee. Point at one and it hops, and hearts or steam come
+  out. The cat is GitHub's own mark, which their rules let a link to a GitHub page carry in black or
+  white and otherwise untouched. It's never tilted or redrawn. (Their pages disagree on the Octocat
+  itself, so it isn't used.) Then a night
+  sky with one star for everyone who starred Iris, the count climbing as they come out and one falling now and then. The count is
   asked for at build time (`scripts/build.mjs`). Both rest finished in the HTML, pause off the
   screen, and hold still under Reduce Motion.
-- **One garden runs through those plates** at different hours: yellow at noon, pistachio in the
-  afternoon, orchid at dusk on the download page, plum at night. A strip of our own plants
-  (`public/art/doodles/garden.webp`) is a mask for one ink a shade off the plate (`--plant` in
-  `src/sections.css`), along the foot and never fighting the words; a few big things stand in front
-  of it in full ink (the irises, the jar, the computers). Plates are never plain, never blue here,
-  and never orange beside pink. The drawings are pen and marker, smooth, with a fine grain: no
-  blocks or big screen dots at these sizes. Each strip's picture waits until its plate is near
-  (`data-held`).
+- **Those plates are different hours**: yellow at noon, pistachio in the afternoon, orchid at dusk on
+  the download page, plum at night. Plates are never plain, never blue here, and never orange beside
+  pink. The sponsor's drawings are the journal's: felt pen that dries out and smears, watercolour
+  past the lines, never clean. The note is a picture of handwriting with its words as text beside
+  it, so a change to `sponsor` in `src/content.ts` needs the picture written again. The biggest
+  pictures wait until their plate is near (`data-held`).
+- **The menu stays on the screen** (`SiteBar` in `src/ContentChrome.tsx`) on every page; its paper
+  comes in as you scroll. On a phone the jump bar takes over once it's gone.
 - **Questions** (`Questions` in `src/Page.tsx`) is printed on its own plate, as Privacy is on
   pink: the pale green of About's meadow haze in the app, with the running head, the stair title
   and the questions beside it. Branches hang and rise round it (`src/Branches.tsx`: a seeded dry
@@ -191,14 +203,14 @@ Nothing runs `pnpm check` first, so run it locally (with `pnpm dev` up) before p
 |---|---|
 | Cover | The sky plate, the stair headline, the garden where Iris fixes a note |
 | How it works | Press, read, replace; a Mac drawn on the page, Iris fixing a reply in six apps in turn |
-| Testimonials | Five real comments from Reddit, taped up in front of the irises, each linked to the original |
+| Testimonials | Five real comments from Reddit, on unevenly cut paper over an editor's brush marks, each linked to the original |
 | Fix and tones | The panel on a collage of printed sheets; Tab through the tones |
 | Fix | Fixes, not rewrites: what Iris leaves alone |
 | Privacy | The pink plate: the model runs on your Mac |
 | Make it yours | Iris's Settings window on a green sheet; pick Tones, Words, Apps or Shortcuts to turn its page |
 | Menu bar | A Mac's corner with Iris's menu open under its flower; setup in three steps |
 | Install | Download, drag to Applications, open it once; what a Mac and a Windows PC need, and why macOS asks |
-| Sponsor | The Iris fund: a mended jar, a handwritten note, GitHub Sponsors and Buy Me a Coffee |
+| Sponsor | The Iris fund: the app's journal open on a handwritten note and a mended jar; GitHub Sponsors and Buy Me a Coffee |
 | Stars | A night sky with one star for each person who starred Iris on GitHub |
 | Questions | A pale green plate, branches round it at three depths: you ask, Iris answers; the open question a paper slip. What it does, free, private, which apps, updates, Windows |
 | What's new | Off for now (`WhatsNew` still builds it): each version an issue on a shelf, from Iris's Changelog.md |

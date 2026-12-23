@@ -3,6 +3,7 @@
 import { diff } from './diff';
 import './send';
 import './thanks-client';
+import './voices-client';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -1868,12 +1869,12 @@ if (!still) {
 }
 
 // ── Mobile sticky jump bar (Page.tsx, MobileJumpBar) ──────────────────────────────────
-// Hidden above 760px. Slides in once the cover leaves view and highlights the section currently
+// Hidden above 760px. Slides in as the menu scrolls away and highlights the section currently
 // on screen with Iris's pink marker swipe.
 {
   const bar = document.querySelector<HTMLElement>('[data-jump-bar]');
-  const cover = document.querySelector('header');
-  if (bar && cover) {
+  const menu = document.querySelector<HTMLElement>('[data-site-bar]');
+  if (bar && menu) {
     const btns = $$<HTMLButtonElement>('[data-jump-active]', bar);
     const ids = btns.map((b) => b.dataset.jump!);
     const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
@@ -1893,7 +1894,7 @@ if (!still) {
       shown = !e.isIntersecting;
       bar.dataset.shown = String(shown);
       if (shown) spy();
-    }, { threshold: 0.05 }).observe(cover);
+    }, { threshold: 0.05 }).observe(menu);
 
     const mobile = matchMedia('(max-width: 760px)');
     let spyQueued = false;
@@ -1901,7 +1902,7 @@ if (!still) {
       spyQueued = false;
       if (!shown || !mobile.matches || !sections.length) return;
       const pivot = innerHeight * 0.34;
-      let pick = sections[0].id;
+      let pick = '';
       for (const sec of sections) if (sec.getBoundingClientRect().top <= pivot) pick = sec.id;
       setActive(pick);
     };

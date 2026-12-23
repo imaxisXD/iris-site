@@ -73,8 +73,6 @@ Iris is a free, open-source offline grammar app and writing assistant for Mac an
 
 ## Testimonials
 
-${testimonials.intro}
-
 ${testimonials.list.map((q) => `- “${q.text}” ([u/${q.who} in ${testimonials.where}, ${q.date}](${q.url}))`).join('\n')}
 
 ## Fix or change tone

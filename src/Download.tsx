@@ -1,10 +1,12 @@
 // /download/: pick your computer. No guessing which one this is: three computers stand in the
 // landing page's own meadow, each with what it needs and its own file. A phone or tablet, which
 // can't use any of them, sends the page to a computer instead. The words are in content.ts, the
-// styles in sections.css and the butterfly in download-client.ts.
+// styles in sections.css and the butterfly in download-client.ts. The menu and the footer are the
+// other pages' own (ContentChrome.tsx).
+import { ContentHeader, ContentSheet, StaticFooter } from './ContentChrome';
 import { downloads, type Computer } from './content';
-import { Butterfly, Doodle, GardenRow, torn } from './doodle';
-import { BetaStamp, BrushButton, OnMac, OnTouch, PageTitle, SendToComputer, StarLink, Wordmark } from './parts';
+import { Butterfly, Doodle, torn } from './doodle';
+import { BetaStamp, BrushButton, OnMac, OnTouch, PageTitle, SendToComputer } from './parts';
 import { markerMask, Printed } from './pen';
 
 const d = downloads;
@@ -94,59 +96,57 @@ const Linked = ({ text }: { text: string }) => (
 
 export function DownloadPage() {
   return (
-    <main className="doo doo-paper pick-page">
-      <GardenRow now />
-      <div className="doo-plate pick-sky">
-        {/* The cover's clouds at dusk, and the garden standing behind the hill. */}
-        <Doodle name="cloud-left" className="pick-cloud pick-cloud-left" now />
-        <Doodle name="cloud-sun" className="pick-cloud pick-cloud-right" now />
-        <header className="doo-wrap pick-bar">
-          <a href="/" aria-label="Iris, home">
-            <Wordmark size="40px" />
-          </a>
-          <StarLink />
-        </header>
-        <div className="doo-wrap pick-head">
-          <PageTitle level={1} lines={d.title} small />
-          <div>
-            <p>{d.intro}</p>
-            <OnTouch>
-              <div className="pick-send">
-                <SendToComputer />
-                <p>{d.onPhone}</p>
+    <>
+      <ContentHeader current="download" />
+      <ContentSheet edge="paper" under={false}>
+        <main className="doo doo-paper pick-page">
+          <div className="doo-plate pick-sky">
+            {/* The cover's clouds at dusk. */}
+            <Doodle name="cloud-left" className="pick-cloud pick-cloud-left" now />
+            <Doodle name="cloud-sun" className="pick-cloud pick-cloud-right" now />
+            <div className="doo-wrap pick-head">
+              <PageTitle level={1} lines={d.title} small />
+              <div>
+                <p>{d.intro}</p>
+                <OnTouch>
+                  <div className="pick-send">
+                    <SendToComputer />
+                    <p>{d.onPhone}</p>
+                  </div>
+                </OnTouch>
               </div>
-            </OnTouch>
+            </div>
+            <i className="pick-land" />
+            <span className="pick-far" aria-hidden>
+              <span className="doo-fly">
+                <Doodle name="far-wings" className="doo-wings" now />
+                <Doodle name="far-body" now />
+              </span>
+            </span>
+            <i className="pick-lens pick-lens-left" />
+            <i className="pick-lens pick-lens-right" />
           </div>
-        </div>
-        <GardenRow now />
-        <i className="pick-land" />
-        <span className="pick-far" aria-hidden>
-          <span className="doo-fly">
-            <Doodle name="far-wings" className="doo-wings" now />
-            <Doodle name="far-body" now />
-          </span>
-        </span>
-        <i className="pick-lens pick-lens-left" />
-        <i className="pick-lens pick-lens-right" />
-      </div>
-      <ul className="pick-row" data-picks>
-        {d.computers.map((c, i) => (
-          <Pick key={c.key} c={c} i={i} />
-        ))}
-        <li className="pick-visitor" aria-hidden data-pick-visitor data-landed="">
-          <Butterfly kind="gold" />
-        </li>
-      </ul>
-      <div className="doo-wrap pick-help">
-        {d.help.map(({ q, a }) => (
-          <div key={q}>
-            <h2>{q}</h2>
-            <p>
-              <Linked text={a} />
-            </p>
+          <ul className="pick-row" data-picks>
+            {d.computers.map((c, i) => (
+              <Pick key={c.key} c={c} i={i} />
+            ))}
+            <li className="pick-visitor" aria-hidden data-pick-visitor data-landed="">
+              <Butterfly kind="gold" />
+            </li>
+          </ul>
+          <div className="doo-wrap pick-help">
+            {d.help.map(({ q, a }) => (
+              <div key={q}>
+                <h2>{q}</h2>
+                <p>
+                  <Linked text={a} />
+                </p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </main>
+        </main>
+      </ContentSheet>
+      <StaticFooter title={['Write with', 'Iris']} current="download" />
+    </>
   );
 }

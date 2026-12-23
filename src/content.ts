@@ -58,9 +58,7 @@ const thread1 = 'https://www.reddit.com/r/opensourcealternative/comments/1ykfbsg
 const thread2 = 'https://www.reddit.com/r/opensourcealternative/comments/1yq3nx7/posted_my_free_offline_grammarly_alternative_iris/';
 export type Testimonial = { who: string; text: string; lit: string; date: string; url: string; face: string };
 export const testimonials = {
-  title: ['First impressions', 'From Reddit'] as [string, string],
-  label: 'Testimonials',
-  intro: 'Real comments people left on Reddit about Iris, each linked to the original.',
+  title: ['Testimonies', 'From Reddit'] as [string, string],
   /** Where every one of them was written. */
   where: 'r/opensourcealternative',
   list: [
@@ -69,6 +67,9 @@ export const testimonials = {
     { who: 'Ok_Meeting_2995', text: 'Thumbs up for the great app…', lit: 'Thumbs up for the great app', date: '22 Dec 2026', url: `${thread2}19ui1ylm7ggqt/`, face: 'chat-party' },
     { who: 'yvdjee', text: 'Love this one.', lit: 'Love this one.', date: '16 Dec 2026', url: `${thread1}19u6nouqiy6kh/`, face: 'chat-love' },
     { who: 'chlankboot', text: 'Great project…', lit: 'Great project', date: '14 Dec 2026', url: `${thread1}19u4l7ibztupt/`, face: 'chat-specs' },
+    { who: 'Life_Boot3721', text: 'Love the UI!', lit: 'Love the UI!', date: '23 Dec 2026', url: `${thread2}19uk6jcn71yh1/`, face: 'chat-wink' },
+    { who: 'Junaid_kh', text: 'Interesting project. I’m downloading it. …', lit: 'I’m downloading it.', date: '14 Dec 2026', url: `${thread1}19u3oj6je7551/`, face: 'chat-beanie' },
+    { who: 'WarmDragonfruit4957', text: 'Nice UX. …', lit: 'Nice UX.', date: '15 Dec 2026', url: `${thread1}19u5009ye9vwj/`, face: 'chat-cool' },
   ] as Testimonial[],
 };
 

@@ -28,7 +28,7 @@ import {
   Wordmark,
 } from './parts';
 import { Footer } from './Footer';
-import { tornEdge } from './ContentChrome';
+import { SiteBar, tornEdge } from './ContentChrome';
 import { FactStage, type FactLook, MacCorner, PanelScene, WinCorner } from './Backdrop';
 import { Bud, CHAPTERS, Desk, doneCss, Flight, FLOWER_PX, ON_FOOT, SHUT_MS, WALL } from './Desk';
 import { DONE, LANDS, SaysNote } from './Done';
@@ -81,7 +81,7 @@ const s = stylex.create({
   srOnly: { position: 'absolute', top: 0, left: 0, width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' },
   // Hidden until the first Tab lands on it, then a paper slip over the cover's corner.
   skip: {
-    ':focus': { position: 'fixed', zIndex: 10, top: 12, left: 12, width: 'auto', height: 'auto', overflow: 'visible', clipPath: 'none', paddingBlock: 10, paddingInline: 14, backgroundColor: ink.paper, color: ink.i12, fontSize: 13, boxShadow: '0 6px 16px -6px rgb(42 26 22 / 0.35)' },
+    ':focus': { position: 'fixed', zIndex: 40, top: 12, left: 12, width: 'auto', height: 'auto', overflow: 'visible', clipPath: 'none', paddingBlock: 10, paddingInline: 14, backgroundColor: ink.paper, color: ink.i12, fontSize: 13, boxShadow: '0 6px 16px -6px rgb(42 26 22 / 0.35)' },
   },
   // Cover
   plate: {
@@ -95,7 +95,8 @@ const s = stylex.create({
   },
   ghostClip: { position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', opacity: { default: 1, [MOBILE]: 0.55 } },
   plateInner: { minHeight: 'min(760px, 92svh)', display: 'flex', flexDirection: 'column', paddingTop: { default: 24, [MOBILE]: 18 }, paddingBottom: { default: 'clamp(56px, 8vw, 96px)', [MOBILE]: 272 }, [MOBILE]: { minHeight: 0 } },
-  masthead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, position: 'relative', zIndex: 2 },
+  menuPlace: { flex: 'none', height: { default: 'clamp(34px, 3.4vw, 44px)', [MOBILE]: 34 } },
+  menuRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, paddingTop: { default: 24, [MOBILE]: 18 } },
   nav: { display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2.4vw, 32px)', fontSize: 13, [MOBILE]: { display: 'none' } },
   navLink: { color: ink.i12, textDecoration: 'none', paddingBlock: 6, backgroundImage: 'linear-gradient(rgb(42 26 22 / 0.0), rgb(42 26 22 / 0.0))', textDecorationLine: { default: 'none', [HOVER]: { default: 'none', ':hover': 'underline' } }, textDecorationThickness: '1.5px', textUnderlineOffset: '5px' },
   coverBody: { paddingTop: { default: 'clamp(48px, 7vw, 104px)', [MOBILE]: 22 }, display: 'flex', flexDirection: 'column', gap: { default: 28, [MOBILE]: 16 }, position: 'relative', zIndex: 2, isolation: 'isolate', maxWidth: 'min(1000px, 72%)', [NARROW]: { maxWidth: '100%' } },
@@ -708,19 +709,8 @@ function Cover() {
         </div>
         </div>
         <div {...stylex.props(s.wrap, s.plateInner)}>
-          <div {...stylex.props(s.masthead)}>
-            <a href="/" aria-label="Iris, home" {...withEnter(ENTER.wordmark, { textDecoration: 'none' })}>
-              <Wordmark size="clamp(34px, 3.4vw, 44px)" />
-            </a>
-            <nav aria-label="On this page" {...stylex.props(s.nav)} {...ENTER.nav}>
-              <a href="#moment" {...stylex.props(s.navLink)}>How it works</a>
-              <a href="#private" {...stylex.props(s.navLink)}>Privacy</a>
-              <a href="#install" {...stylex.props(s.navLink)}>Install</a>
-              <a href="#questions" {...stylex.props(s.navLink)}>Questions</a>
-              <a href="/guides/" {...stylex.props(s.navLink)}>Guides</a>
-              <StarLink />
-            </nav>
-          </div>
+          {/* The menu's place (Menu below), which stays on the screen instead. */}
+          <span aria-hidden {...stylex.props(s.menuPlace)} />
           <div {...stylex.props(s.coverBody)}>
             <PageTitle level={1} lines={['Fix your grammar', 'Change your tone']} xstyle={s.coverTitle} attrs={ENTER.title} starAttrs={ENTER.star} />
             {/* The promise, on one clean line: small riso pins + pink marker highlights. */}
@@ -2151,8 +2141,30 @@ const JUMP_ITEMS = [
   { id: 'questions', label: 'FAQ' },
 ] as const;
 
+/** The page's menu. It lies on the cover's sky and stays at the top of the screen all the way down,
+ *  on a strip of paper once the page has moved (SiteBar). On phones the jump bar takes over. */
+function Menu() {
+  return (
+    <SiteBar phone="leaves">
+      <div {...stylex.props(s.wrap, s.menuRow)}>
+        <a href="/" aria-label="Iris, home" {...withEnter(ENTER.wordmark, { textDecoration: 'none' })}>
+          <Wordmark size="clamp(34px, 3.4vw, 44px)" />
+        </a>
+        <nav aria-label="On this page" {...stylex.props(s.nav)} {...ENTER.nav}>
+          <a href="#moment" {...stylex.props(s.navLink)}>How it works</a>
+          <a href="#private" {...stylex.props(s.navLink)}>Privacy</a>
+          <a href="#install" {...stylex.props(s.navLink)}>Install</a>
+          <a href="#questions" {...stylex.props(s.navLink)}>Questions</a>
+          <a href="/guides/" {...stylex.props(s.navLink)}>Guides</a>
+          <StarLink />
+        </nav>
+      </div>
+    </SiteBar>
+  );
+}
+
 /** Sticky compact mobile jump bar: paper + pen rule + pink marker swipe on the active section.
- *  Hidden above 760px; slides in once the reader scrolls past the cover. Uses buttons instead of
+ *  Hidden above 760px; slides in as the menu scrolls away. Uses buttons instead of
  *  <a> links so anchor counts in check.mjs stay exact. */
 function MobileJumpBar() {
   return (
@@ -2188,6 +2200,7 @@ export function Page() {
       <a href="#moment" {...stylex.props(s.srOnly, s.skip)}>
         Skip to how it works
       </a>
+      <Menu />
       <div {...stylex.props(tornEdge.wrap)}>
         <div aria-hidden {...stylex.props(tornEdge.shadow)}>
           <div {...stylex.props(tornEdge.fill, tornEdge.green)} />

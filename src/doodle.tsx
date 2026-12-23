@@ -1,6 +1,6 @@
-// The hand-drawn pieces the testimonials, the sponsor note, the stars and the download page share:
-// the printed doodles (public/art/doodles), paper torn by hand, marker scribble, a pen line that
-// wanders, and a butterfly. Everything is seeded, as pen.tsx's marks are, so it always
+// The hand-drawn pieces the testimonials, the sponsor's journal, the stars and the download page
+// share: the drawings (public/art/doodles), paper torn by hand, a pen line that wanders, a
+// highlighter and a butterfly. Everything is seeded, as pen.tsx's marks are, so it always
 // looks the same. Their styles are in sections.css.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -58,22 +58,6 @@ export function wander(seed: number, points: Point[], amp: number, every: number
   return `${d}L${n1(o[o.length - 1][0])},${n1(o[o.length - 1][1])}`;
 }
 
-/** Marker strokes back and forth inside a shape (a path in 0–100): overlaps go darker, some ends
- *  stop short and a few run over. A mask for Printed. */
-export function scribble(seed: number, shape: string) {
-  const r = rng(seed);
-  const lean = 14 + r() * 26;
-  const up = r() < 0.5;
-  let o = '';
-  for (let x = -lean - 4; x < 106; x += 5.2 + r() * 2.6) {
-    const b = r() * 5 - 2.5;
-    const a = up ? x + lean : x;
-    const z = up ? x : x + lean;
-    o += `<path d='M${n1(a)},${n1(-2 + r() * 6)}Q${n1((a + z) / 2 + b)},50 ${n1(z)},${n1(97 + r() * 5)}' stroke-width='${n1(6.4 + r() * 2.8)}' stroke-opacity='${n1(0.6 + r() * 0.3)}'/>`;
-  }
-  return svgUrl('0 0 100 100', `<clipPath id='c'><path d='${shape}'/></clipPath><g clip-path='url(#c)' fill='none' stroke='black'>${o}</g>`);
-}
-
 /** The highlighter run along a line of words, gone over three times. */
 export function highlighter(seed: number) {
   const r = rng(seed);
@@ -85,51 +69,14 @@ export function highlighter(seed: number) {
   return svgUrl('0 0 100 100', o);
 }
 
-const circle: Point[] = Array.from({ length: 13 }, (_, i) => {
-  const a = (i / 12) * Math.PI * 2 - 1.2;
-  return [50 + Math.cos(a) * 49, 50 + Math.sin(a) * 47];
-});
-/** Words with the red pen gone round some ([ring …]) and under others ([line …]), as in the app's About journal. */
-export function Penned({ text, seed }: { text: string; seed: number }) {
-  return (
-    <>
-      {text.split(/(\[(?:ring|line) [^\]]+\])/).map((bit, i) => {
-        const pen = /^\[(ring|line) (.+)\]$/.exec(bit);
-        if (!pen) return bit;
-        return (
-          <span key={i} className={`doo-pen doo-pen-${pen[1]}`}>
-            {pen[2]}
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-              {pen[1] === 'ring' ? (
-                <>
-                  <path d={wander(seed, circle, 4, 26)} />
-                  <path d={wander(seed + 4, [...circle.slice(2), [66, 3], [92, 20]], 5, 26)} />
-                </>
-              ) : (
-                <>
-                  <path d="M1,62Q46,30 99,40" />
-                  <path d="M99,40Q50,58 18,92Q52,74 84,72" />
-                </>
-              )}
-            </svg>
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
-/** The garden along the foot of the new plates, in one ink a shade off the plate (sections.css, --plant).
- *  Its picture waits until it's near (thanks-client.ts, data-held), unless it's on the first screen: `now`. */
-export const GardenRow = ({ now = false }: { now?: boolean }) => <i className="doo-garden" aria-hidden {...(now ? {} : { 'data-held': '' })} />;
-
-/** The butterfly, blue or gold. Its wings beat while it flies and open and close slowly once it has
- *  landed (`data-landed` on its flier). */
-export function Butterfly({ kind }: { kind: 'blue' | 'gold' }) {
+/** The butterfly: gold in marker, or blue in the journal's pen and watercolour. Its wings beat while it
+ *  flies and open and close slowly once it has landed (`data-landed` on its flier). */
+export function Butterfly({ kind }: { kind: 'ink' | 'gold' }) {
+  const [wings, body] = kind === 'ink' ? ['ink-wings', 'ink-body'] : ['butterfly-gold', 'butterfly-body'];
   return (
     <span className="doo-fly">
-      <Doodle name={`butterfly-${kind}`} className="doo-wings" now />
-      <Doodle name="butterfly-body" now />
+      <Doodle name={wings} className="doo-wings" now />
+      <Doodle name={body} now />
     </span>
   );
 }

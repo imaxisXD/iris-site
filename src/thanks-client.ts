@@ -25,29 +25,30 @@ function restOffScreen(el: HTMLElement) {
 }
 
 /* ─────────────────────────────────────────────────────────
- * SPONSOR: a butterfly brings a coin to the mended jar an iris grows in
+ * SPONSOR: a butterfly brings a coin to the mended jar a flower grows in
  *
  * When the jar is nearly half on screen, once:
- *     0ms   it flies in from the left with a coin, up and over
+ *     0ms   it flies in from the right with a coin, up and over
  *  1700ms   it's over the jar; the coin lets go 130ms later
- *  +560ms   the coin tumbles down the glass, lands on the heap and bounces; the heap splashes, the
- *           jar gives a little and the bloom starts
- *           meanwhile the butterfly lifts and settles on the jar's rim
+ *  +620ms   the coin tumbles in past the leaf, behind the tape, lands on the heap and bounces; the
+ *           heap splashes, the jar gives a little and the flower starts
+ *           meanwhile the butterfly crosses in front of the stem and settles on the jar's shoulder
  *
- * Pointing at a button: it comes down for a coin from that button, and does it again.
+ * Pointing at a button: it comes for a coin from that button, the cat or the cup on it hops as it
+ * takes one, and it does it all again. (The hearts and the steam are sections.css, .fund-puff.)
  * ───────────────────────────────────────────────────────── */
-const fund = document.querySelector<HTMLElement>('[data-fund]');
-if (fund && !still) {
+for (const fund of still ? [] : document.querySelectorAll<HTMLElement>('[data-fund]')) {
   const get = <T extends HTMLElement>(name: string) => fund.querySelector<T>(`[data-fund-${name}]`)!;
   const scene = get('scene'), held = get('held'), coins = get('coins'), jar = get('jar'), bloom = get('bloom'), splash = get('splash');
   const coin = get<HTMLTemplateElement>('coin').content.firstElementChild!;
-  // In the scene's own 460 × 680.
-  const PERCH: Spot = { x: 372, y: 268, tilt: 16 };
-  const OVER: Spot = { x: 292, y: 176 };
+  // In the scene's own 340 × 665 (sections.css, .fund-scene).
+  const PERCH: Spot = { x: 98, y: 306, tilt: -14 };
+  const OVER: Spot = { x: 262, y: 196 };
   /** Where each coin comes to rest: along the heap, and how high on it. */
-  const RESTS = [[214, -8], [160, 2], [256, 0], [188, -14], [236, -16], [130, -4]];
-  const FALL_MS = 560;
-  const bug = flier(get('flier'), { x: -260, y: 30 });
+  const RESTS = [[232, -8], [176, 0], [262, 2], [206, -13], [152, 3], [238, -17]];
+  const FLOOR = 583, RIM = 318;
+  const FALL_MS = 620;
+  const bug = flier(get('flier'), { x: 640, y: 40 });
   let busy = false, dropped = 0;
   const hold = (on: boolean) => { held.style.opacity = on ? '1' : '0'; };
 
@@ -59,14 +60,15 @@ if (fund && !still) {
     if (coins.children.length >= RESTS.length) coins.firstElementChild!.remove();
     coins.append(c);
     hold(false);
-    // From the butterfly's feet, in the jar's own pixels, down to the heap.
-    const x0 = OVER.x - 52, y0 = OVER.y + 62 - 249, floor = 352 + ry, turn = rand(76, 104), t0 = performance.now();
+    // From the butterfly's feet down to the heap; once it's in the jar it's seen through the glass.
+    const x0 = OVER.x, y0 = OVER.y + 47, floor = FLOOR + ry, turn = rand(76, 104), t0 = performance.now();
     show(0);
     await new Promise<void>((done) => {
       const step = (now: number) => {
-        const t = Math.min(1, (now - t0) / FALL_MS);
+        const t = Math.min(1, (now - t0) / FALL_MS), y = y0 + (floor - y0) * t * t;
         show([0, 1, 2, 1][Math.floor(t * 9) % 4]);
-        c.style.transform = `translate(${x0 + (rx - x0) * t}px,${y0 + (floor - y0) * t * t}px) rotate(${t * t * turn}deg)`;
+        if (y > RIM) c.style.opacity = '.82';
+        c.style.transform = `translate(${x0 + (rx - x0) * t}px,${y}px) rotate(${t * t * turn}deg)`;
         if (t < 1) requestAnimationFrame(step);
         else done();
       };
@@ -76,10 +78,10 @@ if (fund && !still) {
     const lie = (y: number, r: number) => `translate(${rx}px,${floor + y}px) rotate(${r}deg)`;
     c.style.transform = lie(0, turn);
     c.animate([lie(0, turn), lie(-16, turn - 16), lie(0, turn), lie(-4, turn + 5), lie(0, turn)].map((transform) => ({ transform })), { duration: 420, easing: 'ease-out' });
-    splash.style.left = `${rx - 12}px`;
+    splash.style.left = `${rx}px`;
     splash.animate([{ opacity: 1, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: 0.55 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 380, easing: OUT });
     jar.animate([{ transform: 'none' }, { transform: 'scale(1.018,.982)' }, { transform: 'scale(.994,1.008)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
-    bloom.animate([{ transform: 'none' }, { transform: 'scale(1.09) rotate(3deg)', offset: 0.32 }, { transform: 'scale(.985) rotate(-1deg)', offset: 0.68 }, { transform: 'none' }], { duration: 760, delay: 90, easing: 'ease-out' });
+    bloom.animate([{ transform: 'none' }, { transform: 'scale(1.045) rotate(3deg)', offset: 0.32 }, { transform: 'scale(.99) rotate(-1deg)', offset: 0.68 }, { transform: 'none' }], { duration: 760, delay: 90, easing: 'ease-out' });
   };
 
   const deliver = async (way: Flight, fetch?: () => Promise<void>) => {
@@ -91,7 +93,7 @@ if (fund && !still) {
     await wait(130);
     drop();
     await bug.fly({ x: OVER.x + 18, y: OVER.y - 34, tilt: 6 }, { ms: 260, flutter: 0 });
-    await bug.fly(PERCH, { ms: 620, bow: -34, flutter: 6 });
+    await bug.fly(PERCH, { ms: 760, bow: 40, flutter: 6 });
     bug.land();
     busy = false;
   };
@@ -102,19 +104,21 @@ if (fund && !still) {
   whenSeen(scene, 0.45, () => {
     // The turning coin's other two faces, so they're here before the first one falls.
     for (const f of coin.querySelectorAll('img')) new Image().src = f.src;
-    deliver({ ms: 1700, by: [[-60, -110], [230, -130]] });
+    deliver({ ms: 1700, by: [[520, -90], [330, -40]] });
   });
   if (pointer)
     for (const a of get('give').querySelectorAll('a'))
       a.addEventListener('pointerenter', () => {
-        // Down the gap between the jar and the note to the buttons' left edge, and back the same
-        // way. Where the words sit under the jar there's no gap, so it stays put.
-        const s = scene.getBoundingClientRect(), b = get('give').getBoundingClientRect();
-        if (b.left < s.right) return;
-        deliver({ ms: 1050, by: [[446, 420], [480, 110]] }, async () => {
-          await bug.fly({ x: b.left - s.left - 36, y: b.top - s.top - 6 }, { ms: 900, by: [[520, 60], [440, 420]] });
+        // Up the page's open right side to the buttons and back. Where they're under the jar's page
+        // or across the note from it, it stays put, off the words.
+        const s = scene.getBoundingClientRect(), b = a.getBoundingClientRect(), k = s.width / scene.offsetWidth;
+        if (b.bottom > s.top || b.right < s.left) return;
+        const at = { x: (b.left + b.width / 2 - s.left) / k, y: (b.bottom - s.top) / k + 26 };
+        deliver({ ms: 900, by: [[at.x + 20, at.y + 90], [330, 60]] }, async () => {
+          await bug.fly(at, { ms: 900, by: [[330, 330], [370, 60]] });
           hold(true);
-          held.animate([{ transform: 'translateX(26px) scale(.8)' }, { transform: 'none' }], { duration: 200, easing: OUT });
+          a.querySelector('[data-fund-prop]')!.animate([{ translate: '0 0' }, { translate: '0 -6px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 300, easing: OUT });
+          held.animate([{ transform: 'translateY(-26px) scale(.8)' }, { transform: 'none' }], { duration: 200, easing: OUT });
           await wait(180);
         });
       });
@@ -131,7 +135,8 @@ if (fund && !still) {
  * crosses the words. Pointing at the button lets six go, one after another.
  * ───────────────────────────────────────────────────────── */
 const sky = document.querySelector<HTMLElement>('[data-stars]');
-// The Milky Way's pictures and the gardens', sent for once they're a couple of screens away (sections.css, [data-held]).
+// The Milky Way's pictures and the marks behind the testimonials, sent for once they're a couple of
+// screens away (sections.css, [data-held]).
 const near = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (!e.isIntersecting) continue;
@@ -139,7 +144,7 @@ const near = new IntersectionObserver((entries) => {
     delete (e.target as HTMLElement).dataset.held;
   }
 }, { rootMargin: '1600px 0px' });
-for (const el of document.querySelectorAll('.doo[data-held], .doo-garden[data-held]')) near.observe(el);
+for (const el of document.querySelectorAll('.doo[data-held]')) near.observe(el);
 if (sky && !still) {
   const COUNT_MS = 2700;
   const WAY = 28; // degrees below level

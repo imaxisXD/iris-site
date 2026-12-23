@@ -1,128 +1,185 @@
-// Two ways to thank Iris, each on its own plate before the questions, with the garden along its foot:
-// by day, then at night. Sponsor: a
-// butterfly brings a coin to the mended jar an iris grows in, beside a note from the person who makes it.
+// Two ways to thank Iris, each on its own plate before the questions, first by day, then at night. Sponsor: a
+// butterfly brings a coin to the mended jar a flower grows in, across from a note by the person who makes it.
 // Star: a night sky with one star in it for everyone who starred Iris on GitHub. The words are in
 // content.ts, the styles in sections.css and the motion in thanks-client.ts. Everything rests finished in
 // the HTML, so without the script, or with Reduce Motion, nothing is missing.
 import { links, sponsor, starring, stars } from './content';
-import { Butterfly, Doodle, doodleSrc, GardenRow, Penned, scribble, starMasks, torn, vars } from './doodle';
-import { flower, type FlowerPart } from './fableFlower';
-import { BrushButton, PageTitle, Tape } from './parts';
-import { markerMask, PenStar, Printed, rng } from './pen';
+import { Butterfly, Doodle, doodleSrc, starMasks, torn, vars } from './doodle';
+import { PageTitle } from './parts';
+import { Pattern } from './Patterns';
+import { markerMask, PenStar, Printed, rng, slabMasks, slabStyle, svgUrl } from './pen';
 
 const n1 = (n: number) => n.toFixed(1);
 
 // ── Sponsor ───────────────────────────────────────────────────────────────────────────
-/** One part of the cover's flower (fableFlower.ts), its petals coloured in with marker here:
- *  the same sheet, twice the size (sections.css, .fund-head). */
-function Petal({ part }: { part: FlowerPart }) {
-  const p = flower.parts[part];
-  const [x, y] = p.origin;
-  return (
-    <i
-      style={{
-        left: -x,
-        top: -y,
-        width: p.width,
-        height: p.height,
-        backgroundPosition: `-${p.sheet[0]}px -${p.sheet[1]}px`,
-        transformOrigin: `${x}px ${y}px`,
-        transform: `rotate(${p.angle}deg)`,
-      }}
-    />
-  );
-}
-const PETALS: FlowerPart[] = ['back-1', 'back-2', 'heart', 'standard-2', 'standard-4', 'standard-1', 'standard-5', 'standard-3', 'fall-1', 'fall-3', 'fall-2', 'throat'];
+// Drawn the way the app's About journal is: felt pen and watercolour that runs past the lines, words
+// the ink dried and smeared on, thumbprints, and the facing page's ink come through backwards. The
+// note is written into a picture (its words come from content.ts), so its smears are in the ink; the
+// same words are there as text for whoever can't see it.
 
-/** Back to front: the far glass, the stem as it looks through glass, the coins it stands in, the
- *  near glass over it all, the tape that holds the cracks together, then the stem and the bloom
- *  above the rim as they are. */
+/** Back to front: the jar with its stem and its heap of coins, the coins that fall, the tape across
+ *  it with the fund's name, then the flower above the rim. Every drawing fills the same box, so
+ *  they fit each other wherever they're put. */
 function Jar() {
   return (
     <div className="fund-jar" data-fund-jar>
-      <Doodle name="jar" className="fund-glass" />
-      <Doodle name="stem-in" className="fund-stem-in" />
-      <Doodle name="jar-coins" className="fund-glass" />
+      <Doodle name="ink-jar" />
       <span className="fund-coins" data-fund-coins />
-      <Doodle name="jar-veil" className="fund-glass" />
-      <Doodle name="jar-tape" className="fund-glass" />
       <span className="fund-splash" data-fund-splash>
-        <Doodle name="splash" />
+        <Doodle name="ink-splash" />
       </span>
-      <span className="fund-above">
-        <Doodle name="stem-out" />
-        <span className="fund-head">
-          <span className="fund-nod">
-            <span className="fund-bloom" data-fund-bloom>
-              {PETALS.map((part, i) => (
-                <span key={part} className="fund-breathe" style={vars({ '--i': i })}>
-                  <Petal part={part} />
-                </span>
-              ))}
-            </span>
-          </span>
+      <Doodle name="ink-label" />
+      <Doodle name="fund-word" className="fund-word" />
+      <span className="fund-sway">
+        <span className="fund-bloom" data-fund-bloom>
+          <Doodle name="ink-flower" />
         </span>
       </span>
     </div>
   );
 }
 
+/** The note's words, as they're written, without the pen's marks. */
+const plain = (text: string) => text.replace(/\[(?:ring|line) ([^\]]+)\]/g, '$1');
+
+/** The note, in silver gel pen on a black page torn out and laid in the journal. */
+function Note() {
+  const s = sponsor;
+  return (
+    <div className="fund-leaf fund-leaf-note">
+      <Paper seed={97} />
+      <picture>
+        <source media="(max-width: 1020px)" srcSet={doodleSrc('note-silver-s')} />
+        <Doodle name="note-silver" className="fund-written" />
+      </picture>
+      <div className="doo-said">
+        <p>{s.hello}</p>
+        {s.note.map((line) => (
+          <p key={line}>{plain(line)}</p>
+        ))}
+        <ul>
+          {s.pays.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>{plain(s.after)}</p>
+        <p>{s.thanks}</p>
+        <p>{s.name}</p>
+      </div>
+    </div>
+  );
+}
+
+/** A page's paper, on its own shadow. Torn all round when it's given a seed. */
+const Paper = ({ seed }: { seed?: number }) => (
+  <span className="fund-lift" aria-hidden>
+    <span className="fund-paper" style={seed ? { clipPath: torn(seed, 5, 4) } : undefined} />
+  </span>
+);
+
+// What's on the two buttons, and what comes out when you point at one: hearts from behind the cat,
+// steam off the coffee.
+/** GitHub's own mark, the cat in the circle, from its logo files. Its brand rules let a link to your
+ *  page there carry it in black or white and nothing else: no tilt, no other colour, no redrawing. So
+ *  the hand is all in the sticker it's printed on. */
+const CAT = 'M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 0 48.9043 0C21.8203 0 0 22.1074 0 49.1914C0 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z';
+/** Cut out with scissors: short straight snips, none quite the same. */
+const snipped = (() => {
+  const r = rng(31), cuts = 17;
+  return `M${Array.from({ length: cuts }, (_, k) => {
+    const a = ((k + r() * 0.5) / cuts) * Math.PI * 2, far = 63 + r() * 5;
+    return `${n1(49 + Math.cos(a) * far)},${n1(48 + Math.sin(a) * far)}`;
+  }).join('L')}Z`;
+})();
+const CatSticker = () => (
+  <svg className="fund-cat" viewBox="-22 -23 142 142">
+    <path d={snipped} fill="rgb(255 251 242)" stroke="rgb(42 26 22)" strokeWidth={5} strokeLinejoin="round" />
+    <path d={CAT} fill="#000" />
+  </svg>
+);
+
+const HEART = 'M12.3,20.4C8.3,17.2 2.2,13 1.9,7.5C1.8,3.7 4.5,1.5 7.2,1.7C9.7,1.9 11.2,3.5 12,5.8C13,3.2 14.8,1.3 17.6,1.6C20.7,1.9 22.5,4.6 22,8C21.3,13 16.1,16.8 12.3,20.4Z';
+const heartMask = svgUrl('0 0 24 22', `<path d='${HEART}'/>`);
+const Hearts = () => (
+  <span className="fund-puff fund-hearts">
+    {[0, 1, 2].map((k) => (
+      <span key={k}>
+        <Printed mask={heartMask} color="pink" />
+        <svg viewBox="0 0 24 22">
+          <path d={HEART} fill="none" stroke="rgb(42 26 22)" strokeWidth={1.9} strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+      </span>
+    ))}
+  </span>
+);
+
+const STEAM = ['M5.4,25.6C1.7,21.4 8.6,17.8 5.6,13.2C3.7,10.2 5.2,7.4 6.9,5.6', 'M15.2,24.8C11.4,19.6 19.2,16 15.8,10.4C13.7,7 15,3.9 17.2,1.2', 'M25.1,25.9C22.2,22.3 28.3,18.9 25.7,14.6C24.3,12.2 25,10 26.6,8.1'];
+const Steam = () => (
+  <span className="fund-puff fund-steam">
+    {STEAM.map((d) => (
+      <svg key={d} viewBox="0 0 31 28">
+        <path d={d} fill="none" stroke="rgb(42 26 22)" strokeWidth={2} strokeLinecap="round" />
+      </svg>
+    ))}
+  </span>
+);
+
 export function Sponsor() {
   const s = sponsor;
   return (
     <section id="sponsor" aria-labelledby="sponsor-title" className="doo doo-plate fund" data-fund>
-      <GardenRow />
+      <Pattern kind="loops" color="rgb(177 194 122)" seed={52} scale={1.15} count={9} />
       <div className="doo-wrap fund-grid">
-        <div className="fund-scene" aria-hidden data-fund-scene>
-          <span className="fund-ground">
-            <Printed mask={scribble(31, 'M4,50C10,8 90,6 97,48C92,96 12,96 4,50Z')} color="ink" />
-          </span>
-          <Jar />
-          <span className="fund-flier" data-fund-flier data-landed="">
-            <span className="fund-held" data-fund-held>
-              <Doodle name="coin-1" />
-            </span>
-            <Butterfly kind="blue" />
-          </span>
-          {/* A coin on its way down: face on, turning, edge on. thanks-client.ts drops copies of it. */}
-          <template data-fund-coin>
-            <span className="fund-coin">
-              {[1, 2, 3].map((k) => (
-                <img key={k} src={doodleSrc(`coin-${k}`)} alt="" />
-              ))}
-            </span>
-          </template>
-        </div>
-        <div className="fund-words">
+        <div className="fund-title">
           <PageTitle id="sponsor-title" lines={s.title} small />
-          <div className="fund-note">
-            <div className="fund-page" style={{ clipPath: torn(141, 5, 4) }}>
-              <p className="fund-hello">{s.hello}</p>
-              {s.note.map((line, i) => (
-                <p key={line}>
-                  <Penned text={line} seed={3 + i * 2} />
-                </p>
-              ))}
-              <ul>
-                {s.pays.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <p>
-                <Penned text={s.after} seed={8} />
-              </p>
-              <p className="fund-bye">{s.thanks}</p>
-              <Doodle name="signature" className="fund-signed" alt={s.name} />
+        </div>
+        <div className="fund-book">
+          <span className="fund-cover" aria-hidden />
+          <Note />
+          <div className="fund-leaf fund-leaf-jar" aria-hidden>
+            <Paper />
+            <div className="fund-scene" data-fund-scene>
+              <Jar />
+              <span className="fund-flier" data-fund-flier data-landed="">
+                <span className="fund-held" data-fund-held>
+                  <Doodle name="ink-coin-1" />
+                </span>
+                <Butterfly kind="ink" />
+              </span>
+              {/* A coin on its way down: face on, turning, edge on. thanks-client.ts drops copies of it. */}
+              <template data-fund-coin>
+                <span className="fund-coin">
+                  {[1, 2, 3].map((k) => (
+                    <img key={k} src={doodleSrc(`ink-coin-${k}`)} alt="" />
+                  ))}
+                </span>
+              </template>
             </div>
-            <Tape style={{ left: '40%', top: -15, width: 112, height: 32, rotate: '-4deg' }} />
           </div>
+          <span className="fund-shade" aria-hidden />
+        </div>
+        <div className="fund-ask">
           <div className="fund-give" data-fund-give>
-            <BrushButton href={s.github.href} data={{ 'data-sponsor': 'github' }}>
-              {s.github.label}
-            </BrushButton>
-            <a className="doo-btn fund-coffee" href={s.coffee.href} rel="noopener" data-sponsor="coffee">
+            <a className="doo-btn fund-go fund-github" href={s.github.href} rel="noopener" data-sponsor="github">
+              <span className="fund-under" aria-hidden>
+                <Printed mask={slabMasks.middle} color="rose" style={slabStyle(18, 36)} />
+              </span>
+              <Printed mask={slabMasks.middle} color="ink" style={slabStyle(18, 36)} />
+              <span className="fund-prop" data-fund-prop aria-hidden>
+                <Hearts />
+                <CatSticker />
+              </span>
+              <span>{s.github.label}</span>
+            </a>
+            <a className="doo-btn fund-go fund-coffee" href={s.coffee.href} rel="noopener" data-sponsor="coffee">
+              <span className="fund-under" aria-hidden>
+                <Printed mask={markerMask(8)} color="tan" style={{ backgroundColor: 'rgb(133 82 50)' }} />
+              </span>
               <Printed mask={markerMask(8)} color="tan" style={{ backgroundColor: 'rgb(255 206 58)' }} />
-              <Doodle name="coffee" className="fund-cup" />
+              <span className="fund-prop" data-fund-prop aria-hidden>
+                <Steam />
+                <Doodle name="ink-cup" className="fund-cup" />
+              </span>
               <span>{s.coffee.label}</span>
             </a>
           </div>
@@ -136,7 +193,7 @@ export function Sponsor() {
 // ── Star ──────────────────────────────────────────────────────────────────────────────
 /** One place in the sky for everyone who starred Iris, each a fair way from the next. `clear` keeps
  *  them off the words; `wide` is how much wider than tall the sky is; `gap` how far apart they start,
- *  easing as it fills up; `low` where the garden begins, which no star shines in front of. */
+ *  easing as it fills up; `low` how far down they go. */
 function scatter(seed: number, clear: (x: number, y: number) => boolean, wide: number, gap: number, low: number) {
   const r = rng(seed);
   const places: { x: number; y: number; size: number }[] = [];
@@ -151,8 +208,8 @@ function scatter(seed: number, clear: (x: number, y: number) => boolean, wide: n
 
 export function Stars() {
   // A place on a wide screen, where the words stand in the middle, and one on a phone, where they fill it.
-  const wide = scatter(77, (x, y) => !(x > 25 && x < 76 && y > 7), 1.6, 5.2, 82);
-  const phone = scatter(78, (_, y) => !(y > 17 && y < 78), 0.42, 4.6, 88);
+  const wide = scatter(77, (x, y) => !(x > 25 && x < 76 && y > 7), 1.6, 5.2, 97);
+  const phone = scatter(78, (_, y) => !(y > 17 && y < 78), 0.42, 4.6, 97);
   const r = rng(5);
   return (
     <section id="stars" aria-labelledby="stars-title" className="doo doo-plate doo-night stars" data-stars={stars} data-held="">
@@ -187,7 +244,6 @@ export function Stars() {
         </span>
       ))}
       <div className="stars-falling" aria-hidden data-stars-falling />
-      <GardenRow />
       <div className="stars-middle" data-stars-words>
         <Doodle name="star" className="stars-hero" />
         <div className="stars-tally">

@@ -328,15 +328,16 @@ for (const reduce of [false, true]) {
   const direct = await seenLinks('[data-get="platform"]');
   ok(direct.length >= 4 && direct.every((h, i) => h.endsWith(i % 2 ? '/Iris-Setup-x64.exe' : '/Iris.zip')), 'the Mac and Windows lines beside it download their own file');
   // Testimonials, the sponsor note and the stars.
-  ok(await page.locator('#testimonials').getByText('Testimonials', { exact: true }).isVisible(), 'the comments are called testimonials');
+  ok(/Testimonies\s*✻?\s*From Reddit/i.test(await page.locator('#testimonials-title').innerText()), 'the comments are titled Testimonies, From Reddit');
   const quotes = await seenLinks('#testimonials [data-quote]');
-  ok(quotes.length === 5 && new Set(quotes).size === 5 && quotes.every((h) => /^https:\/\/www\.reddit\.com\/r\/\w+\/comments\/\w+\/\w+\/\w+\/$/.test(h)), 'five quotes, each linked to its own Reddit comment');
+  ok(quotes.length === 8 && new Set(quotes).size === 8 && quotes.every((h) => /^https:\/\/www\.reddit\.com\/r\/\w+\/comments\/\w+\/\w+\/\w+\/$/.test(h)), 'eight quotes, each linked to its own Reddit comment');
   const give = await seenLinks('#sponsor [data-sponsor]');
   ok(give.length === 2 && give[0].startsWith('https://github.com/sponsors/') && /buymeacoffee\.com\//.test(give[1]), `two ways to sponsor (${give.join(', ')})`);
   await page.locator('#stars').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => { const s = document.querySelector('#stars'); return !s.hasAttribute('data-dark') && !s.hasAttribute('data-held') && s.querySelector('[data-stars-count]').textContent === s.dataset.stars; }, null, { timeout: 8000 }).then(() => ok(true, 'the star count climbs to its number'), () => ok(false, 'the star count climbs to its number'));
-  const gardens = await page.evaluate(async () => { const all = [...document.querySelectorAll('.doo-garden')]; for (const g of all) { g.scrollIntoView({ block: 'end' }); await new Promise((r) => setTimeout(r, 120)); } return all.map((g) => getComputedStyle(g).maskImage.includes('garden') && g.getBoundingClientRect().height > 100); });
-  ok(gardens.length === 3 && gardens.every(Boolean), `the garden grows along the foot of each new plate once it's near (${gardens.filter(Boolean).length} of ${gardens.length})`);
+  // The sponsor's note is a picture of handwriting, so its words are on the page as text too.
+  const note = await page.evaluate(() => { const n = document.querySelector('#sponsor .fund-leaf-note'); return { said: n.innerText.replace(/\s+/g, ' '), pictures: [...n.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 300) }; });
+  ok(['hi, I’m', 'kinda guilty', 'never behind a paywall', 'GPU time', 'cover the costs', 'thank you for even reading'].every((w) => note.said.includes(w)) && note.pictures, 'the handwritten note is there to read, and to hear');
   const outStars = await page.evaluate(() => { const s = document.querySelector('#stars'); return [s.querySelectorAll('[data-star-one]').length, Number(s.dataset.stars)]; });
   ok(outStars[0] === outStars[1], `and the sky holds one star for each (${outStars.join(' of ')})`);
   ok(errors.length === 0, `no errors in the console${errors.length ? ': ' + errors.join(' | ') : ''}`);
@@ -765,8 +766,6 @@ for (const mode of ['shares', 'closed', 'none']) {
     const files = await page.evaluate(() => [...document.querySelectorAll('a[href$=".zip"], a[href$=".exe"]')].filter((a) => a.getClientRects().length).map((a) => a.textContent.trim()));
     ok(files.length === 0, `and no link hands a phone a Mac or Windows file${files.length ? ': ' + files.join(', ') : ''}`);
     ok(await page.locator('header [data-star]').last().isVisible(), 'the cover shows the GitHub stars, though the menu is off');
-    const sun = await page.evaluate(() => document.querySelector('img[src="/sprite/sun-face.png"]').getBoundingClientRect().right);
-    ok(sun <= 390, `the cover's sun is all on the screen (its right edge at ${Math.round(sun)}px)`);
   }
   const res = await page.evaluate(async () => {
     const a = [...document.querySelectorAll('[data-send-to-mac]')].find((e) => e.getClientRects().length);
@@ -781,6 +780,115 @@ for (const mode of ['shares', 'closed', 'none']) {
   if (mode === 'none') ok(!res.prevented && res.href.startsWith('mailto:'), 'with no share sheet, it writes an email to yourself');
   await ctx.close();
 }
+// Narrow windows: the cover's sun is all on the screen, clear of its top and its right, and the two
+// ways to sponsor stay side by side, each on one line.
+{
+  const cut = [], stacked = [];
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  for (const width of [320, 390, 480, 530, 620, 700, 760, 820, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(url, { waitUntil: 'load' });
+    const at = await page.evaluate(() => {
+      const box = (e) => { const { left, top, right, bottom, height } = e.getBoundingClientRect(); return { left, top, right, bottom, height, middle: top + height / 2 }; };
+      const [git, coffee] = [...document.querySelectorAll('#sponsor [data-sponsor]')].map(box);
+      return { sun: box(document.querySelector('header img[src="/sprite/sun-face.png"], main img[src="/sprite/sun-face.png"]')), git, coffee };
+    });
+    if (at.sun.top < 0 || at.sun.left < 0 || at.sun.right > width) cut.push(`${width}: ${Math.round(at.sun.top)}`);
+    if (Math.abs(at.git.middle - at.coffee.middle) > 5 || at.git.right > at.coffee.left || at.coffee.right > width || at.git.height > 56) stacked.push(width);
+  }
+  ok(cut.length === 0, `the cover's sun is all on the screen at every width${cut.length ? `: cut off at ${cut.join(', ')}` : ''}`);
+  ok(stacked.length === 0, `Sponsor on GitHub and Buy me a coffee sit side by side at every width${stacked.length ? `: not at ${stacked.join(', ')}` : ''}`);
+  await page.close();
+}
+// Pointing at a sponsor button, or reaching it with Tab, brings the hearts or the steam out, clear of
+// the title; leaving puts them back. GitHub's mark is only ever moved, never tilted or resized.
+for (const width of [1440, 820, 390]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  const all = async (which, on) => page.waitForFunction(([which, on]) => {
+    const a = document.querySelector(`#sponsor [data-sponsor="${which}"]`);
+    return [...a.querySelectorAll('.fund-puff > *')].every((e) => getComputedStyle(e).opacity === on) && a.getAnimations({ subtree: true }).every((n) => !(n instanceof CSSTransition));
+  }, [which, on], { timeout: 4000 }).then(() => true, () => false);
+  const faults = [];
+  for (const which of ['github', 'coffee']) {
+    const button = page.locator(`#sponsor [data-sponsor="${which}"]`);
+    if (!(await all(which, '0'))) faults.push(`${which}: out before it's pointed at`);
+    await button.hover();
+    if (!(await all(which, '1'))) faults.push(`${which}: nothing comes out`);
+    const { hit, tilt } = await page.evaluate((which) => {
+      const title = document.createRange(); title.selectNodeContents(document.querySelector('#sponsor-title'));
+      const words = [...title.getClientRects()], puffs = [...document.querySelectorAll(`#sponsor [data-sponsor="${which}"] .fund-puff > *`)].map((e) => e.getBoundingClientRect());
+      const cat = document.querySelector('.fund-cat'), m = cat.getScreenCTM();
+      return { hit: puffs.some((p) => words.some((w) => p.left < w.right && p.right > w.left && p.top < w.bottom - w.height * 0.2 && p.bottom > w.top)), tilt: Math.abs(m.b) + Math.abs(m.c) + Math.abs(m.a - m.d) };
+    }, which);
+    if (hit) faults.push(`${which}: over the title`);
+    if (tilt > 0.001) faults.push(`${which}: GitHub's mark is tilted or stretched`);
+    await page.mouse.move(2, 2);
+    if (!(await all(which, '0'))) faults.push(`${which}: stays out`);
+    if (which === 'github') { await page.locator('#sponsor-title').evaluate((e) => { e.tabIndex = -1; e.focus(); }); await page.keyboard.press('Tab'); if (!(await all(which, '1'))) faults.push('github: nothing comes out with Tab'); await page.evaluate(() => document.activeElement.blur()); }
+  }
+  ok(faults.length === 0, `the sponsor buttons answer to being pointed at, at ${width}${faults.length ? `: ${faults.join(', ')}` : ''}`);
+  await page.close();
+}
+// The testimonials turn like pages, round and round, and the black thread behind them never breaks:
+// it leaves each page at the height it comes into the next, and never rests on the title.
+for (const [width, reducedMotion] of [[1440, 'no-preference'], [530, 'no-preference'], [390, 'reduce']]) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.querySelector('#testimonials').scrollIntoView({ behavior: 'instant' }));
+  const at = async (n) => page.waitForFunction((n) => {
+    const all = [...document.querySelectorAll('[data-voices-page]')], here = all.filter((e) => !e.inert);
+    return here.length === 1 && all.indexOf(here[0]) === n - 1 && Math.abs(here[0].getBoundingClientRect().left) < 1 && document.querySelector('[data-voices-now]').textContent === String(n);
+  }, n, { timeout: 4000 }).then(() => n, () => 0);
+  const next = page.locator('[data-voices-turn="1"]'), went = [await at(1)];
+  for (const n of [2, 3, 4, 1]) {
+    await next.click();
+    went.push(await at(n));
+  }
+  await page.keyboard.press('ArrowLeft');
+  went.push(await at(4));
+  ok(went.join() === '1,2,3,4,1,4', `${width}: the testimonials turn on, round to the first, and back (${went.join(', ')})`);
+  const joined = await page.waitForFunction(() => {
+    const canvases = [...document.querySelectorAll('[data-voices-sheet] canvas')];
+    if (canvases.length !== 4) return false;
+    const edges = canvases.map((c) => {
+      const inked = (x) => { const d = c.getContext('2d').getImageData(x, 0, 1, c.height).data, y = []; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) y.push(((i >> 2) / c.height) * c.clientHeight); return [y[0], y.at(-1)]; };
+      return [inked(2), inked(c.width - 3)];
+    });
+    return edges.every(([, out], i) => { const into = edges[(i + 1) % 4][0]; return out[0] != null && into[0] != null && Math.abs(out[0] - into[0]) < 9 && Math.abs(out[1] - into[1]) < 9; });
+  }, null, { timeout: 5000 }).then(() => true, () => false);
+  ok(joined, `${width}: the thread runs on from page to page, and from the last into the first`);
+  const over = await page.evaluate(() => {
+    const words = [...document.querySelectorAll('#testimonials-title > *')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }), s = document.querySelector('#testimonials').getBoundingClientRect();
+    return [...document.querySelectorAll('[data-voices-sheet] canvas')].map((c) => {
+      const k = c.width / c.clientWidth, g = c.getContext('2d');
+      return words.reduce((sum, b) => { const d = g.getImageData((b.left - s.left) * k, (b.top - s.top + b.height * 0.2) * k, b.width * k, b.height * 0.6 * k).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 60; return sum + n; }, 0);
+    });
+  });
+  ok(over.every((n) => n < 60), `${width}: and never lies over the title (${over.join(', ')})`);
+  await page.close();
+}
+// The menu stays on the screen all the way down, on every kind of page, and the download page has
+// the site's own menu and foot.
+for (const at of ['', 'download/', 'guides/', 'tools/grammar-privacy-checker/']) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  await page.goto(url + at, { waitUntil: 'load' });
+  const menu = await page.evaluate(async () => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const gone = [], end = document.documentElement.scrollHeight - innerHeight;
+    for (const part of [0, 0.1, 0.35, 0.6, 0.85, 1]) {
+      scrollTo(0, end * part);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const link = [...document.querySelectorAll('[data-site-bar] a')].filter((a) => a.getClientRects().length).at(-1);
+      const b = link?.getBoundingClientRect();
+      if (!b || b.top < 0 || b.bottom > 70 || !link.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) gone.push(part);
+    }
+    return { gone, foot: !!document.querySelector('footer nav a') };
+  });
+  ok(menu.gone.length === 0 && menu.foot, `/${at} keeps its menu on the screen all the way down, and has the foot${menu.gone.length ? ` (gone at ${menu.gone.join(', ')})` : ''}`);
+  await page.close();
+}
+
 // How it works ends each app's turn as the app (and the cover) do (Done.tsx): the panel goes at
 // once, the front fall lands on the box's edge as a stamp with a tick, Iris's note says
 // "replaced", Undo with ⌘Z, the flower sinks, and nothing of it is left when the next app comes.
@@ -858,7 +966,8 @@ for (const reduce of [false, true]) {
   const phone = await ctx.newPage();
   await phone.goto(at, { waitUntil: 'load' });
   ok((await shown(phone, 'a[href$=".zip"], a[href$=".exe"]')).length === 0, 'on a phone no link hands it a Mac or Windows file');
-  ok((await phone.getByRole('link', { name: 'Send to my computer' }).count()) === 1, 'but Send to my computer');
+  const sends = await phone.getByRole('link', { name: 'Send to my computer' }).evaluateAll((all) => all.map((e) => (e.closest('footer') ? 'foot' : 'page')).join());
+  ok(sends === 'page,foot', `but Send to my computer, once on the page and once at the foot (${sends})`);
   await ctx.close();
 }
 

@@ -1,6 +1,6 @@
 // Shared static chrome for Iris's non-landing content pages (guide articles, /guides/ hub,
 // and /tools/grammar-privacy-checker/): torn paper sheet, clean single-row masthead with active
-// marker swipe, and a calm, zero-animation riso back-cover footer holding the landing footer's
+// marker swipe that stays on the screen, and a calm, zero-animation riso back-cover footer holding the landing footer's
 // finished day frame still.
 import * as stylex from '@stylexjs/stylex';
 import type React from 'react';
@@ -9,7 +9,7 @@ import { links } from './content';
 import { FootCard, FootScene, GUIDE_FEATURED_SLUGS, TOOL_FEATURED_SLUGS, type FootLinkGroup } from './Footer';
 import { guides } from './guides';
 import { StarLink, Wordmark } from './parts';
-import { blotMask, dipPenStyle, Printed, ribbonMask, seedOf } from './pen';
+import { blotMask, dipPenStyle, PenRule, Printed, ribbonMask, seedOf } from './pen';
 import { ink, tex } from './tokens.stylex';
 
 const MOBILE = '@media (max-width: 760px)';
@@ -23,7 +23,7 @@ export const TORN_FOOT_MOBILE =
   'polygon(0 0, 100% 0, 100% calc(100% - 3px), 79% calc(100% - 8px), 52% calc(100% - 1px), 30% calc(100% - 7px), 14% calc(100% - 4px), 0 calc(100% - 9px))';
 
 export type SheetEdge = 'paper' | 'green' | 'pink';
-export type ContentPageKind = 'hub' | 'guide' | 'tool';
+export type ContentPageKind = 'hub' | 'guide' | 'tool' | 'download';
 
 const guideMeta = (slug: string) => {
   const g = guides.find((item) => item.slug === slug);
@@ -97,6 +97,8 @@ const c = stylex.create({
     paddingTop: { default: 24, [MOBILE]: 18 },
     zIndex: 2,
   },
+  // The row's own height: 24 or 18 above the wordmark's 34 or 30.
+  menuPlace: { display: 'block', height: { default: 61, [MOBILE]: 48 } },
   home: {
     display: 'inline-flex',
     flex: 'none',
@@ -162,14 +164,18 @@ const c = stylex.create({
   },
 });
 
-/** Paper sheet with the landing page's hand-torn bottom edge and two-layer cast shadow. */
-export function ContentSheet({ edge, children }: { edge: SheetEdge; children: ReactNode }) {
+/** Paper sheet with the landing page's hand-torn bottom edge and two-layer cast shadow. It leaves the
+ *  menu its place at the top, unless `under` is off and the page's own picture runs up behind it. */
+export function ContentSheet({ edge, under = true, children }: { edge: SheetEdge; under?: boolean; children: ReactNode }) {
   return (
     <div {...stylex.props(tornEdge.wrap)}>
       <div aria-hidden {...stylex.props(tornEdge.shadow)}>
         <div {...stylex.props(tornEdge.fill, tornEdge[edge])} />
       </div>
-      <div {...stylex.props(tornEdge.sheet, tornEdge.clip)}>{children}</div>
+      <div {...stylex.props(tornEdge.sheet, tornEdge.clip)}>
+        {under && <span aria-hidden {...stylex.props(c.menuPlace)} />}
+        {children}
+      </div>
     </div>
   );
 }
@@ -236,7 +242,21 @@ function NavItem({
   );
 }
 
-/** Shared masthead across all 20 content pages: single-row on mobile, baseline-locked Nib & Pool states. */
+/** What every page's menu sits in: pinned to the top of the screen, clear until the page moves, then
+ *  on a strip of paper with a pen line under it (global.css, [data-site-bar]). `phone="leaves"`: on
+ *  phones it scrolls away with the page, where something else takes over (the landing's jump bar). */
+export function SiteBar({ phone, children }: { phone?: 'leaves'; children: ReactNode }) {
+  return (
+    <div data-site-bar="" data-phone={phone}>
+      <span aria-hidden data-bar-paper>
+        <PenRule seed={23} color="rgb(42 26 22 / 0.28)" />
+      </span>
+      <div data-bar-row>{children}</div>
+    </div>
+  );
+}
+
+/** Shared masthead across all the content pages and the download page: single-row on mobile, baseline-locked Nib & Pool states. */
 export function ContentHeader({ current }: { current: ContentPageKind }) {
   const privacyLabel = (
     <>
@@ -245,6 +265,7 @@ export function ContentHeader({ current }: { current: ContentPageKind }) {
     </>
   );
   return (
+    <SiteBar>
     <header {...stylex.props(c.wrap, c.masthead)}>
       <a href="/" aria-label="Iris home" {...stylex.props(c.home)}>
         <Wordmark size="1em" />
@@ -269,6 +290,7 @@ export function ContentHeader({ current }: { current: ContentPageKind }) {
         </span>
       </nav>
     </header>
+    </SiteBar>
   );
 }
 

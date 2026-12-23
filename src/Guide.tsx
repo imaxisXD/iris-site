@@ -348,8 +348,8 @@ export function GuidePage({ guide }: { guide: Guide }) {
   const seed = seedOf(guide.slug);
   return (
     <>
+      <ContentHeader current="guide" />
       <ContentSheet edge="paper">
-        <ContentHeader current="guide" />
         <main>
           <div {...stylex.props(g.cover)}>
             <span {...stylex.props(g.ghost)}>
@@ -498,8 +498,8 @@ export function GuidesHubPage() {
 
   return (
     <>
+      <ContentHeader current="hub" />
       <ContentSheet edge={edge}>
-        <ContentHeader current="hub" />
         <main>
           <div {...stylex.props(g.cover)}>
             <span {...stylex.props(g.ghost)}>

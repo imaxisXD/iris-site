@@ -220,12 +220,12 @@ const SUN = {
   size: 162,                        // before its plane's scale: as big as the foot's sun
   halo: { color: 'rgb(170 200 240)', reach: '-55%', ink: 0.16 },   // the foot's soft pale-blue halo, at its daytime strength
   // Its centre: on top, high above the flower in the open sky beside the headline, the highest
-  // thing in the garden. On a phone it stays up in the sky too: above the panel's top right
-  // corner, beside the keys and "in any text box", and all of it on the screen (it's 50px
-  // across there, so 40px in from the edge keeps its rays clear of it).
+  // thing in the garden. On a phone it's in the cover's own corner, level with the logo and
+  // above the headline: 50px across, all of it on the screen however the words above the garden
+  // wrap (they move the garden by up to 20px).
   wide:   ['57.6cqw', '-54.8cqw'],
   narrow: ['57.6cqw', '-55cqw'],                                                            // under 1024px
-  phone:  ['calc(100cqw - 46px)', '-242cqw'],                                               // 760px and under
+  phone:  ['calc(100cqw - 46px)', '-216cqw'],                                               // 760px and under
   notchMs: 375,                     // the rays move a sixteenth of a turn at a time
   beam: 1.2, beamMs: [150, 350],    // the rays as the garden wakes
   cheer: 1.28, cheerMs: [150, 450], // and at Return

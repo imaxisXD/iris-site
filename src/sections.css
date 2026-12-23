@@ -5,13 +5,12 @@
    keyframe starts with its section's name (doo- for what they share), so nothing reaches the rest
    of the site. Only transform and opacity ever move. */
 
-@font-face { font-family: 'Nothing You Could Do'; src: url(/fonts/hand.woff2) format('woff2'); font-display: swap; }
-
 /* ── What they share ─────────────────────────────────────────────────────────────────── */
 .doo {
   --ink: rgb(42 26 22);
   --brush: 'Caveat Brush', 'Marker Felt', cursive;
   --out: cubic-bezier(.23, 1, .32, 1);
+  --spring: cubic-bezier(.34, 1.45, .64, 1);
   --lift: drop-shadow(0 1px 1px rgb(42 26 22 / .14)) drop-shadow(0 12px 13px rgb(42 26 22 / .24));
   position: relative;
   overflow: clip;
@@ -31,13 +30,6 @@
 .doo-btn > span:last-child { display: flex; gap: 10px; align-items: center; }
 .doo-btn:active { transform: scale(.97); }
 
-/* The red pen, as in About's journal. */
-.doo-pen { position: relative; white-space: nowrap; }
-.doo-pen svg { position: absolute; pointer-events: none; overflow: visible; max-width: none; }
-.doo-pen path { fill: none; stroke: rgb(217 67 46); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.doo-pen-ring svg { left: -17px; top: -3px; width: calc(100% + 36px); height: calc(100% + 9px); }
-.doo-pen-line svg { left: -3px; bottom: -7px; width: calc(100% + 10px); height: 13px; }
-
 /* The butterflies, held by their middle. */
 .doo-fly { position: absolute; left: -59px; top: -48px; width: 118px; height: 96px; }
 .doo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
@@ -46,29 +38,44 @@
 @keyframes doo-flap { to { transform: scaleX(.3); } }
 @keyframes doo-rest { 0%, 35% { transform: none; } to { transform: scaleX(.42); } }
 
-/* The garden along a plate's foot: one ink, a shade off the plate (--plant), so it never fights
-   the words. A strip 1720 × 400 that joins up with itself; --at slides it, so no two match. */
-.doo-garden { --tall: 340px; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--tall); pointer-events: none; background: var(--plant); -webkit-mask: url(/art/doodles/garden.webp) var(--at, 0) 100% / auto 100% repeat-x; mask: url(/art/doodles/garden.webp) var(--at, 0) 100% / auto 100% repeat-x; }
-@media (max-width: 760px) {
-  .doo-garden { --tall: 190px; -webkit-mask-image: url(/art/doodles/garden-s.webp); mask-image: url(/art/doodles/garden-s.webp); }
-}
-.doo-garden[data-held] { background: none; -webkit-mask-image: none; mask-image: none; }
-
 /* ── Testimonials ────────────────────────────────────────────────────────────────────── */
-.voices { padding: 92px 0 110px; background-color: rgb(250 206 104); }
-/* Mirrored, so the tallest leans in from the edge. It stands on the section's foot, whatever its height. */
-.voices { --plant: rgb(241 186 78); }
-.doo .voices-irises { position: absolute; z-index: 0; right: calc(50% - 790px); bottom: -46px; width: 800px; max-width: none; transform: scaleX(-1); pointer-events: none; }
-.voices-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; position: relative; z-index: 1; }
-.voices-head h2 { flex: none; }
-.voices-head > div { flex: 0 1 38ch; min-width: 0; }
-.voices-label { font: 400 34px/1.1 var(--brush); margin-bottom: 8px; }
-.voices-marks { position: absolute; width: 142px; left: calc(clamp(20px, 5vw, 72px) - 44px); bottom: 46px; rotate: -9deg; z-index: 0; }
-.voices-board { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 46px 30px; margin-top: 66px; align-items: start; position: relative; z-index: 1; }
+/* One long wall of pages, a page to a screen. The wall (the marks and the thread) and the cards
+   slide together. Until the script turns it, and without it, the pages are one under another. */
+.voices { padding: 108px 0 54px; background-color: rgb(250 206 104); }
+.voices-wall, .voices-sheet, .voices-sheet canvas { position: absolute; inset: 0; pointer-events: none; }
+.voices-sheet canvas { width: 100%; height: 100%; image-rendering: auto; }
+.voices-sheet:not(:first-child) { display: none; }
+.voices-title { z-index: 2; width: fit-content; min-width: min(100%, 1280px); pointer-events: none; }
+/* While a page slides by, the thread passes under the title: a rim of the wall's own yellow keeps the
+   letters clear of it, and can't be seen otherwise. */
+.voices-title > * { text-shadow: 0 0 2px rgb(250 206 104), 3px 0 2px rgb(250 206 104), -3px 0 2px rgb(250 206 104), 0 3px 2px rgb(250 206 104), 0 -3px 2px rgb(250 206 104), 3px 3px 3px rgb(250 206 104), -3px 3px 3px rgb(250 206 104), 3px -3px 3px rgb(250 206 104), -3px -3px 3px rgb(250 206 104); }
+.voices-stage { position: relative; z-index: 1; display: grid; gap: 48px; margin-top: 60px; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.voices-stage[data-dragging] { cursor: grabbing; }
+.voices-page { min-width: 0; }
+.voices-turns { display: none; }
+:root[data-os] .voices-page { grid-area: 1 / 1; }
+:root[data-os] .voices-page:nth-child(n + 2) { transform: translateX(100%); }
+:root[data-os] .voices-sheet { display: block; }
+:root[data-os] .voices-sheet:nth-child(n + 2) { transform: translateX(100%); }
+:root[data-os] .voices-turns { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 34px; }
+
+/* The marks: an editor's, written with a dry brush as big as the wall and rubbed while they were
+   wet. Big pictures, so they wait until the section is near. */
+.voices-mark { position: absolute; }
+.voices-mark > [data-pm] { image-rendering: auto; }
+:root[data-os] .voices[data-held] .voices-mark { display: none; }
+.voices-mark-swap { width: 1080px; aspect-ratio: 1375 / 700; left: -300px; top: 40%; rotate: -14deg; }
+.voices-mark-yes { width: 760px; aspect-ratio: 900 / 775; right: -130px; bottom: -170px; rotate: 6deg; }
+.voices-mark-caret { width: 620px; aspect-ratio: 950 / 875; right: 5%; bottom: -150px; rotate: -6deg; }
+.voices-sheet:nth-child(3) .voices-mark-swap { left: auto; right: -140px; top: 49%; rotate: 176deg; }
+.voices-sheet:nth-child(4) .voices-mark-yes { right: auto; left: -60px; bottom: -120px; }
+.voices-sheet:nth-child(4) .voices-mark-swap { left: auto; right: -260px; top: 46%; rotate: 8deg; }
+
+.voices-board { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px 30px; align-items: start; }
 .voices-scrap { position: relative; filter: drop-shadow(0 1px 1px rgb(42 26 22 / .16)) drop-shadow(0 10px 11px rgb(42 26 22 / .24)); transition: translate .22s var(--out); }
-.voices-scrap a { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.voices-scrap a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-.voices-paper { display: grid; gap: 14px; padding: 24px 26px 20px; background: rgb(255 252 249); clip-path: polygon(.4% 1.2%, 99.7% 0, 99.2% 99%, 0 99.8%); font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); }
+.voices-scrap a { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; }
+.voices-scrap a:focus-visible, .voices-turn:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.voices-paper { position: relative; display: grid; gap: 14px; padding: 24px 26px 20px; background: rgb(255 252 249) url(/tex/paper.png) 0 0 / 64px; clip-path: var(--cut); font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--ink); }
 .voices-top { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .voices-face { flex: none; width: 68px; display: grid; place-items: center; }
 .voices-face img { width: 100%; }
@@ -79,136 +86,198 @@
 .voices-tag > [data-pm] { z-index: -1; inset: -.3em -.25em; }
 .voices-tag svg { width: 1.05em; height: 1.05em; overflow: visible; }
 .voices-tag path { fill: rgb(255 252 249); stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
-.voices-said { font-size: 25px; line-height: 1.42; letter-spacing: -.008em; }
+.voices-said { font-size: 27px; line-height: 1.42; letter-spacing: -.008em; text-wrap: balance; }
 .voices-said mark { color: inherit; background-color: transparent; background-size: 100% 100%; background-repeat: no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .04em .16em; margin: 0 -.1em; }
 .voices-read { justify-self: start; font-size: 13.5px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: rgb(42 26 22 / .45); transition: text-decoration-color .16s; }
-.voices-scrap-1 { grid-column: 1 / 9; }
-.voices-scrap-1 .voices-paper { padding: 30px 34px 24px; }
-.voices-scrap-1 .voices-top { font-size: 17px; }
-.voices-scrap-1 .voices-face { width: 92px; }
-.voices-scrap-1 .voices-tag { font-size: 16px; }
-.voices-scrap-1 .voices-said { font-size: 38px; line-height: 1.36; }
-.voices-scrap-2 { grid-column: 1 / 7; }
-.voices-scrap-3 { grid-column: 7 / 13; margin-top: 14px; }
-.voices-scrap-4 { grid-column: 2 / 7; }
-.voices-scrap-5 { grid-column: 7 / 12; margin-top: -6px; }
+.voices-lead .voices-paper { padding: 30px 34px 24px; }
+.voices-lead .voices-top { font-size: 17px; }
+.voices-lead .voices-face { width: 92px; }
+.voices-lead .voices-tag { font-size: 16px; }
+.voices-lead .voices-said { font-size: 38px; line-height: 1.36; }
+/* The first card high on one side, the second low on the other; the thread loops where there's room. */
+@media (min-width: 761px) {
+  .voices-board-1 .voices-lead { grid-column: 1 / 9; }
+  .voices-board-2 .voices-lead { grid-column: 5 / 13; }
+  .voices-board-4 .voices-lead { grid-column: 1 / 8; }
+  .voices-scrap + .voices-scrap { grid-column: 7 / 13; }
+  .voices-board-2 .voices-scrap + .voices-scrap { grid-column: 2 / 8; }
+  .voices-board-3 .voices-scrap:first-child { grid-column: 1 / 7; }
+  .voices-board-3 .voices-scrap + .voices-lead { grid-column: 5 / 13; }
+}
+
+/* What turns the page: two scraps of the same paper. */
+.voices-turn { position: relative; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; filter: drop-shadow(0 1px 1px rgb(42 26 22 / .16)) drop-shadow(0 6px 7px rgb(42 26 22 / .22)); transition: transform .16s var(--out); -webkit-tap-highlight-color: transparent; }
+.voices-turn-paper { display: grid; place-items: center; width: 84px; height: 56px; background: rgb(255 252 249) url(/tex/paper.png) 0 0 / 64px; clip-path: var(--cut); }
+.voices-turn svg { overflow: visible; transition: translate .2s var(--out); }
+.voices-turn path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.voices-turn:active { transform: scale(.95); }
+.voices-turns p { margin: 0; min-width: 5ch; text-align: center; font-size: 15px; font-weight: 560; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) {
   .voices-scrap:hover { translate: 0 -6px; }
   .voices-scrap:hover .voices-read { text-decoration-color: currentColor; }
+  .voices-turn:hover svg { translate: 4px 0; }
+  .voices-turn[data-voices-turn='-1']:hover svg { translate: -4px 0; }
+}
+@media (max-width: 1180px) {
+  .voices-mark-swap { width: 820px; }
+  .voices-mark-yes, .voices-mark-caret { width: 560px; }
 }
 @media (min-width: 761px) and (max-width: 1180px) {
-  .voices-board { gap: 40px 20px; }
-  .voices-marks { width: 84px; left: 12px; }
-  .voices-paper { position: relative; }
-  .voices-tag { position: absolute; right: 22px; bottom: 17px; }
+  .voices-board { gap: 36px 20px; }
+  .voices-tag, .voices-lead .voices-tag { position: absolute; right: 22px; bottom: 17px; }
 }
 @media (max-width: 760px) {
-  .voices { padding: 60px 0 408px; }
-  .doo .voices-irises { width: 330px; right: -34px; bottom: -16px; }
-  .voices-head { flex-direction: column; align-items: flex-start; }
-  .voices-head > div { flex: none; }
-  .voices-marks { width: 104px; left: 26px; bottom: -150px; }
-  .voices-board { grid-template-columns: minmax(0, 1fr); gap: 42px; margin-top: 62px; }
-  .voices-scrap { grid-column: 1; margin-top: 0; }
-  .voices-paper, .voices-scrap-1 .voices-paper { padding: 24px 20px 18px; }
-  .voices-paper { position: relative; }
-  .voices-face, .voices-scrap-1 .voices-face { width: 62px; }
-  .voices-tag, .voices-scrap-1 .voices-tag { position: absolute; right: 18px; bottom: 15px; font-size: 13px; }
-  .voices-scrap-1 .voices-top { font-size: 15px; }
+  .voices { padding: 104px 0 52px; }
+  .voices-stage { margin-top: 58px; }
+  .voices-board { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .voices-paper, .voices-lead .voices-paper { padding: 24px 20px 18px; }
+  .voices-face, .voices-lead .voices-face { width: 62px; }
+  .voices-tag, .voices-lead .voices-tag { position: absolute; right: 18px; bottom: 15px; font-size: 13px; }
+  .voices-lead .voices-top { font-size: 15px; }
   .voices-said { font-size: 23px; }
-  .voices-scrap-1 .voices-said { font-size: 27px; }
+  .voices-lead .voices-said { font-size: 27px; }
+  :root[data-os] .voices-turns { margin-top: 38px; }
+  .voices-mark-swap { width: 640px; left: -250px; top: 30%; }
+  .voices-mark-yes { width: 420px; right: -120px; bottom: -40px; }
+  .voices-sheet:nth-child(3) .voices-mark-swap { right: -330px; top: -30px; rotate: -8deg; }
+  .voices-mark-caret { width: 380px; right: -60px; bottom: -60px; }
 }
 
 /* ── Sponsor ─────────────────────────────────────────────────────────────────────────── */
 /* Pistachio: across the colour wheel from the note's pink and from the plum sky below it, and
    yellower than the questions' mint. Never orange here: beside the pink, the two fight. */
-.fund { padding: 76px 0 116px; background-color: rgb(190 205 138); }
-.fund { --plant: rgb(168 188 110); --at: -420px; }
-.fund > .doo-garden { --tall: 290px; }
-.fund-grid { display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 56px; align-items: end; }
-/* The scene is a fixed 460 × 680, its pieces placed on it by hand; thanks-client.ts flies in the same numbers. */
-.fund-scene { position: relative; width: 460px; height: 680px; }
-.fund-scene img { max-width: none; }
-.fund-ground { position: absolute; left: 34px; bottom: -8px; width: 400px; height: 44px; opacity: .26; }
-.fund-jar { position: absolute; left: 52px; bottom: 8px; width: 356px; height: 423px; transform-origin: 50% 100%; }
-.fund-glass { position: absolute; inset: 0; width: 356px; }
-.fund-stem-in, .fund-above { position: absolute; left: 0; top: -143px; width: 350px; }
-.doo .fund-stem-in, .fund-above { height: 560px; }
-.fund-stem-in { clip-path: inset(212px 0 0 0); transform-origin: 204px 212px; transform: translateX(9px) scaleX(1.1); }
-.fund-above { transform-origin: 200px 214px; animation: fund-sway 3.4s ease-in-out infinite alternate; }
-.fund-above > img { width: 350px; clip-path: inset(0 0 346px 0); }
-.fund-head, .fund-nod, .fund-bloom, .fund-breathe { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.fund-head { left: 127px; top: 14px; scale: .94; rotate: -6deg; }
-.fund-head i { position: absolute; display: block; image-rendering: auto; background-image: url(/art/doodles/bloom.webp); background-size: 420px 426px; }
-.fund-nod { animation: fund-nod 3.4s ease-in-out -.9s infinite alternate; }
-.fund-breathe { animation: fund-breathe 2.6s ease-in-out calc(var(--i) * -.37s) infinite alternate; }
-@keyframes fund-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
-@keyframes fund-nod { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
-@keyframes fund-breathe { from { transform: rotate(-1.7deg); } to { transform: rotate(1.7deg); } }
-.fund-coins { position: absolute; inset: 0; }
-.fund-coin { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; will-change: transform; }
-.doo .fund-coin img { position: absolute; inset: 0; margin: auto; height: 52px; width: auto; opacity: 0; }
-.fund-splash { position: absolute; top: 284px; width: 88px; margin-left: -32px; opacity: 0; transform-origin: 50% 100%; }
-.fund-splash img { width: 88px; }
-.fund-flier { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; transform: translate(372px, 268px) rotate(16deg); }
-.fund-held { position: absolute; left: -27px; top: 22px; width: 54px; opacity: 0; }
-.fund-held img { width: 54px; }
-
-.fund-words { display: grid; gap: 26px; justify-items: start; padding-bottom: 4px; }
-.fund-note { position: relative; rotate: .7deg; filter: var(--lift); }
-/* Pink ruled paper with a red margin: the page of the app's About journal. --r is one ruled line. */
-.fund-page {
-  --r: 38px;
-  position: relative;
-  padding: calc(var(--r) + 7px) 24px 34px 78px;
-  color: var(--ink);
-  font: 400 25px/var(--r) 'Nothing You Could Do', 'Mansalva', cursive;
-  -webkit-text-stroke: .85px currentColor;
+.fund { padding: 84px 0 104px; background-color: rgb(190 205 138); }
+.fund-grid { display: grid; grid-template: 'title ask' auto 'book book' auto / max-content minmax(0, 1fr); gap: 44px 40px; align-items: end; }
+.fund-title { grid-area: title; }
+.fund-ask { grid-area: ask; justify-self: end; display: grid; gap: 14px; justify-items: start; }
+.fund-book { grid-area: book; position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 15px 14px 17px; image-rendering: auto; }
+/* The journal: blue leather, its corners worn, and the edges of the pages underneath. */
+.fund-cover { position: absolute; inset: 0; border-radius: 11px 12px 13px 10px; background: url(/art/doodles/leather.webp) 0 0 / 96px; box-shadow: inset 0 0 0 1px rgb(16 24 74 / .6), inset 0 2px 2px rgb(255 255 255 / .16), 0 2px 3px rgb(42 26 22 / .3), 0 26px 34px -8px rgb(42 26 22 / .42); }
+.fund-cover::after { content: ''; position: absolute; inset: 12px 9px 11px; border-radius: 3px; background: repeating-linear-gradient(90deg, rgb(226 219 203) 0 1.5px, rgb(184 176 160) 1.5px 2.5px); }
+.fund-leaf { position: relative; z-index: 1; }
+.fund-lift { position: absolute; inset: 0; }
+/* Graph paper, and the note on it: silver gel pen on a black sheet torn out and laid in. */
+.fund-leaf-note .fund-lift, .fund-leaf-jar .fund-paper {
   background:
-    linear-gradient(90deg, transparent 57px, rgb(217 67 46 / .42) 57px 58.5px, transparent 58.5px 62px, rgb(217 67 46 / .42) 62px 63.5px, transparent 63.5px),
-    repeating-linear-gradient(transparent 0 calc(var(--r) - 1.5px), rgb(96 132 206 / .5) calc(var(--r) - 1.5px) var(--r)) 0 -1px,
+    linear-gradient(90deg, rgb(96 116 206 / .34) 1px, transparent 0) 17px 0 / 88px 88px,
+    linear-gradient(rgb(96 116 206 / .34) 1px, transparent 0) 0 21px / 88px 88px,
+    linear-gradient(90deg, rgb(96 116 206 / .15) 1px, transparent 0) 17px 0 / 22px 22px,
+    linear-gradient(rgb(96 116 206 / .15) 1px, transparent 0) 0 21px / 22px 22px,
     url(/tex/paper.png) 0 0 / 64px,
-    rgb(247 211 221);
-  background-blend-mode: normal, normal, multiply, normal;
+    rgb(240 235 221);
+  background-blend-mode: normal, normal, normal, normal, multiply, normal;
 }
-.fund-page .fund-hello { font-size: 35px; }
-.fund-page ul { list-style: none; margin: 0 0 var(--r); padding: 0; }
-.fund-page li { position: relative; padding-left: 30px; }
-.fund-page li::before { content: '✻'; position: absolute; left: 2px; color: rgb(217 67 46); font-family: var(--brush); -webkit-text-stroke: 0; }
-.fund-page .fund-bye { padding-right: 150px; }
-.fund-signed { position: absolute; right: 26px; bottom: 14px; width: 172px; rotate: -3deg; mix-blend-mode: multiply; }
-.fund-give { display: flex; gap: 16px 26px; flex-wrap: wrap; align-items: center; }
-.fund-coffee { display: inline-flex; align-items: center; gap: 12px; padding: 10px 40px 10px 24px; }
-.fund-coffee > [data-pm] { inset: -14px -10px; }
-.fund-coffee > span:last-child { font: 400 25px/1.1 var(--brush); }
-.fund-cup { width: 40px; margin: -18px 0 -8px; rotate: -7deg; transform-origin: 50% 100%; transition: transform .22s var(--out); }
-.fund-small { font-size: 12.5px; margin-top: -10px; }
-@media (hover: hover) and (pointer: fine) {
-  .fund-coffee:hover .fund-cup { transform: translateY(-4px) rotate(9deg); }
+.fund-paper { position: absolute; inset: 0; }
+.fund-leaf-note .fund-paper { inset: 2.6% 3.6%; background: url(/tex/ink-dark.png) 0 0 / 210px, rgb(27 24 27); }
+/* The fold: each page falls away into the spine. */
+.fund-book .fund-lift::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, rgb(42 26 22 / .42), rgb(42 26 22 / .16) 2.5%, rgb(42 26 22 / .05) 9%, transparent 16%); mix-blend-mode: multiply; }
+.fund-book .fund-leaf-note .fund-lift::after { transform: scaleX(-1); }
+.fund-leaf picture { display: contents; }
+.doo .fund-written { position: relative; width: 100%; padding: 2.6% 3.6%; }
+/* A tree outside the window, as it falls on the journal in the app. */
+.fund-shade { position: absolute; z-index: 2; inset: 15px 14px 17px; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; opacity: .42; }
+.fund-shade::before { content: ''; position: absolute; inset: -8%; background: url(/art/doodles/leaf-shade.webp) center / 100% 100%; animation: fund-shade 9s ease-in-out infinite alternate; }
+@keyframes fund-shade { from { transform: translate(-1.2%, -.6%) rotate(-.7deg); } to { transform: translate(1.2%, .8%) rotate(.8deg); } }
+
+/* The jar's own 340 × 665; everything in it is placed by that, and `zoom` fits it to its page. */
+.fund-leaf-jar { order: -1; display: grid; justify-items: center; align-items: center; }
+.fund-scene { position: relative; width: 340px; height: 665px; margin-left: -34px; }
+.fund-scene img { max-width: none; }
+.fund-jar { position: absolute; inset: 0; transform-origin: 60% 97.5%; }
+.fund-jar > img, .fund-bloom > img { position: absolute; left: 0; top: 0; width: 340px; }
+.doo .fund-jar .fund-word { left: 122px; top: 445px; width: 176px; rotate: -13.5deg; }
+.fund-sway { position: absolute; inset: 0; transform-origin: 62.6% 48.9%; animation: fund-sway 3.4s ease-in-out infinite alternate; }
+.fund-bloom { position: absolute; inset: 0; transform-origin: 62.6% 48.9%; }
+@keyframes fund-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+.fund-coins { position: absolute; inset: 0; }
+.fund-coin { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; will-change: transform; }
+.doo .fund-coin img { position: absolute; inset: 0; margin: auto; height: 46px; width: auto; opacity: 0; }
+.fund-splash { position: absolute; top: 520px; width: 82px; margin-left: -41px; opacity: 0; transform-origin: 50% 100%; }
+.fund-splash img { width: 82px; }
+.fund-flier { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; transform: translate(98px, 306px) rotate(-14deg); }
+.fund-held { position: absolute; left: -23px; top: 24px; width: 46px; opacity: 0; }
+.fund-held img { width: 46px; }
+
+.fund-give > a { flex: none; white-space: nowrap; }
+.fund-give { position: relative; z-index: 0; display: flex; gap: 14px clamp(8px, 2.4vw, 26px); align-items: center; }
+/* The light round each: close in, a loose stroke of it (blush for GitHub's heart, cream round the
+   yellow); past that a wide one that's always pale, since pink fading straight into the green goes
+   muddy. Both are printed with the plate's own grain and stay under the words beneath them. The wide
+   one breathes. */
+.fund-give > a { --close: 255 205 221; --wide: 255 244 214; }
+.fund-give > .fund-coffee { --close: 255 253 232; --wide: 255 243 128; }
+.fund-give > a::before, .fund-give > a::after { content: ''; position: absolute; pointer-events: none; background: url(/tex/ink.png) 0 0 / 210px, rgb(var(--light)); -webkit-mask: var(--fade) 0 0 / 100% 100%; mask: var(--fade) 0 0 / 100% 100%; }
+.fund-give > a::before { inset: -29px -32px; z-index: -4; transform: scale(calc(1 + var(--on) * .05), calc(1 + var(--on) * .14)); transition: transform .22s var(--out); --light: var(--close); --fade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-40%25' width='140%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M24,38C40,22 92,27 140,22C190,18 246,20 270,33C286,44 283,66 268,79C240,92 196,84 150,89C104,94 58,92 33,82C14,72 12,50 24,38Z'/%3E%3C/svg%3E"); }
+.fund-give > a::after { inset: -52px -60px; z-index: -5; --light: var(--wide); --fade: radial-gradient(closest-side, #000 40%, rgb(0 0 0 / .66) 60%, rgb(0 0 0 / .22) 82%, transparent); animation: fund-glow 2.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.fund-give > .fund-coffee::after { animation-delay: -1.3s; }
+@keyframes fund-glow { from { opacity: .66; transform: scale(.95); } to { opacity: 1; transform: scale(1.06); } }
+/* A pair: a stroke of the brush, a thing stood on its left end taller than it is, brush lettering. */
+.fund-go { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 36px 10px 20px; }
+.fund-go > [data-pm], .fund-under { position: absolute; inset: -4px -6px; z-index: -1; }
+.fund-under { z-index: -2; transform: translate(calc(var(--on) * -4.5px), calc(var(--on) * -5px)); transition: transform .22s var(--out); }
+.fund-coffee > [data-pm], .fund-coffee > .fund-under { inset: -14px -10px; }
+.fund-go > span:last-child { font: 400 25px/1.1 var(--brush); }
+.fund-github { color: rgb(255 251 242); }
+.fund-github > .fund-under { transform: translate(calc(-2.5px - var(--on) * 2px), calc(-2px - var(--on) * 3px)); }
+.fund-prop { position: relative; flex: none; width: 42px; margin: -20px 0 -10px; transition: transform .28s var(--spring); }
+.fund-prop img, .fund-prop > svg { position: relative; display: block; width: 100%; height: auto; }
+.fund-coffee > .fund-prop { rotate: -5deg; transform: translateY(calc(var(--on) * -5px)) rotate(calc(var(--on) * 9deg)); transform-origin: 50% 100%; }
+.fund-github > .fund-prop { width: 58px; margin: -18px 0 -8px; transform: translateY(calc(var(--on) * -7px)); }
+/* What comes out: it waits behind the cat, or in the cup, and goes back in when you leave. */
+.fund-puff { position: absolute; pointer-events: none; }
+.fund-puff > * { position: absolute; opacity: var(--on); transition: transform .3s var(--spring), opacity .14s; }
+.fund-hearts { left: 50%; top: 0; }
+.fund-hearts > span { width: var(--w); aspect-ratio: 24 / 22; left: calc(var(--x) - var(--w) / 2); top: var(--y); rotate: var(--r); --back: calc(1 - var(--on)); transform: translate(calc(var(--back) * var(--x) * -.6), calc(var(--back) * 26px)) scale(calc(1 - var(--back) * .3)); }
+.fund-hearts > :nth-child(1) { --w: 24px; --x: 11px; --y: -27px; --r: 9deg; }
+.fund-hearts > :nth-child(2) { --w: 15px; --x: -13px; --y: -19px; --r: -16deg; transition-delay: .05s; }
+.fund-hearts > :nth-child(3) { --w: 11px; --x: 31px; --y: -12px; --r: 24deg; transition-delay: .09s; }
+.fund-hearts svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fund-steam { left: 5px; right: 1px; top: -31px; height: 31px; rotate: 5deg; }
+.fund-steam > svg { inset: 0; width: 100%; height: 100%; transform: translateY(calc((1 - var(--on)) * 16px)); transition-duration: .42s, .2s; transition-timing-function: var(--out), ease; }
+.fund-steam > :nth-child(1) { transition-delay: .07s; }
+.fund-steam > :nth-child(3) { transition-delay: .13s; }
+.fund-small { position: relative; z-index: 1; font-size: 12.5px; }
+/* --on is 1 while a button is pointed at, or reached with Tab; a finger's tap doesn't leave it on. */
+.fund-go { --on: 0; }
+.fund-go:focus-visible { --on: 1; }
+@media (hover: hover) and (pointer: fine) { .fund-go:hover { --on: 1; } }
+
+@media (max-width: 1279px) { .fund-book .fund-scene { zoom: .9; } }
+@media (max-width: 1120px) { .fund-book .fund-scene { zoom: .8; } }
+/* The note is written on narrower paper from here down, so its words keep their size. */
+@media (max-width: 1020px) {
+  .fund-grid { grid-template: 'title' auto 'ask' auto 'book' auto / minmax(0, 1fr); gap: 30px; }
+  .fund-ask { justify-self: start; margin-top: 12px; }
+  .fund-hearts { scale: .72; }
+  .fund-book { margin-top: 8px; }
+  .fund-book .fund-scene { zoom: .92; margin-left: -22px; }
 }
-/* Below this the jar and the note no longer fit side by side. */
-@media (max-width: 1239px) {
-  .fund-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; }
-}
-@media (max-width: 760px) {
-  .fund { padding: 24px 0 72px; }
-  .fund-grid { justify-items: stretch; gap: 26px; }
-  .fund-scene { zoom: .66; justify-self: center; }
-  .fund-page { --r: 33px; padding: calc(var(--r) + 5px) 8px 92px 46px; font-size: 18px; -webkit-text-stroke-width: .7px; background-position: -24px 0, 0 -1px, 0 0, 0 0; }
-  .fund-page .fund-hello { font-size: 27px; }
-  .fund-page ul { margin-bottom: 0; }
-  .fund-page li { padding-left: 24px; }
-  .fund-page p, .fund-page li { text-wrap: balance; }
-  .fund-page .doo-pen-ring svg { left: -11px; width: calc(100% + 23px); }
-  .fund-page .fund-bye { padding-right: 0; }
-  .fund-signed { width: 140px; right: 14px; }
-  .fund-coffee { margin-left: 8px; }
+@media (max-width: 800px) { .fund-book .fund-scene { zoom: .78; } }
+/* On a phone the journal is held upright: one long page, the jar at its head and the note under it. The
+   jar's part is five of the paper's big squares tall, so the lines run on from one to the other. */
+@media (max-width: 660px) {
+  .fund { padding: 58px 0 70px; }
+  .fund-grid { gap: 26px; }
+  .fund-book { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 480px; margin: 6px auto 0; padding: 11px 10px 13px; }
+  .fund-cover::after { inset: 8px 6px 8px; }
+  .fund-shade { inset: 11px 10px 13px; }
+  .fund-shade::before { background-size: cover; }
+  .fund-leaf-jar { height: 440px; }
+  .fund-book .fund-lift::after { content: none; }
+  .fund-book .fund-scene { zoom: .63; margin-left: -50px; }
+  .fund-leaf-note .fund-paper { inset: 0 3.6% 2.2%; }
+  .doo .fund-written { padding: 0 3.6% 2.2%; }
+  /* Both buttons on one line, however narrow it is. */
+  .fund-give { gap: 2.6vw; }
+  .fund-give > a { gap: clamp(4px, 1.4vw, 12px); min-height: 46px; padding: 9px clamp(14px, 4.6vw, 30px) 9px clamp(10px, 3.4vw, 24px); }
+  .fund-go > span:last-child { font-size: clamp(14px, 4.2vw, 25px); }
+  .fund-coffee > .fund-prop { width: clamp(22px, 7vw, 40px); }
+  .fund-github > .fund-prop { width: clamp(30px, 9.6vw, 54px); }
+  .fund-steam { scale: .8; transform-origin: 50% 100%; }
 }
 
 /* ── Stars ───────────────────────────────────────────────────────────────────────────── */
-.stars { --plant: rgb(35 17 45); --at: -900px; min-height: 1010px; padding: 30px 0 120px; display: grid; place-items: center; color: rgb(255 252 249); }
-/* In front of the stars, falling ones too: they go down behind it. */
-.stars > .doo-garden { z-index: 1; }
+.stars { min-height: 1010px; padding: 30px 0 120px; display: grid; place-items: center; color: rgb(255 252 249); }
 .stars-one { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); translate: -50% -50%; animation: stars-twinkle var(--t) ease-in-out calc(var(--d) * -1) infinite; }
 @keyframes stars-twinkle { 50% { opacity: var(--lo); } }
 /* The glow round the brightest, and round one about to fall. */
@@ -226,7 +295,7 @@
 .stars-stream .stars-haze { background-image: url(/art/doodles/milky.webp); animation-duration: 11s; }
 .stars-dust-1 { background-image: url(/art/doodles/dust-1.webp); }
 .stars-stream .stars-dust-2 { background-image: url(/art/doodles/dust-2.webp); animation-delay: -5.2s; }
-/* Its pictures wait until the section is near (thanks-client.ts), as the foot's do. */
+/* Its pictures wait until the section is near (thanks-client.ts). */
 .stars[data-held] .stars-stream i, .stars[data-held] .stars-lit::before { background-image: none; }
 /* Before the count: a dark sky. While it runs the galaxy comes up and the stars come out one by one. */
 .stars[data-dark]:not([data-waking]) .stars-milky { opacity: 0; }
@@ -246,28 +315,17 @@
 .stars-count { font: 400 clamp(190px, 25vw, 350px)/.72 var(--brush); letter-spacing: -.02em; min-width: 3ch; text-align: center; background: url(/tex/ink.png) 0 0 / 210px, linear-gradient(rgb(255 252 249), rgb(255 252 249)); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em 0 .1em; }
 @media (max-width: 760px) {
   .stars-milky { scale: .62; }
-  .stars > .doo-garden { --tall: 150px; }
   .stars-hero { width: 104px; }
   .stars-one { left: var(--px); top: var(--py); scale: .82; }
 }
 
 /* ── The download page ───────────────────────────────────────────────────────────────── */
-.pick-page { min-height: 100svh; }
 .pick-page a:not([data-brush]) { color: inherit; }
-.pick-sky { position: relative; isolation: isolate; overflow: hidden; padding: 30px 0 404px; background-color: rgb(230 190 222); }
-.pick-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; }
-.pick-bar a { text-decoration: none; }
+.pick-sky { position: relative; isolation: isolate; overflow: hidden; padding: 112px 0 404px; background-color: rgb(230 190 222); }
 .pick-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; }
 .pick-head h1 { flex: none; }
 .pick-head p { max-width: 36ch; }
 .pick-head .pick-send p { font-size: 13px; margin-top: 10px; max-width: 38ch; }
-.pick-page { --plant: rgb(250 224 236); --at: -300px; }
-.pick-sky { --plant: rgb(213 165 206); --at: -1150px; }
-/* Behind the hill, its feet out of sight. */
-.pick-sky > .doo-garden { bottom: 190px; }
-@media (max-width: 760px) {
-  .pick-sky > .doo-garden { --tall: 130px; bottom: 100px; }
-}
 /* The cover's clouds at dusk, painted smooth, where they hang there. */
 .pick-cloud { position: absolute; z-index: -1; max-width: none; pointer-events: none; }
 .pick-cloud-left { left: -90px; top: -120px; width: 650px; }
@@ -335,10 +393,9 @@
 @media (max-width: 760px) {
   .pick-land { height: 150px; background: url(/art/doodles/meadow-s.webp) 50% 100% / 760px 150px repeat-x; }
   .pick-shade, .pick-far, .pick-note, .pick-visitor { display: none; }
-  .pick-sky { padding: 20px 0 160px; }
+  .pick-sky { padding: 82px 0 160px; }
   .pick-cloud-left { left: -130px; top: -66px; width: 300px; }
   .pick-cloud-right { right: -46px; top: -216px; width: 220px; }
-  .pick-bar { margin-bottom: 34px; }
   .pick-head { flex-direction: column; align-items: flex-start; }
   .pick-send { margin-top: 24px; }
   .pick-row { grid-template-columns: minmax(0, 1fr); gap: 0; width: calc(100% - 40px); margin-top: 20px; }
