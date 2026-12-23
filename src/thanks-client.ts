@@ -150,7 +150,7 @@ if (sky && !still) {
   const WAY = 28; // degrees below level
   const total = Number(sky.dataset.stars);
   const all = [...sky.querySelectorAll<HTMLElement>('[data-star-one]')];
-  const dotOf = (s: HTMLElement) => s.firstElementChild as HTMLElement;
+  const dotOf = (s: HTMLElement) => s.lastElementChild as HTMLElement; // a bright one's halo comes first
   const count = sky.querySelector<HTMLElement>('[data-stars-count]')!;
   const falling = sky.querySelector<HTMLElement>('[data-stars-falling]')!;
   const words = [...sky.querySelector('[data-stars-words]')!.children].flatMap((el) => (el.childElementCount > 1 ? [...el.children] : [el]));

@@ -346,6 +346,33 @@ for (const reduce of [false, true]) {
   await page.close();
 }
 
+// The sponsor and the stars rest while they're off the screen, and carry on when they're back. A moving ::before or
+// ::after inside a moving star is redone from scratch 60 times a second in Chrome, so there is none.
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: 'no-preference' });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important }' });
+  const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === 'running' && a.effect.target.closest('#sponsor, #stars')).length);
+  const to = async (id) => { await page.evaluate((id) => scrollTo(0, id ? document.getElementById(id).getBoundingClientRect().top + scrollY : 0), id); await page.waitForTimeout(700); };
+  await page.waitForTimeout(500);
+  const before = await moving();
+  await to('sponsor');
+  const sponsor = await moving();
+  await to('stars');
+  await page.waitForFunction(() => !document.querySelector('#stars').hasAttribute('data-dark'), null, { timeout: 8000 });
+  const stars = await moving();
+  const nested = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.pseudoElement && a.effect.target.closest('.stars-one')).length);
+  const together = await page.evaluate(() => { const all = [...document.querySelectorAll('.stars-lit:not(.stars-away)')], t = (e) => getComputedStyle(e).animationDuration; return all.length > 20 && all.every((s) => { const h = s.querySelector('.stars-halo'); return h && getComputedStyle(h).animationName === 'stars-halo' && t(h) === t(s); }); });
+  await to();
+  const after = await moving();
+  await to('stars');
+  const again = await moving();
+  ok(before === 0 && after === 0, `nothing in the sponsor or the stars moves while they're off the screen (${before}, then ${after})`);
+  ok(sponsor > 0 && stars > 100 && again > 100, `and both move when they're on it (${sponsor}, ${stars}, and ${again} on coming back)`);
+  ok(nested === 0 && together, `each bright star's halo is an element of its own that keeps its star's time (${nested} are not)`);
+  await page.close();
+}
+
 // On a phone ⌃ ⌥ G's panel keeps to the paragraph's column: its edges are the text's, and the
 // flower stands on the text's top left, inside the column too.
 for (const width of [320, 390]) {

@@ -244,6 +244,7 @@ export function Stars() {
             rotate: `${n1(r() * 70 - 35)}deg`,
           }}
         >
+          {i % 4 === 1 && <i className="stars-halo" />}
           <Printed mask={starMasks[i % 7]} color={i % 8 === 0 ? 'pink' : i % 5 === 0 ? 'crema' : 'paper'} />
         </span>
       ))}

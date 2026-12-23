@@ -306,12 +306,12 @@
 .stars { min-height: 1010px; padding: 30px 0 120px; display: grid; place-items: center; color: rgb(255 252 249); }
 .stars-one { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); translate: -50% -50%; animation: stars-twinkle var(--t) ease-in-out calc(var(--d) * -1) infinite; }
 @keyframes stars-twinkle { 50% { opacity: var(--lo); } }
-/* The glow round the brightest, and round one about to fall. */
-.stars-lit::before, .stars-glow { content: ''; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; background: url(/art/doodles/glow.webp) 0 0 / 100% 100%; pointer-events: none; }
-.stars-one::before { transition: opacity 1s ease; }
-.stars-lit::before { opacity: .62; animation: stars-halo var(--t) ease-in-out calc(var(--d) * -1) infinite; }
+/* The glow round the brightest, and round one about to fall. The halo is an element of its own, not ::before:
+   Chrome redraws a moving ::before inside a moving star from scratch 60 times a second. */
+.stars-halo, .stars-glow { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; background: url(/art/doodles/glow.webp) 0 0 / 100% 100%; pointer-events: none; }
+.stars-halo { opacity: .62; transition: opacity 1s ease; animation: stars-halo var(--t) ease-in-out calc(var(--d) * -1) infinite; }
 @keyframes stars-halo { 50% { opacity: .12; transform: scale(.8); } }
-.stars-one.stars-away::before { opacity: 0; animation: none; }
+.stars-away > .stars-halo { opacity: 0; animation: none; }
 /* The Milky Way: a strip that joins up with itself, drifting the way the stars fall. */
 .stars-milky { position: absolute; left: 50%; top: 50%; width: 4200px; height: 600px; margin: -300px 0 0 -2100px; rotate: 28deg; pointer-events: none; transition: opacity 3s ease; }
 .stars-stream { position: absolute; inset: 0 0 0 -1800px; animation: stars-drift 170s linear infinite; }
@@ -322,11 +322,11 @@
 .stars-dust-1 { background-image: url(/art/doodles/dust-1.webp); }
 .stars-stream .stars-dust-2 { background-image: url(/art/doodles/dust-2.webp); animation-delay: -5.2s; }
 /* Its pictures wait until the section is near (thanks-client.ts). */
-.stars[data-held] .stars-stream i, .stars[data-held] .stars-lit::before { background-image: none; }
+.stars[data-held] .stars-stream i, .stars[data-held] .stars-halo { background-image: none; }
 /* Before the count: a dark sky. While it runs the galaxy comes up and the stars come out one by one. */
 .stars[data-dark]:not([data-waking]) .stars-milky { opacity: 0; }
-.stars[data-dark] .stars-one > * { opacity: 0; }
-.stars[data-dark] .stars-lit:not([data-out])::before { opacity: 0; animation: none; }
+.stars[data-dark] .stars-one > :last-child { opacity: 0; }
+.stars[data-dark] .stars-lit:not([data-out]) > .stars-halo { opacity: 0; animation: none; }
 .stars-falling { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .stars-run, .stars-run-in { position: absolute; width: 0; height: 0; }
 .stars-run-in { left: 0; top: 0; will-change: transform; }
@@ -437,7 +437,7 @@
 }
 
 /* Off the screen, nothing moves (thanks-client.ts). */
-[data-resting] *, [data-resting] *::before, [data-resting] *::after { animation-play-state: paused; }
+[data-resting] *, [data-resting] *::before, [data-resting] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .doo *, .doo *::before, .doo *::after { animation: none !important; transition: none !important; }
 }
