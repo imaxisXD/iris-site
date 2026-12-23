@@ -102,8 +102,8 @@ the code.
   the pictures are the app's `--snapshot` renders, made by `scripts/assets.mjs` at a higher
   quality than the rest, since they're shown small and are mostly type.
 - **Install is a collage** like Fix's: small torn sheets, each with a few drawn pieces on it.
-  It shows the zip
-  in Downloads, Iris dragged to Applications, and the first-open dialog over Privacy &
+  It shows the disk image
+  in Downloads, Iris dragged to Applications in the window it opens, and the first-open dialog over Privacy &
   Security with Done and Open Anyway ringed. Under them, what a Mac needs and what a Windows
   PC will need, and why macOS asks.
 - **Every Download Iris opens the download page** (`/download/`, `src/Download.tsx`), where people

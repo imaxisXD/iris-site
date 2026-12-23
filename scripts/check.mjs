@@ -326,7 +326,7 @@ for (const reduce of [false, true]) {
   const buttons = await page.getByRole('link', { name: 'Download Iris', exact: true }).evaluateAll((all) => all.map((a) => a.getAttribute('href')));
   ok(buttons.length >= 3 && buttons.every((h) => h === '/download/'), `every Download Iris opens the download page (${buttons.length})`);
   const direct = await seenLinks('[data-get="platform"]');
-  ok(direct.length >= 4 && direct.every((h, i) => h.endsWith(i % 2 ? '/Iris-Setup-x64.exe' : '/Iris.zip')), 'the Mac and Windows lines beside it download their own file');
+  ok(direct.length >= 4 && direct.every((h, i) => h.endsWith(i % 2 ? '/Iris-Setup-x64.exe' : '/Iris.dmg')), 'the Mac and Windows lines beside it download their own file');
   // Testimonials, the sponsor note and the stars.
   ok(/Testimonies\s*✻?\s*From Reddit/i.test(await page.locator('#testimonials-title').innerText()), 'the comments are titled Testimonies, From Reddit');
   const quotes = await seenLinks('#testimonials [data-quote]');
@@ -792,7 +792,7 @@ for (const mode of ['shares', 'closed', 'none']) {
   if (mode === 'shares') {
     ok(!(await page.getByRole('link', { name: 'Download Iris' }).count()), 'on a phone there is no Download Iris button');
     ok((await page.getByRole('link', { name: 'Send to my computer' }).count()) === 3, 'but Send to my computer, on the cover, at Install and at the foot');
-    const files = await page.evaluate(() => [...document.querySelectorAll('a[href$=".zip"], a[href$=".exe"]')].filter((a) => a.getClientRects().length).map((a) => a.textContent.trim()));
+    const files = await page.evaluate(() => [...document.querySelectorAll('a[href$=".dmg"], a[href$=".exe"]')].filter((a) => a.getClientRects().length).map((a) => a.textContent.trim()));
     ok(files.length === 0, `and no link hands a phone a Mac or Windows file${files.length ? ': ' + files.join(', ') : ''}`);
     ok(await page.locator('header [data-star]').last().isVisible(), 'the cover shows the GitHub stars, though the menu is off');
   }
@@ -991,7 +991,7 @@ for (const reduce of [false, true]) {
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await page.goto(at, { waitUntil: 'networkidle' });
   const files = await shown(page, '[data-picks] [data-get="page"]');
-  ok(files.join() === 'Iris.zip,Iris-Setup-x64.exe,Iris-Setup-arm64.exe', `Mac, Windows and Windows ARM each get their own file (${files.join(', ')})`);
+  ok(files.join() === 'Iris.dmg,Iris-Setup-x64.exe,Iris-Setup-arm64.exe', `Mac, Windows and Windows ARM each get their own file (${files.join(', ')})`);
   ok((await shown(page, '[data-picks] [data-get="picture"]')).join() === files.join(), 'and so does each drawing');
   // The butterfly flies to the computer you point at.
   const bug = () => page.locator('[data-pick-visitor]').evaluate((el) => el.getBoundingClientRect().left);
@@ -1012,7 +1012,7 @@ for (const reduce of [false, true]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const phone = await ctx.newPage();
   await phone.goto(at, { waitUntil: 'load' });
-  ok((await shown(phone, 'a[href$=".zip"], a[href$=".exe"]')).length === 0, 'on a phone no link hands it a Mac or Windows file');
+  ok((await shown(phone, 'a[href$=".dmg"], a[href$=".exe"]')).length === 0, 'on a phone no link hands it a Mac or Windows file');
   const sends = await phone.getByRole('link', { name: 'Send to my computer' }).evaluateAll((all) => all.map((e) => (e.closest('footer') ? 'foot' : 'page')).join());
   ok(sends === 'page,foot', `but Send to my computer, once on the page and once at the foot (${sends})`);
   await ctx.close();

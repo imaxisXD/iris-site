@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const links = {
-  download: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris.zip',
+  download: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris.dmg',
   /** Windows' installer, from the same release (the app's update_win.rs checks its signature). */
   downloadWindows: 'https://github.com/imaxisXD/iris/releases/latest/download/Iris-Setup-x64.exe',
   /** The same for a Windows 11 PC with an Arm chip. */
@@ -104,7 +104,7 @@ export const downloads = {
   title: ['Download Iris', 'Mac or Windows'] as [string, string],
   intro: 'Iris fixes your grammar and changes your tone. Free, offline, no account needed. Pick your computer below.',
   computers: [
-    { key: 'mac', name: 'Mac', chip: 'M1 chip or newer', os: 'macOS 15 or later', fix: ['teh', 'the'], size: 'about 22 MB', href: links.download, beta: false },
+    { key: 'mac', name: 'Mac', chip: 'M1 chip or newer', os: 'macOS 15 or later', fix: ['teh', 'the'], size: 'about 17 MB', href: links.download, beta: false },
     { key: 'pc', name: 'Windows', chip: 'Intel or AMD chip', os: 'Windows 10 or 11', fix: ['alot', 'a lot'], size: 'about 33 MB', href: links.downloadWindows, beta: true },
     { key: 'arm', name: 'Windows ARM', chip: 'ARM chip, like Snapdragon', os: 'Windows 11', fix: ['your', 'you’re'], size: 'about 26 MB', href: links.downloadWindowsArm, beta: true },
   ] as Computer[],

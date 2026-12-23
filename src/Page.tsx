@@ -1602,16 +1602,15 @@ function FinderItem({ icon, name }: { icon: React.ReactNode; name: string }) {
   );
 }
 
-/** A zip, drawn in the pen: a page with its corner folded and a zip down it. */
-function ZipIcon() {
+/** A disk image, drawn in the pen: a page with its corner folded and a drive on it. */
+function DmgIcon() {
   return (
     <svg viewBox="0 0 48 60" width={48} height={60} aria-hidden style={{ overflow: 'visible' }}>
       <path d="M5,3 C14,2.6 24,2.8 33,3 L44,14 C44.4,29 43.8,44 44.2,57 C31,57.6 18,57.2 4.8,57.4 C5.4,40 4.6,20 5,3 Z" fill="rgb(255 252 249)" stroke="rgb(42 26 22)" strokeWidth={2.2} strokeLinejoin="round" />
       <path d="M33,3.4 C32.8,7.4 33.2,11 32.8,14.2 C36.6,14 40.4,14.2 43.6,13.8" fill="none" stroke="rgb(42 26 22)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-      {[8, 13, 18, 23, 28, 33].map((y, i) => (
-        <path key={y} d={`M${i % 2 ? 24.6 : 19.4},${y} L${i % 2 ? 28.6 : 23.4},${y + 0.3}`} stroke="rgb(42 26 22)" strokeWidth={2} strokeLinecap="round" />
-      ))}
-      <path d="M19.6,37 C22,36.6 26,36.8 28.4,37 L28.2,45.6 C25.6,46 22.4,45.8 19.8,45.6 Z" fill="rgb(226 200 185)" stroke="rgb(42 26 22)" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M15.4,24.2 C21,23.8 28,24 33.4,24.2 L38,37.4 C38.4,41 38,44.6 37.8,47.4 C29,47.8 19.6,47.6 11,47.4 C10.6,44 10.8,40.6 11,37.4 Z" fill="rgb(226 200 185)" stroke="rgb(42 26 22)" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M11.2,37.6 C20,37.2 29,37.4 37.8,37.4 M16,42.6 L25.4,42.4" fill="none" stroke="rgb(42 26 22)" strokeWidth={1.8} strokeLinecap="round" />
+      <circle cx={32.6} cy={42.5} r={1.7} fill="rgb(42 26 22)" />
     </svg>
   );
 }
@@ -1650,12 +1649,12 @@ const INSTALL_STEPS: { title: string; look: FactLook; art: React.ReactNode; alt:
   {
     title: 'Download',
     look: 'step1',
-    alt: 'A Finder window, Downloads: Iris.zip, and Iris, the app that came out of it.',
-    text: 'Download Iris.zip and double-click it to unzip the app.',
+    alt: 'A Finder window, Downloads: Iris.dmg, opening to show Iris.',
+    text: 'Download Iris.dmg and double-click it. A window opens with Iris in it.',
     art: (
       <MacWindow title="Downloads">
         <div {...stylex.props(s.finderRow)}>
-          <FinderItem icon={<ZipIcon />} name="Iris.zip" />
+          <FinderItem icon={<DmgIcon />} name="Iris.dmg" />
           <PenArrow size={30} />
           <FinderItem icon={<IrisIcon size={58} />} name="Iris" />
         </div>
@@ -1666,9 +1665,9 @@ const INSTALL_STEPS: { title: string; look: FactLook; art: React.ReactNode; alt:
     title: 'Drag it to Applications',
     look: 'step2',
     alt: 'Iris dragged across a Finder window onto the Applications folder.',
-    text: 'Drag Iris into your Applications folder so it can update itself.',
+    text: 'In that window, drag Iris onto the Applications folder so it can update itself.',
     art: (
-      <MacWindow title="Downloads">
+      <MacWindow title="Iris">
         <div {...stylex.props(s.finderRow)}>
           <FinderItem icon={<IrisIcon size={58} />} name="Iris" />
           <span {...stylex.props(s.dragNote)}>

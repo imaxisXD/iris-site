@@ -107,8 +107,8 @@ Iris sits quietly as a little flower in the Mac menu bar, or by the clock in the
 
 ### On a Mac
 
-1. Download [Iris.zip](${links.download}) and double-click it to unzip the app.
-2. Drag Iris into your Applications folder so it can update itself.
+1. Download [Iris.dmg](${links.download}) and double-click it. A window opens with Iris in it.
+2. In that window, drag Iris onto the Applications folder so it can update itself.
 3. Open it. The first time, macOS shows a warning: click Done, open System Settings › Privacy & Security, click Open Anyway, and confirm. After that, it opens normally.
 
 Apple charges developers a yearly fee to remove that first-time warning. Since Iris is completely free, it skips the fee. Your Mac asks you to confirm just once and remembers through future updates.
