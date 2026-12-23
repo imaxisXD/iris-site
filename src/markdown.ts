@@ -131,6 +131,8 @@ ${table(win)}
 
 Iris stays free, never behind a paywall. Sponsorship pays for ${sponsor.pays.join('; ')}: [${sponsor.github.label}](${sponsor.github.href}) or [${sponsor.coffee.label}](${sponsor.coffee.href}). ${sponsor.small}
 
+> “${sponsor.reply.text}” ([u/${sponsor.reply.who} on Reddit, ${sponsor.reply.date}](${sponsor.reply.url}))
+
 ${stars} people have starred Iris on GitHub so far: ${links.code}
 
 ## Questions

@@ -3,10 +3,11 @@
 // Star: a night sky with one star in it for everyone who starred Iris on GitHub. The words are in
 // content.ts, the styles in sections.css and the motion in thanks-client.ts. Everything rests finished in
 // the HTML, so without the script, or with Reduce Motion, nothing is missing.
-import { links, sponsor, starring, stars } from './content';
+import { links, sponsor, starring, stars, testimonials } from './content';
 import { Butterfly, Doodle, doodleSrc, starMasks, torn, vars } from './doodle';
 import { PageTitle } from './parts';
 import { Pattern } from './Patterns';
+import { Comment } from './Voices';
 import { markerMask, PenStar, Printed, rng, slabMasks, slabStyle, svgUrl } from './pen';
 
 const n1 = (n: number) => n.toFixed(1);
@@ -184,6 +185,9 @@ export function Sponsor() {
             </a>
           </div>
           <p className="fund-small">{s.small}</p>
+        </div>
+        <div className="voices-scrap fund-reply">
+          <Comment q={s.reply} i={testimonials.list.length} tag={false} />
         </div>
       </div>
     </section>

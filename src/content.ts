@@ -68,8 +68,8 @@ export const testimonials = {
     { who: 'yvdjee', text: 'Love this one.', lit: 'Love this one.', date: '16 Dec 2026', url: `${thread1}19u6nouqiy6kh/`, face: 'chat-love' },
     { who: 'chlankboot', text: 'Great project…', lit: 'Great project', date: '14 Dec 2026', url: `${thread1}19u4l7ibztupt/`, face: 'chat-specs' },
     { who: 'Life_Boot3721', text: 'Love the UI!', lit: 'Love the UI!', date: '23 Dec 2026', url: `${thread2}19uk6jcn71yh1/`, face: 'chat-wink' },
-    { who: 'Junaid_kh', text: 'Interesting project. I’m downloading it. …', lit: 'I’m downloading it.', date: '14 Dec 2026', url: `${thread1}19u3oj6je7551/`, face: 'chat-beanie' },
     { who: 'WarmDragonfruit4957', text: 'Nice UX. …', lit: 'Nice UX.', date: '15 Dec 2026', url: `${thread1}19u5009ye9vwj/`, face: 'chat-cool' },
+    { who: 'Junaid_kh', text: 'Interesting project. I’m downloading it. …', lit: 'I’m downloading it.', date: '14 Dec 2026', url: `${thread1}19u3oj6je7551/`, face: 'chat-beanie' },
   ] as Testimonial[],
 };
 
@@ -84,6 +84,8 @@ export const sponsor = {
   after: 'I just want to [ring cover the costs.]',
   thanks: 'thank you for even reading.',
   name: 'Abhishek',
+  /** What somebody wrote back when he asked on Reddit; taped under the note. */
+  reply: { who: 'abskvrm', text: 'You’re a single dev, not a corporate leech. Live guilt free…', lit: 'not a corporate leech.', date: '23 Dec 2026', url: `${thread2}19ujwujboo5vo/`, face: 'chat-shades' } as Testimonial,
   github: { label: 'Sponsor on GitHub', href: 'https://github.com/sponsors/imaxisXD' },
   coffee: { label: 'Buy me a coffee', href: 'https://buymeacoffee.com/sunny73508i' },
   small: 'Any amount, once or monthly. Buy Me a Coffee needs no GitHub account.',

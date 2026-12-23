@@ -1,6 +1,6 @@
 // Testimonials: real Reddit comments, cut out and taped to a yellow wall, each one a link to the
 // original. Set in the system's own sans, as Reddit sets them, so they read as somebody else's
-// words and not Iris's. The wall is four pages long, two comments to a page, and a black thread
+// words and not Iris's. The wall is two pages long, four comments to a page, and a black thread
 // runs along it from one page to the next and back to the first (voices-client.ts turns it and
 // paints the thread). The words are in content.ts; the styles in sections.css.
 import { testimonials, type Testimonial } from './content';
@@ -23,12 +23,12 @@ const LIES = [
 ];
 
 /** Which comment on each page is the big one. */
-const LEADS = [0, 0, 1, 0];
-const EACH = 2;
+const LEADS = [0, 3];
+const EACH = 4;
 const PAGES = Array.from({ length: Math.ceil(t.list.length / EACH) }, (_, k) => t.list.slice(k * EACH, (k + 1) * EACH));
 
 /** An editor's marks, brushed on the wall huge: which are on each page, and where (sections.css). */
-const MARKS = [['swap', 'yes'], ['caret'], ['swap'], ['yes', 'swap']];
+const MARKS = [['swap', 'yes'], ['caret', 'swap']];
 const TANS: Record<string, string> = { swap: 'rgb(231 172 58)', yes: 'rgb(231 172 58)', caret: 'rgb(238 184 74)' };
 
 /** Where it's from, as a scrap of orange marker with the arrow people press there. */
@@ -52,6 +52,35 @@ function Said({ q, seed }: { q: Testimonial; seed: number }) {
       <mark style={{ backgroundImage: highlighter(seed) }}>{q.lit}</mark>
       {after.replace(/ …$/, '\u00a0…')}”
     </span>
+  );
+}
+
+/** One comment on its scrap, taped up, and a link to where it was written. `i` picks how it's cut and
+ *  taped, and is what the counts know it by. `tag`: Reddit's orange, left off where there's pink. */
+export function Comment({ q, i, tag = true }: { q: Testimonial; i: number; tag?: boolean }) {
+  const { cut, tape } = LIES[i % LIES.length];
+  return (
+    <a href={q.url} rel="noopener" data-quote={i + 1} draggable={false}>
+      <span className="voices-paper" style={vars({ '--cut': cut })}>
+        <span className="voices-top">
+          <span className="voices-face" style={{ rotate: `${(i % 5) * 2 - 4}deg` }}>
+            <Doodle name={q.face} />
+          </span>
+          <span className="voices-who">
+            <b>u/{q.who}</b>
+            <small>
+              {t.where} • <span>{q.date}</span>
+            </small>
+          </span>
+          {tag && <RedditTag />}
+        </span>
+        <Said q={q} seed={7 + i} />
+        <span className="voices-read">
+          Read it on Reddit <span aria-hidden>↗</span>
+        </span>
+      </span>
+      <Tape style={{ left: `${tape}%`, top: -15, width: 96, height: 30, rotate: `${i % 2 ? 4 : -5}deg` }} />
+    </a>
   );
 }
 
@@ -92,27 +121,7 @@ export function Voices() {
                 const i = p * EACH + k;
                 return (
                   <li key={q.who} className={k === LEADS[p] ? 'voices-scrap voices-lead' : 'voices-scrap'} style={{ rotate: `${LIES[i].tilt}deg` }}>
-                    <a href={q.url} rel="noopener" data-quote={i + 1} draggable={false}>
-                      <span className="voices-paper" style={vars({ '--cut': LIES[i].cut })}>
-                        <span className="voices-top">
-                          <span className="voices-face" style={{ rotate: `${(i % 5) * 2 - 4}deg` }}>
-                            <Doodle name={q.face} />
-                          </span>
-                          <span className="voices-who">
-                            <b>u/{q.who}</b>
-                            <small>
-                              {t.where} • {q.date}
-                            </small>
-                          </span>
-                          <RedditTag />
-                        </span>
-                        <Said q={q} seed={7 + i} />
-                        <span className="voices-read">
-                          Read it on Reddit <span aria-hidden>↗</span>
-                        </span>
-                      </span>
-                      <Tape style={{ left: `${LIES[i].tape}%`, top: -15, width: 96, height: 30, rotate: `${i % 2 ? 4 : -5}deg` }} />
-                    </a>
+                    <Comment q={q} i={i} />
                   </li>
                 );
               })}

@@ -331,6 +331,8 @@ for (const reduce of [false, true]) {
   ok(/Testimonies\s*✻?\s*From Reddit/i.test(await page.locator('#testimonials-title').innerText()), 'the comments are titled Testimonies, From Reddit');
   const quotes = await seenLinks('#testimonials [data-quote]');
   ok(quotes.length === 8 && new Set(quotes).size === 8 && quotes.every((h) => /^https:\/\/www\.reddit\.com\/r\/\w+\/comments\/\w+\/\w+\/\w+\/$/.test(h)), 'eight quotes, each linked to its own Reddit comment');
+  const reply = await seenLinks('#sponsor [data-quote]');
+  ok(reply.length === 1 && /^https:\/\/www\.reddit\.com\/r\/\w+\/comments\/\w+\/\w+\/\w+\/$/.test(reply[0]) && !quotes.includes(reply[0]), "the answer under the sponsor's note is a real comment, linked, and not one of the eight");
   const give = await seenLinks('#sponsor [data-sponsor]');
   ok(give.length === 2 && give[0].startsWith('https://github.com/sponsors/') && /buymeacoffee\.com\//.test(give[1]), `two ways to sponsor (${give.join(', ')})`);
   await page.locator('#stars').scrollIntoViewIfNeeded();
@@ -783,20 +785,24 @@ for (const mode of ['shares', 'closed', 'none']) {
 // Narrow windows: the cover's sun is all on the screen, clear of its top and its right, and the two
 // ways to sponsor stay side by side, each on one line.
 {
-  const cut = [], stacked = [];
+  const cut = [], stacked = [], clash = [];
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  for (const width of [320, 390, 480, 530, 620, 700, 760, 820, 1100, 1440]) {
+  for (const width of [320, 390, 480, 530, 620, 700, 760, 820, 1024, 1100, 1170, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(url, { waitUntil: 'load' });
     const at = await page.evaluate(() => {
       const box = (e) => { const { left, top, right, bottom, height } = e.getBoundingClientRect(); return { left, top, right, bottom, height, middle: top + height / 2 }; };
       const [git, coffee] = [...document.querySelectorAll('#sponsor [data-sponsor]')].map(box);
-      return { sun: box(document.querySelector('header img[src="/sprite/sun-face.png"], main img[src="/sprite/sun-face.png"]')), git, coffee };
+      const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const beside = [...document.querySelectorAll('#sponsor-title > *')].some((t) => { const a = words(t), b = words(document.querySelector('.fund-small')); return Math.max(b.left - a.right, b.top - a.bottom) < 12; });
+      return { beside, sun: box(document.querySelector('header img[src="/sprite/sun-face.png"], main img[src="/sprite/sun-face.png"]')), git, coffee };
     });
     if (at.sun.top < 0 || at.sun.left < 0 || at.sun.right > width) cut.push(`${width}: ${Math.round(at.sun.top)}`);
     if (Math.abs(at.git.middle - at.coffee.middle) > 5 || at.git.right > at.coffee.left || at.coffee.right > width || at.git.height > 56) stacked.push(width);
+    if (at.beside) clash.push(width);
   }
   ok(cut.length === 0, `the cover's sun is all on the screen at every width${cut.length ? `: cut off at ${cut.join(', ')}` : ''}`);
+  ok(clash.length === 0, `the sponsor's title keeps clear of the words beside it${clash.length ? `: not at ${clash.join(', ')}` : ''}`);
   ok(stacked.length === 0, `Sponsor on GitHub and Buy me a coffee sit side by side at every width${stacked.length ? `: not at ${stacked.join(', ')}` : ''}`);
   await page.close();
 }
@@ -841,21 +847,35 @@ for (const [width, reducedMotion] of [[1440, 'no-preference'], [530, 'no-prefere
     return here.length === 1 && all.indexOf(here[0]) === n - 1 && Math.abs(here[0].getBoundingClientRect().left) < 1 && document.querySelector('[data-voices-now]').textContent === String(n);
   }, n, { timeout: 4000 }).then(() => n, () => 0);
   const next = page.locator('[data-voices-turn="1"]'), went = [await at(1)];
-  for (const n of [2, 3, 4, 1]) {
+  for (const n of [2, 1]) {
     await next.click();
     went.push(await at(n));
   }
   await page.keyboard.press('ArrowLeft');
-  went.push(await at(4));
-  ok(went.join() === '1,2,3,4,1,4', `${width}: the testimonials turn on, round to the first, and back (${went.join(', ')})`);
+  went.push(await at(2));
+  ok(went.join() === '1,2,1,2', `${width}: the testimonials turn on, round to the first, and back (${went.join(', ')})`);
+  // With two pages both ways lead to the same one, so look at which side it slides in from.
+  if (reducedMotion !== 'reduce') {
+    const side = (by) => page.evaluate((by) => new Promise((done) => {
+      const all = [...document.querySelectorAll('[data-voices-page]')], coming = all.find((e) => e.inert);
+      document.querySelector(`[data-voices-turn="${by}"]`).click();
+      const look = () => { const x = coming.getBoundingClientRect().left / innerWidth; Math.abs(x) < 0.9 ? done(Math.sign(x)) : requestAnimationFrame(look); };
+      requestAnimationFrame(look);
+    }), by);
+    const back = await side(-1);
+    await at(1);
+    const on = await side(1);
+    await at(2);
+    ok(back === -1 && on === 1, `${width}: ← slides the next one in from the left, → from the right (${back}, ${on})`);
+  }
   const joined = await page.waitForFunction(() => {
     const canvases = [...document.querySelectorAll('[data-voices-sheet] canvas')];
-    if (canvases.length !== 4) return false;
+    if (canvases.length !== 2) return false;
     const edges = canvases.map((c) => {
       const inked = (x) => { const d = c.getContext('2d').getImageData(x, 0, 1, c.height).data, y = []; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) y.push(((i >> 2) / c.height) * c.clientHeight); return [y[0], y.at(-1)]; };
       return [inked(2), inked(c.width - 3)];
     });
-    return edges.every(([, out], i) => { const into = edges[(i + 1) % 4][0]; return out[0] != null && into[0] != null && Math.abs(out[0] - into[0]) < 9 && Math.abs(out[1] - into[1]) < 9; });
+    return edges.every(([, out], i) => { const into = edges[(i + 1) % 2][0]; return out[0] != null && into[0] != null && Math.abs(out[0] - into[0]) < 9 && Math.abs(out[1] - into[1]) < 9; });
   }, null, { timeout: 5000 }).then(() => true, () => false);
   ok(joined, `${width}: the thread runs on from page to page, and from the last into the first`);
   const over = await page.evaluate(() => {

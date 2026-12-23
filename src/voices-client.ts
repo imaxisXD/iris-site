@@ -49,33 +49,26 @@ if (section) {
     const heading = section!.querySelector<HTMLElement>('[data-voices-title] > *')!;
     const title = box(heading);
     title.r = title.l + Math.max(...[...heading.children].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect().right - heading.getBoundingClientRect().left; }));
-    const [[a, b], [c, d], [g, h], [e]] = pages.map((p) => [...p.querySelectorAll<HTMLElement>('li')].map(box));
-    const arrows = box(section!.querySelector<HTMLElement>('[data-voices-turn]')!).t;
+    const [[a, b, c, d], [e, f, g, h]] = pages.map((p) => [...p.querySelectorAll<HTMLElement>('li')].map(box));
     const top = Math.max(26, title.t * 0.46); // where it comes in, over the title, and goes out again
     if (W <= 760) {
-      const r = Math.max(23, Math.min(56, (W - title.r) * 0.3)), cx = W - r - Math.max(20, W * 0.055), mid = (a.b + b.t) / 2, low = (c.b + d.t) / 2, gap = (g.b + h.t) / 2, up = title.t + (title.b - title.t) * 0.3;
-      const hr = Math.max(22, Math.min(r * 0.86, (arrows - h.b) * 0.42)), hx = W - hr - Math.max(24, W * 0.07); // page 3: a loop hung from its second card, beside the arrows
+      // One card under another: it weaves behind them, out in every gap.
+      const r = Math.max(23, Math.min(56, (W - title.r) * 0.3)), cx = W - r - Math.max(20, W * 0.055), up = title.t + (title.b - title.t) * 0.3;
+      const gap = (p: Box, q: Box) => (p.b + q.t) / 2, low = gap(c, d);
       return [
-        [[0, top], [W * 0.2, top - 7], [W * 0.44, top + 3], ...loop(cx, top + r * 0.78, r, r * 0.86, 112, -200), [cx - r * 0.5, top + r * 2.3], [cx, a.t + 46], [W * 0.74, (a.t + a.b) / 2], [W * 0.7, a.b - 22], [W * 0.84, mid + 5]],
-        [[0, mid], [W * 0.14, mid + 6], [W * 0.32, c.b - 34], [W * 0.55, (c.t + c.b) / 2], [cx - r * 0.7, c.t + 12], ...loop(cx, up, r * 0.86, r * 1.05, 44, -222), [cx + r * 0.72, c.t + 6], [W * 0.88, (c.t + c.b) / 2], [W * 0.7, c.b - 34], [W * 0.82, low + 4]],
-        [[0, low], [W * 0.13, low + 5], [W * 0.33, h.t + 40], [W * 0.56, (h.t + h.b) / 2], [hx - hr * 0.86, h.b - 14], ...loop(hx, h.b + hr * 1.12 + 14, hr, hr * 0.94, -44, 222), [hx + hr * 0.8, h.b - 14], [W * 0.86, (h.t + h.b) / 2], [W * 0.82, h.t + 34], [W * 0.9, gap + 3]],
-        [[0, gap], [W * 0.16, gap - 4], [W * 0.34, e.b - 40], [W * 0.54, (e.t + e.b) / 2], [cx - r * 1.25, e.t + 24], ...loop(cx - r * 0.3, up + r * 0.1, r * 0.9, r * 0.8, 180, 590, 0, 0.3)],
+        [[0, top], [W * 0.2, top - 7], [W * 0.44, top + 3], ...loop(cx, top + r * 0.78, r, r * 0.86, 112, -200), [cx - r * 0.5, top + r * 2.3], [cx, a.t + 46], [W * 0.74, (a.t + a.b) / 2], [W * 0.6, gap(a, b)], [W * 0.36, (b.t + b.b) / 2], [W * 0.3, gap(b, c)], [W * 0.5, (c.t + c.b) / 2], [W * 0.78, low - 10]],
+        [[0, low], [W * 0.2, gap(g, h) + 4], [W * 0.5, (g.t + g.b) / 2], [W * 0.66, gap(f, g)], [W * 0.5, (f.t + f.b) / 2], [W * 0.4, gap(e, f)], [W * 0.56, (e.t + e.b) / 2], [cx - r * 1.25, e.t + 24], ...loop(cx - r * 0.3, up + r * 0.1, r * 0.9, r * 0.8, 180, 590, 0, 0.3)],
       ];
     }
     // `k` shrinks a loop with the room beside the title.
     const k = Math.max(0.52, Math.min(1.15, (W - title.r) / 780));
-    const out = top + 386 * k;
-    const mid = (title.b + d.t) / 2, s = Math.min(1, c.l / 520); // page 2: left of its first card, under the title
-    const low = Math.min(c.b + 92, d.b - 30);
-    const q = Math.min(1.12, (W - g.r) / 690), foot = h.t - 62 * q; // page 3: two loops, as if it were writing, in the room beside its first card
-    // Then down past the second card's side, or behind it where the edge of the page is too near.
-    const past: Point[] = W - h.r > 120 ? [[h.r + (W - h.r) * 0.3, h.t + 26], [h.r + (W - h.r) * 0.62, (h.t + low) / 2 + 20]] : [[h.r - 84, h.t + 44], [h.r - 62, (h.t + low) / 2 + 18], [h.r - 14, low - 8]];
-    const R = 88 * k, X = Math.max(e.r + R * 1.5, W - 440 * k), Y = top + 146 * k; // page 4: over its second card
+    const low = (d.t + d.b) / 2 + 30, q = Math.min(1.12, (W - title.r) / 740), foot = e.t - 78 * q;
+    const mx = (e.r + f.l) / 2, cx = Math.max(title.r + 236 * q, mx + 150 * q);
     return [
-      [[0, top], [title.l + 20, top - 9], [(title.l + title.r) / 2, top + 3], [title.r - 10, top + 20], [W - 470 * k, top + 98 * k], [W - 300 * k, top + 134 * k], ...loop(W - 152 * k, top + 64 * k, 98 * k, 64 * k, 92, -176, -22), [W - 232 * k, top + 178 * k], [W - 172 * k, top + 270 * k], [W - 76 * k, top + 344 * k]],
-      [[0, out], [90 * s, mid + 74 * s], ...loop(250 * s, mid - 14 * s, 96 * s, 74 * s, 78, -196, -16), [212 * s, mid + 118 * s], [330 * s, d.t + 40], [d.r - 60, d.t + 90], [d.r + (W - d.r) * 0.2, low + 28], [d.r + (W - d.r) * 0.46, low - 6], [d.r + (W - d.r) * 0.74, low + 22]],
-      [[0, low + 6], [W * 0.09, low + 26], [W * 0.21, low - 4], [g.r - 150, g.b - 70], [g.r + 20, foot + 8], [g.r + 150 * q, foot + 16 * q], ...loop(g.r + 262 * q, foot - 112 * q, 104 * q, 128 * q, 74, -232, 14), [g.r + 318 * q, foot + 6 * q], [g.r + 420 * q, foot + 14 * q], ...loop(g.r + 500 * q, foot - 58 * q, 66 * q, 74 * q, 66, -226, 12), [g.r + 560 * q, foot + 10 * q], ...past],
-      [[0, low + 6], [W * 0.08, low + 14], [W * 0.2, e.b + 74], [W * 0.31, e.b + 26], [e.r - 60, e.b - 60], [e.r + 16, Y + R * 1.7], ...loop(X, Y, R, R * 0.92, 112, -262, -8), [X + R * 1.75, Y + R * 0.62], [W - 78 * k, top + 34 * k]],
+      // Over the title, round once beside it, down behind the cards on the right and out low.
+      [[0, top], [title.l + 20, top - 9], [(title.l + title.r) / 2, top + 3], [title.r - 10, top + 20], [W - 470 * k, top + 98 * k], [W - 300 * k, top + 134 * k], ...loop(W - 152 * k, top + 64 * k, 98 * k, 64 * k, 92, -176, -22), [W - 232 * k, top + 178 * k], [b.r - 110, b.t + 60], [b.r - 60, b.b - 40], [d.r - 40, d.t + 30], [d.r + (W - d.r) * 0.5, low - 14]],
+      // In low, behind the bottom card, up between the four, one lying loop beside the title and a long wave out.
+      [[0, low], [g.l + 60, low + 26], [g.r - 90, g.t + 60], [mx, (e.b + g.t) / 2], [mx - 12, (e.t + e.b) / 2], [mx + 4, e.t + 4], [cx - 96 * q, foot + 20 * q], ...loop(cx, foot - 88 * q, 126 * q, 86 * q, 62, -246, -16), [cx + 96 * q, foot + 24 * q], [cx + (W - cx) * 0.48, foot + 2 * q], [cx + (W - cx) * 0.74, (foot + top) / 2 + 6 * q], [cx + (W - cx) * 0.9, top + 30 * q]],
     ];
   }
 
@@ -124,7 +117,7 @@ if (section) {
   };
 
   // ── Turning ──
-  // `pos` counts pages and never stops counting: 4 is the first page again, reached from the last.
+  // `pos` counts pages and never stops counting: 2 is the first page again, reached from the last.
   let pos = 0, vel = 0, goal = 0, held = false, frame = 0, last = 0, seen = false;
   const place = () => {
     for (let i = 0; i < N; i++) {

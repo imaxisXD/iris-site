@@ -117,14 +117,15 @@ the code.
   the original, set in the system's own sans so they read as somebody else's words. A cut in a
   comment is marked with an ellipsis. The characters beside them are ours, not Reddit's. Each card
   is cut unevenly (`cut` in `LIES`), like the slips under Privacy: never a straight rectangle.
-  They're pages on one long wall, two comments to a page (`src/voices-client.ts`): arrows, ← →, a
+  They're two pages on one long wall, four comments to a page (`src/voices-client.ts`): arrows, ← →, a
   swipe or a sideways scroll (`src/swipes.ts`) turns it, never a clock. A black brushstroke (`src/thread.ts`) runs
   over the title and behind the cards from each page to the next, painted as you get there, and the
   last page's end is the first one's beginning, so it goes round without a break. Its way through
   is in `route`, measured from the title and the cards: with a card more or less, look at it at 390,
   530, 820 and 1440. Without the script the pages are one under another; Reduce Motion doesn't slide.
 - **Sponsor and Stars** (`src/Thanks.tsx`, moved by `src/thanks-client.ts`): the app's About
-  journal, open on a mended jar and a note in silver pen on a black page, and a butterfly that
+  journal, open on a mended jar and a note in silver pen on a black page, with somebody's answer from
+  Reddit taped to its foot (no orange tag there: it fights the pink), and a butterfly that
   brings a coin to the jar. Its two buttons are a pair, each in a soft light printed with the
   plate's grain: a cat on a sticker and a coffee. Point at one and it hops, and hearts or steam come
   out. The cat is GitHub's own mark, which their rules let a link to a GitHub page carry in black or
